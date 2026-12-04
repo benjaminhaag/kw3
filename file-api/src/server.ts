@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { createFile, getFile, updateFile } from "./filestore.ts";
 import { readFileSync } from "node:fs";
+import { requireAuth } from "./middleware/auth.ts";
 
 const app = express();
 const port = 3000;
@@ -21,8 +22,6 @@ app.use(cors({
     exposedHeaders: ["ETag", "Last-Modified", "X-File-Descriptor"]
 }));
 
-app.use(express.json({ limit: "50mb" }));
-
 app.use((req, res, next) => {
     const start = performance.now();
 
@@ -40,6 +39,10 @@ app.use((req, res, next) => {
 app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
 });
+
+app.use(requireAuth);
+
+app.use(express.json({ limit: "50mb" }));
 
 app.get("/files/:id", (req, res) => {
     const file = getFile(req.params.id);
