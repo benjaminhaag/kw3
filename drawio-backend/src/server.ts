@@ -1,8 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { WebSocketServer, WebSocket } from "ws";
+import { authenticate, type AuthenticatedUser } from "./auth.ts";
 
-const rooms = new Map<string, Map<string, WebSocket>>();
-const relayClients = new Set<WebSocket>();
+interface RealtimeClient {
+    ws: WebSocket;
+    user: AuthenticatedUser;
+}
+
+const rooms = new Map<string, Map<string, RealtimeClient>>();
 
 const wss = new WebSocketServer({
     host: "0.0.0.0",
@@ -15,53 +20,168 @@ function handleRealtimeConnection(
 ) {
     const clientId = randomUUID();
 
-    let room = rooms.get(roomId);
+    let user: AuthenticatedUser | null = null;
+    let peers: Map<string, RealtimeClient> | null = null;
+    let authenticating = false;
 
-    if (!room) {
-        room = new Map<string, WebSocket>();
-        rooms.set(roomId, room);
+    function isTokenExpired(user: AuthenticatedUser): boolean {
+        return Date.now() >= user.expiresAt * 1000;
     }
 
-    const peers = room;
-
     function broadcast(message: object) {
+        if (!peers) {
+            return;
+        }
+
         const data = JSON.stringify(message);
 
         for (const [id, client] of peers) {
             if (
-                id !== clientId &&
-                client.readyState === WebSocket.OPEN
+                id === clientId ||
+                client.ws.readyState !== WebSocket.OPEN
             ) {
-                client.send(data);
+                continue;
             }
+
+            if (isTokenExpired(client.user)) {
+                client.ws.close(1008, "Access token expired");
+                continue;
+            }
+
+            client.ws.send(data);
         }
     }
 
-    // Initialer Handshake
-    ws.send(JSON.stringify({
-        action: "clientsList",
-        msg: {
-            cId: clientId,
-            list: [...peers.keys()]
+    function joinRoom() {
+
+        if (!user) {
+            throw new Error("Missing authenticated user");
         }
-    }));
 
-    peers.set(clientId, ws);
+        let room = rooms.get(roomId);
 
-    // Andere Teilnehmer informieren
-    broadcast({
-        action: "newClient",
-        msg: clientId
-    });
+        if (!room) {
+            room = new Map<string, RealtimeClient>();
+            rooms.set(roomId, room);
+        }
 
-    console.log("RT joined:", roomId, clientId);
+        peers = room;
 
-    // Native Collaboration-Nachrichten
-    ws.on("message", (data) => {
+        ws.send(JSON.stringify({
+            action: "clientsList",
+            msg: {
+                cId: clientId,
+                list: [...peers.keys()]
+            }
+        }));
+
+        peers.set(clientId, {ws, user});
+
+        broadcast({
+            action: "newClient",
+            msg: clientId
+        });
+
+        console.log("RT joined:", roomId, clientId, user.id);
+    }
+
+    ws.on("message", async (data) => {
         try {
+
+            if (ws.readyState !== WebSocket.OPEN) { return; }
+
+            if (user && isTokenExpired(user)) {
+                ws.close(1008, "Access token expired");
+                return;
+            }
+
             const message = JSON.parse(data.toString());
 
-            console.log("RT message:", clientId, message);
+            if (message.action === "authenticate") {
+                if (authenticating) {
+                    return;
+                }
+
+                authenticating = true;
+
+                try {
+                    const accessToken = message.msg?.accessToken;
+
+                    if (typeof accessToken !== "string") {
+                        throw new Error("Missing access token");
+                    }
+
+                    const authenticatedUser =
+                        await authenticate(accessToken);
+
+                    if (ws.readyState !== WebSocket.OPEN) {
+                        return;
+                    }
+
+                    if (isTokenExpired(authenticatedUser)) {
+                        ws.close(1008, "Access token expired");
+                        return;
+                    }
+
+                    if (user) {
+                        if (isTokenExpired(user)) {
+                            ws.close(1008, "Access token expired");
+                            return;
+                        }
+
+                        if (
+                            user.id !== authenticatedUser.id ||
+                            user.sessionId !== authenticatedUser.sessionId
+                        ) {
+                            ws.close(1008, "Identity mismatch");
+                            return;
+                        }
+                    }
+
+                    const isReauthentication = user !== null;
+                    user = authenticatedUser;
+
+                    if (isReauthentication) {
+                        const client = peers?.get(clientId);
+
+                        if (!client) {
+                            throw new Error("Missing room membership");
+                        }
+
+                        client.user = user;
+                    }
+
+                    ws.send(JSON.stringify({
+                        action: "authenticated",
+                        msg: {
+                            id: user.id,
+                            username: user.username,
+                            displayName: user.displayName
+                        }
+                    }));
+
+                    if (isReauthentication) {
+                        console.log("RT reauthenticated:", roomId, clientId, user.id);
+                    } else {
+                        joinRoom();
+                    }
+                } catch {
+                    console.warn(
+                        "RT authentication failed:",
+                        clientId
+                    );
+
+                    ws.close(1008, "Authentication failed");
+                } finally {
+                    authenticating = false;
+                }
+
+                return;
+            }
+
+            if (!user || !peers) {
+                return;
+            }
 
             if (message.action === "message") {
                 broadcast({
@@ -71,12 +191,15 @@ function handleRealtimeConnection(
                 });
             }
         } catch (error) {
-            console.error("RT message error:", error);
+            console.error("RT message error:", clientId, error);
         }
     });
 
-    // Teilnehmer entfernen
     ws.on("close", (code, reason) => {
+        if (!peers) {
+            return;
+        }
+
         peers.delete(clientId);
 
         broadcast({
@@ -92,35 +215,6 @@ function handleRealtimeConnection(
             "RT left:",
             roomId,
             clientId,
-            code,
-            reason.toString()
-        );
-    });
-}
-
-function handleRelayConnection(ws: WebSocket) {
-    relayClients.add(ws);
-
-    console.log("Relay client connected");
-
-    ws.on("message", (data, isBinary) => {
-        console.log("Relay message:", data.toString());
-
-        for (const client of relayClients) {
-            if (
-                client !== ws &&
-                client.readyState === WebSocket.OPEN
-            ) {
-                client.send(data, { binary: isBinary });
-            }
-        }
-    });
-
-    ws.on("close", (code, reason) => {
-        relayClients.delete(ws);
-
-        console.log(
-            "Relay disconnected:",
             code,
             reason.toString()
         );
@@ -151,11 +245,6 @@ wss.on("connection", (ws, request) => {
             }
 
             handleRealtimeConnection(ws, roomId);
-            break;
-        }
-
-        case "/": {
-            handleRelayConnection(ws);
             break;
         }
 

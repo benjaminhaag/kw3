@@ -1,4 +1,31 @@
 
+async function fileApiFetch(path, options = {}) {
+    const accessToken = window.KW3_ACCESS_TOKEN;
+
+    if(!accessToken) {
+        throw new Error('Missing access token');
+    }
+
+    console.debug('[File API] Options headers:', options.headers);
+
+    const headers = new Headers(options.headers);
+
+    headers.set('Authorization', `Bearer ${accessToken}`);
+
+    console.debug('[File API]', {
+        path,
+        method: options.method || 'GET',
+        ifMatch: headers.get('If-Match'),
+        contentType: headers.get('Content-Type'),
+        hasAuthorization: headers.has('Authorization')
+    })
+
+    return fetch(window.FILE_API_URL + path, {
+        ...options,
+        headers
+    });
+}
+
 window.configureFileProvider = function(file)
 {
     file.getDescriptorEtag = function(descriptor)
@@ -38,7 +65,7 @@ window.configureFileProvider = function(file)
 
     file.loadDescriptor = function(success, error)
     {
-        fetch(window.FILE_API_URL + '/files/' + this.getId())
+        fileApiFetch('/files/' + this.getId())
             .then(res => {
                 if (!res.ok)
                 {
@@ -53,10 +80,7 @@ window.configureFileProvider = function(file)
 
     file.getLatestVersion = function(success, error)
     {
-        fetch(
-            window.FILE_API_URL + '/files/' +
-            this.getId() + '/content'
-        )
+        fileApiFetch('/files/' + this.getId() + '/content')
             .then(async res => {
                 if (!res.ok)
                 {
@@ -91,9 +115,8 @@ window.configureFileProvider = function(file)
 
     file.persistFile = async function(xml, expectedEtag)
     {
-        const res = await fetch(
-            window.FILE_API_URL + '/files/' +
-            this.getId() + '/content',
+        const res = await fileApiFetch(
+            '/files/' + this.getId() + '/content',
             {
                 method: 'PUT',
                 headers: {

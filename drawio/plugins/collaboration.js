@@ -10,6 +10,73 @@ Draw.loadPlugin(function(ui)
         return;
     }
 
+    const originalCreateSocket = P2PCollab.createSocket;
+
+    let currentUser = null;
+
+    P2PCollab.createSocket = function(url)
+    {
+        const socket = originalCreateSocket.call(this, url);
+
+        socket.addEventListener('open', function()
+        {
+            const accessToken = window.KW3_ACCESS_TOKEN;
+
+            if (!accessToken)
+            {
+                console.warn('[Auth] Missing access token');
+                return;
+            }
+
+            socket.send(JSON.stringify({
+                action: 'authenticate',
+                msg: {
+                    accessToken: accessToken
+                }
+            }));
+        });
+
+        socket.addEventListener('message', function(event) {
+            const message = JSON.parse(event.data);
+            if (message.action === 'authenticated') {
+                currentUser = message.msg;
+                console.info('[Auth] User authenticated', currentUser);
+            }
+        });
+
+        const handleTokenRefresh = function() {
+            const accessToken = window.KW3_ACCESS_TOKEN;
+
+            console.info('[RT] Token refresh received', {
+                readyState: socket.readyState
+            });
+
+            if (
+                socket.readyState !== WebSocket.OPEN ||
+                !accessToken
+            ) {
+                return;
+            }
+
+            console.info('[RT] Sending reauthentication');
+
+            socket.send(JSON.stringify({
+                action: 'authenticate',
+                msg: {
+                    accessToken
+                }
+            }));
+        }
+
+        window.addEventListener('kw3:tokenRefreshed',handleTokenRefresh);
+
+        socket.addEventListener('close', function() {
+            window.removeEventListener('kw3:tokenRefreshed',handleTokenRefresh);
+        });
+
+        return socket;
+    };
+
     let initialized = false;
 
     function initCollaboration()
@@ -27,13 +94,9 @@ Draw.loadPlugin(function(ui)
             return;
         }
 
-        const params = new URLSearchParams(window.location.search);
-
-        const userId = params.get('userId');
-        const userName = params.get('userName');
         const documentId = window.fileApiDescriptor.id;
 
-        if (!userId || !documentId)
+        if (!documentId)
         {
             console.warn('[Collaboration] Missing userId or documentId');
             return;
@@ -42,10 +105,7 @@ Draw.loadPlugin(function(ui)
         // User identity
         file.getCurrentUser = function()
         {
-            return {
-                id: userId,
-                displayName: userName || userId
-            };
+            return currentUser;
         };
 
         // Document identity
@@ -87,7 +147,6 @@ Draw.loadPlugin(function(ui)
 
         console.info('[Collaboration] Native FileSync initialized', {
             documentId: documentId,
-            userId: userId
         });
     }
 

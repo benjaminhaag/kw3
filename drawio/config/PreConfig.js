@@ -21,6 +21,43 @@ window.RT_SELECTION_SEND_INTERVAL = 300;
 
 window.FILE_API_URL = 'http://localhost:3001';
 
+window.KW3_FRONTEND_ORIGIN = 'http://localhost:5173';
+window.KW3_ACCESS_TOKEN = null;
+
 urlParams['no-p2p'] = '1';
+
+window.addEventListener('message', function(event) {
+    if (
+        event.origin !== window.KW3_FRONTEND_ORIGIN ||
+        event.source !== window.parent
+    ) {
+        return;
+    }
+
+    try {
+        const message = JSON.parse(event.data);
+
+        if (message.action === 'updateAccessToken') {
+            event.stopImmediatePropagation();
+        }
+
+        if (
+            (message.action === 'load' ||
+             message.action === 'updateAccessToken') &&
+            typeof message.accessToken === 'string' &&
+            message.accessToken.length > 0
+        ) {
+            window.KW3_ACCESS_TOKEN = message.accessToken;
+
+            if (message.action === 'updateAccessToken') {
+                window.dispatchEvent(new Event('kw3:tokenRefreshed'));
+            }
+
+            console.info('[Auth] Access token received');
+        }
+    } catch (error) {
+        console.error('[Auth] Invalid message', error);
+    }
+}, true);
 
 console.info('[PreConfig] Custom configuration loaded');

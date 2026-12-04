@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
-
-import './App.css'
+import { useEffect, useRef, useState } from 'react'
+import { Topbar } from './components/ui/layout/Topbar';
+import { authEvents, keycloak } from './auth';
+import { flushSync } from 'react-dom';
 
 const FILE_API_URL = 'http://localhost:3001';
 const DRAWIO_URL = 'http://localhost:8080';
@@ -8,9 +9,33 @@ const FILE_ID = 'poc-document-1';
 
 function App() {
 
+  const [authenticationLost, setAuthenticationLost] = useState(false);
+
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
+
+    const handleAuthenticationLost = () => {
+      flushSync(() => {
+        setAuthenticationLost(true);
+      });
+    }
+
+    const handleTokenRefresh = () => {
+      const accessToken = keycloak.token;
+  
+      if (!accessToken) {
+        return;
+      }
+
+      iframeRef.current?.contentWindow?.postMessage(
+        JSON.stringify({
+          action: "updateAccessToken",
+          accessToken,
+        }),
+        DRAWIO_URL
+      );
+    }
 
     const handleMessage = async (event: MessageEvent) => {
       if (
@@ -42,8 +67,20 @@ function App() {
       }
       else if (message.event === 'init') {
         try {
+
+          const accessToken = keycloak.token;
+          
+          if (!accessToken) {
+            throw new Error('Missing access token');
+          }
+
           const res = await fetch(
-            `${FILE_API_URL}/files/${FILE_ID}/content`
+            `${FILE_API_URL}/files/${FILE_ID}/content`,
+            {
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+              }
+            }
           );
 
           if (!res.ok) {
@@ -66,6 +103,7 @@ function App() {
             action: "load",
             xml,
             fileApiDescriptor: descriptor,
+            accessToken: keycloak.token,
             autosave: false,
             diffSync: false,
           };
@@ -86,9 +124,13 @@ function App() {
     };
 
     window.addEventListener('message', handleMessage);
+    authEvents.addEventListener('tokenRefreshed', handleTokenRefresh);
+    authEvents.addEventListener('authenticationLost', handleAuthenticationLost);
 
     return () => {
       window.removeEventListener('message', handleMessage);
+      authEvents.removeEventListener('tokenRefreshed', handleTokenRefresh);
+      authEvents.removeEventListener('authenticationLost', handleAuthenticationLost);
     }
   }, []);
 
@@ -97,8 +139,6 @@ function App() {
     proto: "json",
     spin: "1",
     configure: "1",
-    userId: "user-1",
-    userName: "Benutzer 1",
     ui: "sketch",
     noSaveBtn: "1",
     noExitBtn: "1",
@@ -107,10 +147,22 @@ function App() {
 
   const drawioUrl = `${DRAWIO_URL}/?${param.toString()}`;
 
+  if (authenticationLost) {
+    return (
+      <div className='flex h-dvh items-center justify-center'>
+        <p>Redirecting to login...</p>
+      </div>
+    );  
+  }
+
   return (
-    <div id="app">
-      <iframe ref={iframeRef} src={drawioUrl}>
-      </iframe>
+    <div className="flex d-dvh flex-col overflow-hidden h-full">
+      <Topbar />
+
+      <main className='min-h-0 flex-1'>
+        <iframe className='block h-full w-full border-0' ref={iframeRef} src={drawioUrl}>
+        </iframe>
+      </main>
     </div>
   )
 }
