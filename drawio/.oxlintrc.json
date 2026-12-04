@@ -1,0 +1,22 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "env": {
+        "browser": true,
+        "es2024": true
+    },
+    "globals": {
+        "Draw": "readonly",
+        "DrawioFile": "readonly",
+        "EmbedFile": "readonly",
+        "App": "readonly",
+        "urlParams": "readonly",
+    },
+    "categories": {
+        "correctness": "error"
+    },
+    "rules": {
+        "eqeqeq": "error",
+        "no-var": "error",
+        "prefer-const": "error"
+    }
+}

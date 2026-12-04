@@ -1,0 +1,37 @@
+diff --git a/src/main/webapp/js/diagramly/P2PCollab.js b/src/main/webapp/js/diagramly/P2PCollab.js
+--- a/src/main/webapp/js/diagramly/P2PCollab.js
++++ b/src/main/webapp/js/diagramly/P2PCollab.js
+@@ -37,4 +37,14 @@
+ 	var INACTIVE_TIMEOUT = 120000; //2 min
+ 	var SELECTION_OPACITY = 70; //The default opacity of 30 is not visible enough with all colors
+-	var cursorDelay = 300;
++	var cursorDelay = (window['RT_CURSOR_SEND_INTERVAL'] != null) ?
++		window['RT_CURSOR_SEND_INTERVAL'] : 300;
++	var cursorTransitionDuration =
++		(window['RT_CURSOR_TRANSITION_DURATION'] != null) ?
++			window['RT_CURSOR_TRANSITION_DURATION'] : (3 * cursorDelay);
++	var cursorTransitionTiming =
++		(window['RT_CURSOR_TRANSITION_TIMING'] != null) ?
++			window['RT_CURSOR_TRANSITION_TIMING'] : 'ease-out';
++	var selectionDelay = (window['RT_SELECTION_SEND_INTERVAL'] != null) ?
++		window['RT_SELECTION_SEND_INTERVAL'] : 300;
++
+ 	// TODO: Avoid negation, move to Editor.ENABLE_P2P and use p2p=1 URL parameter
+@@ -449,4 +459,4 @@
+ 			sendMessage('selectionChange', {pageId: pageId,
+ 				removed: removed, added: added});
+-		}, 300);
++		}, selectionDelay);
+ 	};
+@@ -545,5 +555,9 @@
+ 				{
+-					mxUtils.setPrefixedStyle(entry.cursor.style, 'transition', 'all ' + (3 * cursorDelay) + 'ms ease-out');
+-					mxUtils.setPrefixedStyle(img.style, 'transition', 'all ' + (3 * cursorDelay) + 'ms ease-out');
++					var cursorTransition = 'all ' +
++						cursorTransitionDuration + 'ms ' +
++						cursorTransitionTiming;
++					mxUtils.setPrefixedStyle(entry.cursor.style, 'transition',
++						cursorTransition);
++					mxUtils.setPrefixedStyle(img.style, 'transition', cursorTransition);
+ 					window.setTimeout(setPosition, 0);
+ 				}

@@ -1,0 +1,18 @@
+export interface EntryMetadata {
+    id: string;
+    name: string;
+    parentId: string | null;
+    type: "file" | "directory";
+}
+
+export interface FileDescriptor extends EntryMetadata {
+    type: "file";
+    size: number;
+    etag: string;
+    modifiedDate: string;
+}
+
+export interface StoredFile {
+    descriptor: FileDescriptor;
+    content: Buffer;
+}

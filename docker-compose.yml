@@ -1,0 +1,41 @@
+
+services:
+  drawio:
+    build:
+      context: ./drawio
+      dockerfile: Dockerfile
+      args:
+        DRAWIO_VERSION: ${DRAWIO_VERSION:?DRAWIO_VERSION is required}
+        DRAWIO_PORT: ${DRAWIO_PORT:?DRAWIO_PORT is required}
+    container_name: drawio
+    image: drawio-frontend:${DRAWIO_VERSION:?DRAWIO_VERSION is required}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DRAWIO_PORT:?DRAWIO_PORT is required}:80"
+
+  drawio-backend:
+    image: node:26-alpine
+    working_dir: /app
+    volumes:
+      - ./drawio-backend:/app
+    ports:
+      - "127.0.0.1:${DRAWIO_BACKEND_PORT:?DRAWIO_BACKEND_PORT is required}:3000"
+    command: npm run dev
+
+  file-api:
+    image: node:25-alpine
+    working_dir: /app
+    volumes:
+      - ./file-api:/app
+    ports:
+      - "127.0.0.1:${FILE_API_PORT:?FILE_API_ORT is required}:3000"
+    command: npm run dev
+
+  frontend:
+    image: node:26-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:?FRONTEND_PORT is required}:5173"
+    command: npm run dev -- --host 0.0.0.0
