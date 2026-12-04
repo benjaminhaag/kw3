@@ -191,6 +191,8 @@ window.configureFileProvider = function(file)
 
                 this.endSave();
 
+                this.ui.editor.setModified(this.isModified())
+
                 if (revision)
                 {
                     this.lastAutosaveRevision = Date.now();
