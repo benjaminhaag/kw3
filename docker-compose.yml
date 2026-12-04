@@ -20,16 +20,16 @@ services:
       - ./drawio-backend:/app
     ports:
       - "127.0.0.1:${DRAWIO_BACKEND_PORT:?DRAWIO_BACKEND_PORT is required}:3000"
-    command: npm run dev
+    command: sh -c "npm ci && npm run dev"
 
   file-api:
-    image: node:25-alpine
+    image: node:26-alpine
     working_dir: /app
     volumes:
       - ./file-api:/app
     ports:
       - "127.0.0.1:${FILE_API_PORT:?FILE_API_ORT is required}:3000"
-    command: npm run dev
+    command: sh -c "npm ci && npm run dev"
 
   frontend:
     image: node:26-alpine
@@ -38,4 +38,4 @@ services:
       - ./frontend:/app
     ports:
       - "127.0.0.1:${FRONTEND_PORT:?FRONTEND_PORT is required}:5173"
-    command: npm run dev -- --host 0.0.0.0
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
