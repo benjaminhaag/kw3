@@ -25,12 +25,12 @@ docker compose up -d
 
 ### 2. Identity & Access Management
 
-- [ ] Keycloak-Integration
-- [ ] Benutzerverwaltung
+- [x] Keycloak-Integration
+- [x] Benutzerverwaltung
 - [ ] Rechteverwaltung
 - [ ] Gruppenverwaltung
 - [ ] Berechtigungen auf Datei- und Verzeichnisebene
-- [ ] Absicherung der REST- und WebSocket-Schnittstellen
+- [x] Absicherung der REST- und WebSocket-Schnittstellen
 - [ ] Audit-Log
 
 ### 3. Frontend & User Experience
