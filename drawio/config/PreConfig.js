@@ -5,9 +5,12 @@ window.DRAWIO_BASE_URL = null;
 window.DRAWIO_VIEWER_URL = null;
 window.DRAWIO_LIGHTBOX_URL = null;
 window.DRAW_MATH_URL = 'math4/es5';
-window.DRAWIO_CONFIG = null;
+window.DRAWIO_CONFIG = {
+    defaultPageVisible: false,
+};
 
 urlParams['sync'] = 'manual';
+urlParams['pages'] = '0';
 
 // Realtime collaboration
 window.RT_COLLABORATION_ENABLED = true;

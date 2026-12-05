@@ -4,6 +4,7 @@ import './index.css'
 import App from './App.tsx'
 import { initAuth } from './auth.ts';
 import { BrowserRouter } from 'react-router';
+import { ThemeProvider } from './theme/ThemeProvider.tsx';
 
 const root = createRoot(document.getElementById('root')!);
 
@@ -15,9 +16,11 @@ initAuth()
 
     root.render(
       <StrictMode>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
+        <ThemeProvider>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </ThemeProvider>
       </StrictMode>,
     )
   })

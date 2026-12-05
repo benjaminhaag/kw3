@@ -1,0 +1,168 @@
+import express, {
+    type Request,
+    type Response,
+    type NextFunction,
+} from 'express';
+
+import {
+    DrawioExporter,
+    ExportBusyError,
+    ExportTimeoutError,
+} from './exporter.js';
+
+const port = Number(process.env.PORT ?? 3000);
+const drawioUrl = process.env.DRAWIO_URL;
+
+if (!drawioUrl) {
+    throw new Error('DRAWIO_URL is required');
+}
+
+const exporter = new DrawioExporter(drawioUrl);
+
+await exporter.start();
+
+const app = express();
+
+app.disable('x-powered-by');
+
+app.post(
+    '/export/:format',
+    express.raw({
+        type: 'application/octet-stream',
+        limit: '10mb',
+    }),
+    async (req: Request, res: Response): Promise<void> => {
+        const { format } = req.params;
+        const theme = req.query.theme ?? 'light';
+
+        if (format !== 'svg') {
+            res.status(400).json({
+                error: 'Unsupported export format',
+            });
+            return;
+        }
+
+        if (theme !== 'light' && theme !== 'dark') {
+            res.status(400).json({
+                error: 'Unsupported export theme',
+            });
+            return;
+        }
+
+        if (!req.is('application/octet-stream')) {
+            res.status(415).json({
+                error: 'Unsupported content type',
+            });
+            return;
+        }
+
+        if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+            res.status(400).json({
+                error: 'Missing diagram content',
+            });
+            return;
+        }
+
+        try {
+            const xml = req.body.toString('utf8');
+
+            const svg = await exporter.exportSvg(xml, {
+                theme,
+            });
+
+            res.setHeader('Cache-Control', 'no-store');
+            res.setHeader('X-Content-Type-Options', 'nosniff');
+
+            res.type('image/svg+xml').send(svg);
+        } catch (error) {
+            if (error instanceof ExportBusyError) {
+                res.status(503).json({
+                    error: error.message,
+                });
+                return;
+            }
+
+            if (error instanceof ExportTimeoutError) {
+                res.status(504).json({
+                    error: error.message,
+                });
+                return;
+            }
+
+            console.error('[Export]', error);
+
+            res.status(500).json({
+                error: 'SVG export failed',
+            });
+        }
+    },
+);
+
+app.use((
+    error: unknown,
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+): void => {
+    if (res.headersSent) {
+        next(error);
+        return;
+    }
+
+    if (
+        error instanceof Error &&
+        'type' in error &&
+        error.type === 'entity.too.large'
+    ) {
+        res.status(413).json({
+            error: 'Diagram exceeds maximum file size',
+        });
+        return;
+    }
+
+    console.error('[HTTP]', error);
+
+    res.status(500).json({
+        error: 'Internal server error',
+    });
+});
+
+const server = app.listen(port, '0.0.0.0', () => {
+    console.info(`[Server] Listening on port ${port}`);
+});
+
+let shuttingDown = false;
+
+async function shutdown(): Promise<void> {
+    if (shuttingDown) {
+        return;
+    }
+
+    shuttingDown = true;
+
+    console.info('[Server] Shutting down');
+
+    try {
+        await new Promise<void>((resolve, reject) => {
+            server.close((error) => {
+                if (error) {
+                    reject(error);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    } finally {
+        await exporter.stop();
+    }
+}
+
+function handleShutdown(): void {
+    void shutdown().catch((error) => {
+        console.error('[Shutdown]', error);
+        process.exitCode = 1;
+    });
+}
+
+process.on('SIGTERM', handleShutdown);
+process.on('SIGINT', handleShutdown);

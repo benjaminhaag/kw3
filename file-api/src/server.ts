@@ -6,6 +6,8 @@ import { loadTemplate } from "./templates.ts";
 import { createDirectory, listDirectory } from "./dirstore.ts";
 import type { EntryDescriptor, EntryMetadata } from "./types.ts";
 import { deleteEntry, getEntry, updateEntry } from "./entrystore.ts";
+import { getPublicFileTypes } from "./filetyperegistry.ts";
+import { exportFile, FileExportError } from "./fileexport.ts";
 
 const app = express();
 const port = 3000;
@@ -52,6 +54,10 @@ app.get("/health", (_req, res) => {
 app.use(requireAuth);
 
 app.use(express.json({ limit: "50mb" }));
+
+app.get("/file-types", (_req, res) => {
+    res.json(getPublicFileTypes());
+});
 
 app.get("/files/:id", async (req, res) => {
     const { id } = req.params;
@@ -110,6 +116,55 @@ app.get("/files/:id/content", async (req, res) => {
     });
 
     res.send(file.content);
+});
+
+app.get("/files/:id/export/:format", async (req, res) => {
+    const { id, format } = req.params;
+    const theme = req.query.theme ?? "light";
+
+    if (!isValidUuid(id)) {
+        res.sendStatus(400);
+        return;
+    }
+
+    if (theme !== "light" && theme !== "dark") {
+        res.sendStatus(400);
+        return;
+    }
+
+    const file = await getFile(id);
+
+    if (!file) {
+        res.sendStatus(404);
+        return;
+    }
+
+    try {
+        const result = await exportFile(
+            file.descriptor.name,
+            file.content,
+            format,
+            theme
+        );
+
+        res.set({
+            "Content-Type": result.contentType,
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:"
+        });
+
+        res.send(result.content);
+    } catch (error) {
+        if (error instanceof FileExportError) {
+            res.status(error.status).json({
+                error: error.message
+            });
+            return;
+        }
+
+        throw error;
+    }
 });
 
 app.put(

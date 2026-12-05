@@ -41,6 +41,15 @@ services:
       file-api-db:
         condition: service_healthy
 
+  text-editor:
+    image: node:26-alpine
+    working_dir: /app
+    volumes:
+      - ./text-editor:/app
+    ports:
+      - "127.0.0.1:${TEXT_EDITOR_PORT:?TEXT_EDITOR_PORT is required}:5173"
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+
   frontend:
     image: node:26-alpine
     working_dir: /app
@@ -95,6 +104,20 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  drawio-export:
+    build:
+      context: ./drawio-export
+      dockerfile: Dockerfile
+    container_name: drawio-export
+    restart: unless-stopped
+    init: true
+    environment:
+      PORT: 3000
+      DRAWIO_URL: http://drawio
+    shm_size: '256mb'
+    depends_on:
+      - drawio
 
 volumes:
   keycloak_db_data:
