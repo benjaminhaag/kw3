@@ -25,11 +25,21 @@ services:
   file-api:
     image: node:26-alpine
     working_dir: /app
+    environment:
+      DATABASE_URL: postgresql://file_api:file_api@file-api-db:5432/file_api
+      FILE_STORAGE_PATH: /storage
     volumes:
       - ./file-api:/app
+      - ./storage:/storage
     ports:
       - "127.0.0.1:${FILE_API_PORT:?FILE_API_ORT is required}:3000"
-    command: sh -c "npm ci && npm run dev"
+    command: >
+      sh -c "npm ci &&
+      node node_modules/drizzle-kit/bin.cjs migrate &&
+      npm run dev"
+    depends_on:
+      file-api-db:
+        condition: service_healthy
 
   frontend:
     image: node:26-alpine
@@ -72,5 +82,20 @@ services:
       keycloak-db:
         condition: service_healthy
 
+  file-api-db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_DB: file_api
+      POSTGRES_USER: file_api
+      POSTGRES_PASSWORD: file_api
+    volumes:
+      - file_api_db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U file_api -d file_api"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   keycloak_db_data:
+  file_api_db_data:

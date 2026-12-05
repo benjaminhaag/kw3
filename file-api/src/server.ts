@@ -1,22 +1,31 @@
-import express from "express";
+import express, { type ErrorRequestHandler } from "express";
 import cors from "cors";
 import { createFile, getFile, updateFile } from "./filestore.ts";
-import { readFileSync } from "node:fs";
 import { requireAuth } from "./middleware/auth.ts";
+import { loadTemplate } from "./templates.ts";
+import { createDirectory, listDirectory } from "./dirstore.ts";
+import type { EntryDescriptor, EntryMetadata } from "./types.ts";
+import { deleteEntry, getEntry, updateEntry } from "./entrystore.ts";
 
 const app = express();
 const port = 3000;
 
-const initialFile = createFile(
-    "Testdiagram.drawio",
-    null,
-    readFileSync(
-        new URL("../data/initial.drawio", import.meta.url)
-    ),
-    "poc-document-1"
-);
+function isValidUuid(id: string): boolean {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+}
 
-console.log("Initial file:", initialFile.descriptor);
+const ROOT_ID = "00000000-0000-0000-0000-000000000000";
+
+function toInternalParentId(id: string): string | null {
+    return id === ROOT_ID ? null : id.toLowerCase();
+}
+
+function toApiEntry<T extends EntryMetadata>(entry: T) {
+    return {
+        ...entry,
+        parentId: entry.parentId ?? ROOT_ID
+    };
+}
 
 app.use(cors({
     exposedHeaders: ["ETag", "Last-Modified", "X-File-Descriptor"]
@@ -44,19 +53,44 @@ app.use(requireAuth);
 
 app.use(express.json({ limit: "50mb" }));
 
-app.get("/files/:id", (req, res) => {
-    const file = getFile(req.params.id);
+app.get("/files/:id", async (req, res) => {
+    const { id } = req.params;
 
-    if (!file) {
+    if (!isValidUuid(id)) {
+        res.sendStatus(400);
+        return;
+    }
+
+    if (id === ROOT_ID) {
+        res.json({
+            id: ROOT_ID,
+            name: "",
+            parentId: null,
+            type: "directory",
+            modifiedDate: null
+        });
+
+        return;
+    }
+
+    const entry = await getEntry(id);
+
+    if (!entry) {
         res.sendStatus(404);
         return;
     }
 
-    res.json(file.descriptor);
+    res.json(toApiEntry(entry));
 });
 
-app.get("/files/:id/content", (req, res) => {
-    const file = getFile(req.params.id);
+app.get("/files/:id/content", async (req, res) => {
+
+    if (!isValidUuid(req.params.id)) {
+        res.sendStatus(400);
+        return;
+    }
+
+    const file = await getFile(req.params.id);
 
     if (!file) {
         res.sendStatus(404);
@@ -71,7 +105,7 @@ app.get("/files/:id/content", (req, res) => {
             file.descriptor.modifiedDate
         ).toUTCString(),
         "X-File-Descriptor": encodeURIComponent(
-            JSON.stringify(file.descriptor)
+            JSON.stringify(toApiEntry(file.descriptor))
         )
     });
 
@@ -84,7 +118,13 @@ app.put(
         type: "application/octet-stream",
         limit: "50mb"
     }),
-    (req, res) => {
+    async (req, res) => {
+        
+        if (!isValidUuid(req.params.id)) {
+            res.sendStatus(400);
+            return;
+        }
+
         const ifMatch = req.get("If-Match");
 
         if (!ifMatch) {
@@ -103,14 +143,14 @@ app.put(
         const expectedEtag = ifMatch.slice(1, -1);
 
         try {
-            const updated = updateFile(
+            const updated = await updateFile(
                 req.params.id,
                 req.body,
                 expectedEtag
             );
 
             res.set("ETag", `"${updated.descriptor.etag}"`);
-            res.json(updated.descriptor);
+            res.json(toApiEntry(updated.descriptor));
         } catch (error) {
             if (error instanceof Error) {
                 switch (error.message) {
@@ -119,8 +159,12 @@ app.put(
                         return;
 
                     case "REVISION_CONFLICT":
+                        const current = await getFile(req.params.id);
+
                         res.status(412).json({
-                            descriptor: getFile(req.params.id)?.descriptor
+                            descriptor: current
+                                ? toApiEntry(current.descriptor)
+                                : undefined
                         });
                         return;
                 }
@@ -131,6 +175,207 @@ app.put(
         }
     }
 );
+
+app.post("/files", async (req, res) => {
+    const { name, parentId, type, template } = req.body ?? {};
+
+    if (
+        typeof name !== "string" ||
+        name.trim().length === 0 ||
+        typeof parentId !== "string" ||
+        !isValidUuid(parentId) ||
+        (type !== "file" && type !== "directory") ||
+        (type === "file" && typeof template !== "string")
+    ) {
+        res.sendStatus(400);
+        return;
+    }
+
+    const internalParentId = toInternalParentId(parentId);
+
+    try {
+        let descriptor: EntryDescriptor;
+
+        if (type === "directory") {
+            descriptor = await createDirectory(
+                name,
+                internalParentId
+            );
+        } else {
+            const content = await loadTemplate(template);
+
+            const file = await createFile(
+                name,
+                internalParentId,
+                content
+            );
+
+            descriptor = file.descriptor;
+        }
+
+        res
+            .location(`/files/${descriptor.id}`)
+            .status(201)
+            .json(toApiEntry(descriptor));
+    } catch (error) {
+        if (error instanceof Error) {
+            switch (error.message) {
+                case "TEMPLATE_NOT_FOUND":
+                    res.sendStatus(400);
+                    return;
+
+                case "PARENT_NOT_FOUND":
+                    res.sendStatus(404);
+                    return;
+
+                case "ENTRY_ALREADY_EXISTS":
+                    res.sendStatus(409);
+                    return;
+            }
+        }
+
+        throw error;
+    }
+});
+
+app.get("/files/:id/children", async (req, res) => {
+    if (!isValidUuid(req.params.id)) {
+        res.sendStatus(400);
+        return;
+    }
+
+    try {
+        const children = await listDirectory(
+            toInternalParentId(req.params.id)
+        );
+
+        res.json(children.map(toApiEntry));
+    } catch (error) {
+        if (
+            error instanceof Error &&
+            error.message === "DIRECTORY_NOT_FOUND"
+        ) {
+            res.sendStatus(404);
+            return;
+        }
+
+        throw error;
+    }
+});
+
+
+app.patch("/files/:id", async (req, res) => {
+    const { id } = req.params;
+    const { name, parentId } = req.body ?? {};
+
+    if (!isValidUuid(id) || id === ROOT_ID) {
+        res.sendStatus(400);
+        return;
+    }
+
+    const hasName = name !== undefined;
+    const hasParentId = parentId !== undefined;
+
+    if (
+        (!hasName && !hasParentId) ||
+        (
+            hasName &&
+            (
+                typeof name !== "string" ||
+                name.trim().length === 0
+            )
+        ) ||
+        (
+            hasParentId &&
+            (
+                typeof parentId !== "string" ||
+                !isValidUuid(parentId)
+            )
+        )
+    ) {
+        res.sendStatus(400);
+        return;
+    }
+
+    try {
+        const entry = await updateEntry(id, {
+            name: hasName ? name : undefined,
+            parentId: hasParentId
+                ? toInternalParentId(parentId)
+                : undefined
+        });
+
+        res.json(toApiEntry(entry));
+    } catch (error) {
+        if (error instanceof Error) {
+            switch (error.message) {
+                case "ENTRY_NOT_FOUND":
+                case "PARENT_NOT_FOUND":
+                    res.sendStatus(404);
+                    return;
+
+                case "ENTRY_ALREADY_EXISTS":
+                case "CYCLIC_DIRECTORY_STRUCTURE":
+                    res.sendStatus(409);
+                    return;
+            }
+        }
+
+        throw error;
+    }
+});
+
+
+app.delete("/files/:id", async (req, res) => {
+    const { id } = req.params;
+
+    if (!isValidUuid(id) || id === ROOT_ID) {
+        res.sendStatus(400);
+        return;
+    }
+
+    try {
+        await deleteEntry(id);
+
+        res.sendStatus(204);
+    } catch (error) {
+        if (error instanceof Error) {
+            switch (error.message) {
+                case "ENTRY_NOT_FOUND":
+                    res.sendStatus(404);
+                    return;
+
+                case "DIRECTORY_NOT_EMPTY":
+                    res.sendStatus(409);
+                    return;
+            }
+        }
+
+        throw error;
+    }
+});
+
+const errorHandler: ErrorRequestHandler = (
+    error,
+    _req,
+    res,
+    next
+) => {
+    if (res.headersSent) {
+        next(error);
+        return;
+    }
+
+    console.error(error);
+
+    res.sendStatus(
+        error.status === 400 ? 400 :
+        error.status === 413 ? 413 :
+        500
+    );
+};
+
+app.use(errorHandler);
 
 app.listen(port, "0.0.0.0", () => {
     console.log(`File API listening on port ${port}`);

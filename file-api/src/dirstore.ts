@@ -1,0 +1,114 @@
+import { asc, eq, isNull } from "drizzle-orm";
+import { db } from "./db/index.ts";
+import { entries } from "./db/schema.ts";
+import { isUniqueViolation } from "./db/errors.ts";
+import type { DirectoryDescriptor, EntryMetadata } from "./types.ts";
+import { withEntryLock } from "./locks.ts";
+
+export async function getDirectory(
+    id: string
+): Promise<DirectoryDescriptor | undefined> {
+    return withEntryLock(id, async () => {
+        const [entry] = await db
+            .select()
+            .from(entries)
+            .where(eq(entries.id, id))
+            .limit(1);
+
+        if (!entry || entry.type !== "directory") {
+            return undefined;
+        }
+
+        return {
+            id: entry.id,
+            name: entry.name,
+            parentId: entry.parentId,
+            type: "directory",
+            modifiedDate: entry.modifiedDate.toISOString()
+        };
+    });
+}
+
+export async function createDirectory(
+    name: string,
+    parentId: string | null
+): Promise<DirectoryDescriptor> {
+    return withEntryLock(parentId, async () => {
+
+        if (parentId !== null) {
+            const [parent] = await db
+            .select()
+            .from(entries)
+            .where(eq(entries.id, parentId))
+            .limit(1);
+            
+        if (!parent || parent.type !== "directory") {
+            throw new Error("PARENT_NOT_FOUND");
+        }
+    }
+    
+    try {
+        const [entry] = await db
+        .insert(entries)
+        .values({
+            name,
+            parentId,
+            type: "directory"
+        })
+            .returning();
+            
+            return {
+                id: entry.id,
+                name: entry.name,
+                parentId: entry.parentId,
+                type: "directory",
+                modifiedDate: entry.modifiedDate.toISOString()
+            };
+        } catch (error) {
+            if (
+                isUniqueViolation(
+                    error,
+                    "entries_parent_name_unique"
+                )
+            ) {
+                throw new Error("ENTRY_ALREADY_EXISTS");
+            }
+            
+            throw error;
+        }
+    });
+}
+
+
+export async function listDirectory(
+    parentId: string | null
+): Promise<EntryMetadata[]> {
+    return withEntryLock(parentId, async () => {
+        if (parentId !== null) {
+            const [parent] = await db
+                .select()
+                .from(entries)
+                .where(eq(entries.id, parentId))
+                .limit(1);
+
+            if (!parent || parent.type !== "directory") {
+                throw new Error("DIRECTORY_NOT_FOUND");
+            }
+        }
+
+        return db
+            .select({
+                id: entries.id,
+                name: entries.name,
+                parentId: entries.parentId,
+                type: entries.type
+            })
+            .from(entries)
+            .where(
+                parentId === null
+                    ? isNull(entries.parentId)
+                    : eq(entries.parentId, parentId)
+            )
+            .orderBy(asc(entries.name));
+    });
+}

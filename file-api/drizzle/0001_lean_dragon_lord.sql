@@ -1,0 +1,1 @@
+CREATE INDEX "entries_modified_date_idx" ON "entries" USING btree ("modified_date");

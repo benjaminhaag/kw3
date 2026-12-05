@@ -1,8 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 
-import type { EntryMetadata, StoredFile } from "./types.ts";
-
-const entries = new Map<string, EntryMetadata>();
+import type { StoredFile } from "./types.ts";
+import { withEntryLock } from "./locks.ts";
+import { db } from "./db/index.ts";
+import { entries } from "./db/schema.ts";
+import { eq } from "drizzle-orm";
+import { createContent, deleteContent, readContent, updateContent } from "./storage.ts";
+import { isUniqueViolation } from "./db/errors.ts";
 
 const contents = new Map<string, {
     content: Buffer;
@@ -16,93 +20,143 @@ function createEtag(content: Buffer): string {
         .digest("hex");
 }
 
-export function getFile(id: string): StoredFile | undefined {
-    const entry = entries.get(id);
+export function getFile(id: string): Promise<StoredFile | undefined> {
+    return withEntryLock(id, async () => {
+        const [entry] = await db
+            .select()
+            .from(entries)
+            .where(eq(entries.id, id))
+            .limit(1);
+        
+            if (!entry || entry.type !== "file") {
+                return undefined;
+            }
 
-    if (!entry || entry.type !== "file") {
-        return undefined;
-    }
+            const stored = await readContent(id);
+            
+            return {
+                descriptor: {
+                    id: entry.id,
+                    name: entry.name,
+                    parentId: entry.parentId,
+                    type: "file",
+                    size: stored.length,
+                    etag: createEtag(stored),
+                    modifiedDate: entry.modifiedDate.toISOString()
+                },
+                content: stored
+            };
+    })
 
-    const stored = contents.get(id);
 
-    if (!stored) {
-        throw new Error("FILE_CONTENT_MISSING");
-    }
-
-    return {
-        descriptor: {
-            ...entry,
-            type: "file",
-            size: stored.content.length,
-            etag: stored.etag,
-            modifiedDate: stored.modifiedDate
-        },
-        content: stored.content
-    };
 }
 
-export function createFile(
+export async function createFile(
     name: string,
     parentId: string | null,
-    content: Buffer,
-    id: string = randomUUID()
-): StoredFile {
-    if (parentId !== null) {
-        const parent = entries.get(parentId);
+    content: Buffer
+): Promise<StoredFile> {
+    const id = randomUUID();
 
-        if (!parent || parent.type !== "directory") {
-            throw new Error("PARENT_NOT_FOUND");
+    return withEntryLock(parentId, async () => {
+        if (parentId !== null) {
+            const [parent] = await db
+                .select()
+                .from(entries)
+                .where(eq(entries.id, parentId))
+                .limit(1);
+
+            if (!parent || parent.type !== "directory") {
+                throw new Error("PARENT_NOT_FOUND");
+            }
         }
-    }
 
-    for (const entry of entries.values()) {
-        if (entry.parentId === parentId && entry.name === name) {
-            throw new Error("ENTRY_ALREADY_EXISTS");
+        const etag = createEtag(content);
+
+        await createContent(id, content);
+
+        try {
+            const [entry] = await db
+                .insert(entries)
+                .values({
+                    id,
+                    name,
+                    parentId,
+                    type: "file"
+                })
+                .returning();
+
+            return {
+                descriptor: {
+                    id: entry.id,
+                    name: entry.name,
+                    parentId: entry.parentId,
+                    type: "file",
+                    size: content.length,
+                    etag,
+                    modifiedDate: entry.modifiedDate.toISOString()
+                },
+                content
+            };
+        } catch (error) {
+            await deleteContent(id);
+
+            if (
+                isUniqueViolation(error, "entries_parent_name_unique")
+            ) {
+                throw new Error("ENTRY_ALREADY_EXISTS");
+            }
+            throw error;
         }
-    }
-
-    entries.set(id, {
-        id,
-        name,
-        parentId,
-        type: "file"
     });
-
-    contents.set(id, {
-        content,
-        etag: createEtag(content),
-        modifiedDate: new Date().toISOString()
-    });
-
-    return getFile(id)!;
 }
 
-export function updateFile(
+export async function updateFile(
     id: string,
     content: Buffer,
     expectedEtag: string
-): StoredFile {
-    const entry = entries.get(id);
+): Promise<StoredFile> {
+    return withEntryLock(id, async () => {
+        const [entry] = await db
+            .select()
+            .from(entries)
+            .where(eq(entries.id, id))
+            .limit(1);
 
-    if (!entry || entry.type !== "file") {
-        throw new Error("FILE_NOT_FOUND");
-    }
+        if (!entry || entry.type !== "file") {
+            throw new Error("FILE_NOT_FOUND");
+        }
 
-    const current = contents.get(id);
+        const currentContent = await readContent(entry.id);
+        const currentEtag = createEtag(currentContent);
 
-    if (!current) {
-        throw new Error("FILE_CONTENT_MISSING");
-    }
+        if (currentEtag !== expectedEtag) {
+            throw new Error("REVISION_CONFLICT");
+        }
 
-    if (current.etag !== expectedEtag) {
-        throw new Error("REVISION_CONFLICT");
-    }
+        const etag = createEtag(content);
 
-    contents.set(id, {
-        content,
-        etag: createEtag(content),
-        modifiedDate: new Date().toISOString()
+        await updateContent(entry.id, content);
+
+        const [updated] = await db
+            .update(entries)
+            .set({
+                modifiedDate: new Date()
+            })
+            .where(eq(entries.id, entry.id))
+            .returning();
+
+        return {
+            descriptor: {
+                id: updated.id,
+                name: updated.name,
+                parentId: updated.parentId,
+                type: "file",
+                size: content.length,
+                etag,
+                modifiedDate: updated.modifiedDate.toISOString()
+            },
+            content
+        };
     });
-
-    return getFile(id)!;
 }

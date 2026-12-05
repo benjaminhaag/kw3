@@ -16,3 +16,12 @@ export interface StoredFile {
     descriptor: FileDescriptor;
     content: Buffer;
 }
+
+export interface DirectoryDescriptor extends EntryMetadata {
+    type: "directory";
+    modifiedDate: string;
+}
+
+export type EntryDescriptor =
+    | FileDescriptor
+    | DirectoryDescriptor;

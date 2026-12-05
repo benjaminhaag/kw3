@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { initAuth } from './auth.ts';
+import { BrowserRouter } from 'react-router';
 
 const root = createRoot(document.getElementById('root')!);
 
@@ -14,7 +15,9 @@ initAuth()
 
     root.render(
       <StrictMode>
-        <App />
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
       </StrictMode>,
     )
   })
