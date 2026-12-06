@@ -12,16 +12,15 @@ docker compose up -d
 
 ### 1. Storage & File Management
 
-- [ ] PostgreSQL-Datenbank für Metadaten
-- [ ] Dateipersistierung
-- [ ] Verzeichnisverwaltung
+- [x] PostgreSQL-Datenbank für Metadaten
+- [x] Dateipersistierung
+- [x] Verzeichnisverwaltung
 - [ ] Dateioperationen (Move, Rename, Copy, Delete)
 - [ ] Upload und Download
 - [ ] Dateiversionierung und Änderungshistorie
 - [ ] Git-Integration (GitHub/GitLab)
 - [ ] Backup und Restore
 - [ ] Datenbankmigrationen
-- [ ] Konsistenz zwischen Datenbank und Dateisystem
 
 ### 2. Identity & Access Management
 
@@ -35,14 +34,14 @@ docker compose up -d
 
 ### 3. Frontend & User Experience
 
-- [ ] Dateiexplorer
-- [ ] Anwendungsnavigation und Routing
-- [ ] Editorverwaltung anhand des Dateityps
+- [x] Dateiexplorer
+- [x] Anwendungsnavigation und Routing
+- [x] Editorverwaltung anhand des Dateityps
 - [ ] Benutzereinstellungen
 - [ ] Fehlerbehandlung und Benachrichtigungen
 - [ ] Dateisuche
 - [ ] Einheitliches UI und Designsystem
-- [ ] Anzeige des Speicher- und Verbindungsstatus
+- [x] Anzeige des Speicher- und Verbindungsstatus
 
 ### 4. Collaborative Editing
 
@@ -50,7 +49,7 @@ docker compose up -d
 - [x] Realtime Collaboration (PoC)
 - [x] Autosave (PoC)
 - [ ] Weitere kollaborative Editoren
-- [ ] Einheitliche Schnittstelle für Editorintegrationen
+- [x] Einheitliche Schnittstelle für Editorintegrationen
 - [ ] Reconnect und Wiederherstellung nach Verbindungsabbrüchen
 - [ ] Konfliktbehandlung und Absicherung gegen Datenverlust
 - [ ] Skalierbarkeit der Collaboration-Backends
