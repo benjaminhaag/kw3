@@ -24,7 +24,7 @@ window.RT_SELECTION_SEND_INTERVAL = 300;
 
 window.FILE_API_URL = 'http://localhost:3001';
 
-window.KW3_FRONTEND_ORIGIN = 'http://localhost:5173';
+window.KW3_FRONTEND_ORIGIN = 'http://localhost:5175';
 window.KW3_ACCESS_TOKEN = null;
 
 urlParams['no-p2p'] = '1';

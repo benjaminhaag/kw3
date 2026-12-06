@@ -41,13 +41,13 @@ services:
       file-api-db:
         condition: service_healthy
 
-  text-editor:
+  block-editor:
     image: node:26-alpine
     working_dir: /app
     volumes:
-      - ./text-editor:/app
+      - ./block-editor:/app
     ports:
-      - "127.0.0.1:${TEXT_EDITOR_PORT:?TEXT_EDITOR_PORT is required}:5173"
+      - "127.0.0.1:${BLOCK_EDITOR_PORT:?BLOCK_EDITOR_PORT is required}:5173"
     command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
 
   frontend:
@@ -118,6 +118,26 @@ services:
     shm_size: '256mb'
     depends_on:
       - drawio
+
+  drawio-adapter:
+    image: node:26-alpine
+    container_name: drawio-adapter
+    working_dir: /app
+    volumes:
+      - ./drawio-adapter:/app
+    ports:
+      - "127.0.0.1:5175:5173"
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+
+  explorer:
+    image: node:26-alpine
+    working_dir: /app
+    volumes:
+      - ./explorer:/app
+    ports:
+      - "5176:5176"
+    command: >
+      sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5176 --strictPort"
 
 volumes:
   keycloak_db_data:

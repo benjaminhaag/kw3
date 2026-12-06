@@ -1,0 +1,128 @@
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { Toaster } from 'sonner';
+import { useExplorerHost } from './useExplorerHost';
+import { initializeFileTypes } from './lib/fileTypes';
+import ExplorerPage from './pages/ExplorerPage';
+import type { ExplorerSession, ExplorerEvent } from './protocol';
+
+interface ExplorerSessionViewProps {
+    session: ExplorerSession;
+    refreshRevision: number;
+    onNavigate: (id: string) => void;
+    onEvent: (event: ExplorerEvent) => void;
+}
+
+function ExplorerSessionView({
+    session,
+    refreshRevision,
+    onNavigate,
+    onEvent,
+}: ExplorerSessionViewProps) {
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    useLayoutEffect(() => {
+        document.documentElement.classList.toggle(
+            'dark',
+            session.theme === 'dark',
+        );
+
+        document.documentElement.style.colorScheme = session.theme;
+    }, [session.theme]);
+
+    useEffect(() => {
+        let active = true;
+
+        async function initialize(): Promise<void> {
+            try {
+                await initializeFileTypes();
+
+                if (active) {
+                    setLoading(false);
+                }
+            } catch (error) {
+                if (active) {
+                    setError(
+                        error instanceof Error
+                            ? error.message
+                            : 'Explorer initialization failed',
+                    );
+
+                    setLoading(false);
+                }
+            }
+        }
+
+        void initialize();
+
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    if (loading) {
+        return <div className="p-4">Loading explorer...</div>;
+    }
+
+    if (error) {
+        return <div className="p-4 text-red-500">{error}</div>;
+    }
+
+    return (
+        <div className="mx-auto h-dvh w-full max-w-[1000px] overflow-hidden">
+            <ExplorerPage
+                directoryId={session.directoryId}
+                readOnly={session.readOnly}
+                refreshRevision={refreshRevision}
+                filter={session.filter}
+                onNavigate={onNavigate}
+                onOpenEntry={id => {
+                    onEvent({
+                        event: 'openEntry',
+                        id,
+                    });
+                }}
+            />
+
+            <Toaster
+                position="bottom-right"
+                theme={session.theme}
+                richColors
+            />
+        </div>
+    );
+}
+
+export default function App() {
+    const {
+        session,
+        sendEvent,
+        navigate,
+        refreshRevision,
+    } = useExplorerHost();
+
+    if (window.parent === window) {
+        return (
+            <div className="p-4">
+                Explorer requires a host application.
+            </div>
+        );
+    }
+
+    if (!session) {
+        return (
+            <div className="p-4">
+                Waiting for host...
+            </div>
+        );
+    }
+
+    return (
+        <ExplorerSessionView
+            session={session}
+            refreshRevision={refreshRevision}
+            onNavigate={navigate}
+            onEvent={sendEvent}
+        />
+    );
+}

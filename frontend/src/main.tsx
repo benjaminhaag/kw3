@@ -1,33 +1,36 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import './index.css';
+import App from './App.tsx';
 import { initAuth } from './auth.ts';
 import { BrowserRouter } from 'react-router';
 import { ThemeProvider } from './theme/ThemeProvider.tsx';
+import { initializeFileTypes } from './lib/fileTypes';
 
 const root = createRoot(document.getElementById('root')!);
 
 initAuth()
-  .then((authenticated) => {
-    if (!authenticated) {
-      throw new Error('Authentication failed');
-    }
+    .then(async (authenticated) => {
+        if (!authenticated) {
+            throw new Error('Authentication failed');
+        }
 
-    root.render(
-      <StrictMode>
-        <ThemeProvider>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
-        </ThemeProvider>
-      </StrictMode>,
-    )
-  })
-  .catch((error: unknown) => {
-    console.error('Authentication initialization failed', error);
+        await initializeFileTypes();
 
-    root.render(
-      <div>Authentication initialization failed.</div>
-    )
-  })
+        root.render(
+            <StrictMode>
+                <ThemeProvider>
+                    <BrowserRouter>
+                        <App />
+                    </BrowserRouter>
+                </ThemeProvider>
+            </StrictMode>,
+        );
+    })
+    .catch((error: unknown) => {
+        console.error('Application initialization failed', error);
+
+        root.render(
+            <div>Application initialization failed.</div>,
+        );
+    });

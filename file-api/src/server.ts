@@ -30,7 +30,12 @@ function toApiEntry<T extends EntryMetadata>(entry: T) {
 }
 
 app.use(cors({
-    exposedHeaders: ["ETag", "Last-Modified", "X-File-Descriptor"]
+    exposedHeaders: [
+        "ETag",
+        "Last-Modified",
+        "X-File-Descriptor",
+        "Retry-After"
+    ]
 }));
 
 app.use((req, res, next) => {
@@ -204,7 +209,12 @@ app.put(
                 expectedEtag
             );
 
-            res.set("ETag", `"${updated.descriptor.etag}"`);
+            res.set({
+                "ETag": `"${updated.descriptor.etag}"`,
+                "Last-Modified": new Date(
+                    updated.descriptor.modifiedDate
+                ).toUTCString()
+            });
             res.json(toApiEntry(updated.descriptor));
         } catch (error) {
             if (error instanceof Error) {
@@ -259,8 +269,12 @@ app.post("/files", async (req, res) => {
         } else {
             const content = await loadTemplate(template);
 
+            const extension = `.${template}`;
+
+            const filename = name.toLocaleLowerCase().endsWith(extension) ? name : `${name}${extension}`;
+
             const file = await createFile(
-                name,
+                filename,
                 internalParentId,
                 content
             );

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { getEntry, type EntryMetadata } from '@/api/fileApi';
 import { getFileType } from '@/lib/fileTypes';
-import { DrawioEditor } from '@/components/Editors/DrawioEditor';
+import { EditorHost } from '@/components/Editors/EditorHost';
 
 export default function EditorPage() {
     const { id } = useParams();
@@ -41,11 +41,15 @@ export default function EditorPage() {
 
     const fileType = getFileType(entry.name);
 
-    switch (fileType.editor) {
-        case 'drawio':
-            return <DrawioEditor key={id} id={id} />;
-
-        default:
-            return <div>No editor available</div>;
+    if (!fileType.editor) {
+        return <div>No editor available</div>;
     }
+
+    return (
+        <EditorHost
+            key={id}
+            id={id}
+            url={fileType.editor}
+        />
+    );
 }

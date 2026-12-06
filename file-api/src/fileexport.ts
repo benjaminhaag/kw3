@@ -35,6 +35,13 @@ export async function exportFile(
 
     const config = fileType.export;
 
+    if (!config) {
+        throw new FileExportError(
+            "File type does not support export",
+            400
+        );
+    }
+
     if (!config.formats.includes(format)) {
         throw new FileExportError(
             "Unsupported export format",

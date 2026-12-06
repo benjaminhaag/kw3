@@ -100,3 +100,18 @@ export function renameEntry(
         body: JSON.stringify({ name }),
     });
 }
+
+export interface PublicFileTypeConfig {
+    label: string;
+    icon: string;
+    editor: string | null;
+    hideExtension: boolean;
+    exportFormats: readonly string[];
+    defaultExportFormat: string;
+}
+
+export type FileTypeRegistry = Record<string, PublicFileTypeConfig>;
+
+export function getFileTypes(): Promise<FileTypeRegistry> {
+    return request<FileTypeRegistry>('/file-types');
+}

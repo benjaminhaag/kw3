@@ -7,11 +7,12 @@ export interface FileExportConfig {
 }
 
 export interface FileTypeConfig {
+    template: string;
     label: string;
     icon: string;
     editor: string | null;
     hideExtension: boolean;
-    export: FileExportConfig;
+    export?: FileExportConfig;
 }
 
 export interface PublicFileTypeConfig {
@@ -24,10 +25,11 @@ export interface PublicFileTypeConfig {
 }
 
 const registry: Readonly<Record<string, FileTypeConfig>> = {
-    '.drawio': {
+    'drawio': {
+        template: 'initial.drawio',
         label: 'Diagram',
-        icon: 'diagram',
-        editor: 'drawio',
+        icon: 'diagram-flow-horizontal',
+        editor: 'http://localhost:5175',
         hideExtension: true,
         export: {
             providerUrl: 'http://drawio-export:3000',
@@ -35,12 +37,23 @@ const registry: Readonly<Record<string, FileTypeConfig>> = {
             defaultFormat: 'svg',
         },
     },
+    'block': {
+        template: 'initial.block',
+        label: 'Block',
+        icon: 'file-text',
+        editor: 'http://localhost:5174',
+        hideExtension: true,
+    },
 };
 
 function validateRegistry(): void {
     for (const [extension, config] of Object.entries(registry)) {
-        if (!extension.startsWith('.') || extension !== extension.toLowerCase()) {
+        if (!/^[a-z0-9]+$/.test(extension)) {
             throw new Error(`Invalid file extension: ${extension}`);
+        }
+
+        if (!config.export) {
+            continue;
         }
 
         const { providerUrl, formats, defaultFormat } = config.export;
@@ -66,9 +79,19 @@ validateRegistry();
 export function getFileType(
     filename: string,
 ): FileTypeConfig | undefined {
-    const extension = extname(filename).toLowerCase();
+    const extension = extname(filename).slice(1).toLowerCase();
 
-    return registry[extension];
+    return Object.hasOwn(registry, extension)
+        ? registry[extension]
+        : undefined;
+}
+
+export function getTemplateFilename(
+    template: string,
+): string | undefined {
+    return Object.hasOwn(registry, template)
+        ? registry[template].template
+        : undefined;
 }
 
 export function getPublicFileTypes(): Record<string, PublicFileTypeConfig> {
@@ -80,8 +103,8 @@ export function getPublicFileTypes(): Record<string, PublicFileTypeConfig> {
                 icon: config.icon,
                 editor: config.editor,
                 hideExtension: config.hideExtension,
-                exportFormats: config.export.formats,
-                defaultExportFormat: config.export.defaultFormat,
+                exportFormats: config.export?.formats ?? [],
+                defaultExportFormat: config.export?.defaultFormat ?? '',
             },
         ]),
     );
