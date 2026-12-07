@@ -1,0 +1,92 @@
+import { extname } from 'node:path';
+
+const FILE_API_URL = 'http://file-api:3000';
+const FILE_API_TIMEOUT = 30_000;
+
+export interface FileMetadata {
+    etag: string;
+    modifiedDate: number;
+}
+
+export interface FileContent extends FileMetadata {
+    content: string;
+}
+
+async function request(
+    path: string,
+    accessToken: string,
+    signal: AbortSignal,
+): Promise<Response> {
+    const response = await fetch(`${FILE_API_URL}${path}`, {
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+        },
+        redirect: 'error',
+        signal,
+    });
+
+    if (!response.ok) {
+        await response.body?.cancel();
+
+        throw new Error(
+            `File API request failed: ${response.status}`,
+        );
+    }
+
+    return response;
+}
+
+export async function loadFile(
+    id: string,
+    accessToken: string,
+): Promise<FileContent> {
+    const signal = AbortSignal.timeout(FILE_API_TIMEOUT);
+    const path = `/files/${encodeURIComponent(id)}`;
+
+    const entryResponse = await request(
+        path,
+        accessToken,
+        signal,
+    );
+
+    const entry = await entryResponse.json();
+
+    if (
+        !entry ||
+        entry.id !== id ||
+        entry.type !== 'file' ||
+        typeof entry.name !== 'string' ||
+        extname(entry.name).toLowerCase() !== '.block'
+    ) {
+        throw new Error('Invalid block document');
+    }
+
+    const response = await request(
+        `${path}/content`,
+        accessToken,
+        signal,
+    );
+
+    const etag = response.headers.get('ETag');
+    const lastModified = response.headers.get('Last-Modified');
+
+    if (!etag || !lastModified) {
+        await response.body?.cancel();
+
+        throw new Error('Missing file metadata');
+    }
+
+    const modifiedDate = Date.parse(lastModified);
+
+    if (!Number.isFinite(modifiedDate)) {
+        await response.body?.cancel();
+
+        throw new Error('Invalid file modification date');
+    }
+
+    return {
+        content: await response.text(),
+        etag,
+        modifiedDate,
+    };
+}

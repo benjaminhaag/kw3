@@ -1,46 +1,163 @@
+import {
+    useLayoutEffect,
+    useState,
+} from 'react';
 
-import BlockEditor from './BlockEditor';
 import { useEditorHost } from './useEditorHost';
-import { useFileContent } from './useFileContent';
-import type { EditorTheme } from './protocol';
-import { ItemProvider } from './ItemContext';
+import type { EditorSession } from './useEditorHost';
 
-interface EditorSessionProps {
-    id: string;
-    accessToken: string;
-    theme: EditorTheme;
+import {
+    useCollaboration,
+} from './useCollaboration';
+
+import type {
+    CollaborationSession,
+    CollaborationStatus,
+    InitialMetadata,
+} from './useCollaboration';
+
+import { ItemProvider } from './ItemContext';
+import BlockEditor from './BlockEditor';
+
+const STATUS_LABELS: Record<CollaborationStatus, string> = {
+    connecting: 'Connecting…',
+    synchronizing: 'Synchronizing…',
+    ready: 'Connected',
+    disconnected: 'Disconnected – reconnecting…',
+    recovery: 'Document recovery required',
+    error: 'Collaboration error',
+};
+
+interface CollaborationStatusProps {
+    status: CollaborationStatus;
+    error: string | null;
+    hasUnsyncedChanges: boolean;
 }
 
-function EditorSession({
+interface MountedEditorSession {
+    session: CollaborationSession;
+    initialMetadata: InitialMetadata;
+}
+
+function ConnectionStatus({
+    status,
+    error,
+    hasUnsyncedChanges,
+}: CollaborationStatusProps) {
+    return (
+        <div
+            className="sticky top-0 z-10 border-b bg-background px-4 py-2 text-sm"
+            role="status"
+        >
+            <div className="flex items-center gap-2">
+                <span
+                    className={
+                        status === 'ready'
+                            ? 'h-2 w-2 rounded-full bg-green-500'
+                            : 'h-2 w-2 rounded-full bg-amber-500'
+                    }
+                />
+
+                <span>{STATUS_LABELS[status]}</span>
+
+                {hasUnsyncedChanges && (
+                    <span className="text-muted-foreground">
+                        – Unsynchronized changes
+                    </span>
+                )}
+            </div>
+
+            {error && (
+                <div className="mt-1 text-destructive">
+                    {error}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function CollaborativeEditorSession({
     id,
     accessToken,
     theme,
-}: EditorSessionProps) {
-    const { file, loading, error } = useFileContent(
+}: EditorSession) {
+    const collaboration = useCollaboration(
         id,
         accessToken,
     );
 
-    if (loading) {
-        return <div>Loading document...</div>;
-    }
+    const [editorSession, setEditorSession] =
+        useState<MountedEditorSession | null>(null);
 
-    if (error || !file) {
-        return <div>{error ?? 'Failed to load document'}</div>;
-    }
+    useLayoutEffect(() => {
+        document.documentElement.classList.toggle(
+            'dark',
+            theme === 'dark',
+        );
+
+        document.documentElement.style.colorScheme = theme;
+    }, [theme]);
+
+    useLayoutEffect(() => {
+        if (
+            collaboration.status !== 'ready' ||
+            collaboration.session === null ||
+            collaboration.initialMetadata === null
+        ) {
+            return;
+        }
+
+        const session = collaboration.session;
+        const initialMetadata = collaboration.initialMetadata;
+
+        setEditorSession(previous => {
+            if (previous?.session === session) {
+                return previous;
+            }
+
+            return {
+                session,
+                initialMetadata,
+            };
+        });
+    }, [
+        collaboration.status,
+        collaboration.session,
+        collaboration.initialMetadata,
+    ]);
 
     return (
-        <ItemProvider
-            accessToken={accessToken}
-            theme={theme}
-        >
-            <BlockEditor
-                id={id}
-                accessToken={accessToken}
-                theme={theme}
-                file={file}
+        <div>
+            <ConnectionStatus
+                status={collaboration.status}
+                error={collaboration.error}
+                hasUnsyncedChanges={
+                    collaboration.hasUnsyncedChanges
+                }
             />
-        </ItemProvider>
+
+            {editorSession !== null &&
+                editorSession.session === collaboration.session && (
+                    <ItemProvider
+                        accessToken={accessToken}
+                        theme={theme}
+                    >
+                        <BlockEditor
+                            id={id}
+                            accessToken={accessToken}
+                            theme={theme}
+                            session={editorSession.session}
+                            status={collaboration.status}
+                            initialMetadata={
+                                editorSession.initialMetadata
+                            }
+                            hasUnsyncedChanges={
+                                collaboration.hasUnsyncedChanges
+                            }
+                        />
+                    </ItemProvider>
+                )}
+        </div>
     );
 }
 
@@ -51,5 +168,10 @@ export default function App() {
         return null;
     }
 
-    return <EditorSession {...session} />;
+    return (
+        <CollaborativeEditorSession
+            key={session.id}
+            {...session}
+        />
+    );
 }

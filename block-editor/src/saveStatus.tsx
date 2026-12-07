@@ -7,9 +7,13 @@ const formatter = new Intl.RelativeTimeFormat('en', {
 
 interface SaveStatusProps extends AutosaveState {
     onRetry: () => void;
+    canRetry: boolean;
 }
 
-function formatRelativeTime(timestamp: number, now: number): string {
+function formatRelativeTime(
+    timestamp: number,
+    now: number,
+): string {
     const seconds = Math.max(
         0,
         Math.floor((now - timestamp) / 1000),
@@ -24,14 +28,23 @@ function formatRelativeTime(timestamp: number, now: number): string {
     }
 
     if (seconds < 3600) {
-        return formatter.format(-Math.floor(seconds / 60), 'minute');
+        return formatter.format(
+            -Math.floor(seconds / 60),
+            'minute',
+        );
     }
 
     if (seconds < 86400) {
-        return formatter.format(-Math.floor(seconds / 3600), 'hour');
+        return formatter.format(
+            -Math.floor(seconds / 3600),
+            'hour',
+        );
     }
 
-    return formatter.format(-Math.floor(seconds / 86400), 'day');
+    return formatter.format(
+        -Math.floor(seconds / 86400),
+        'day',
+    );
 }
 
 export function SaveStatus({
@@ -39,6 +52,7 @@ export function SaveStatus({
     lastSavedAt,
     hasUnsavedChanges,
     onRetry,
+    canRetry,
 }: SaveStatusProps) {
     const [now, setNow] = useState(Date.now);
 
@@ -64,12 +78,20 @@ export function SaveStatus({
                 <span>Unsaved changes</span>
             )}
 
+            {status === 'paused' && (
+                <span>Waiting for synchronization</span>
+            )}
+
             {status === 'error' && (
                 <span>Warning: Save failed</span>
             )}
 
             {status === 'conflict' && (
-                <span>Warning: File conflict</span>
+                <span>
+                    Warning: File conflict.
+                    Automatic saving is blocked.
+                    Your document has been retained.
+                </span>
             )}
 
             <span title={new Date(lastSavedAt).toLocaleString()}>
@@ -84,6 +106,7 @@ export function SaveStatus({
                 <button
                     type="button"
                     className="save-status-retry"
+                    disabled={!canRetry}
                     onClick={onRetry}
                 >
                     Retry
