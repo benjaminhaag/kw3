@@ -1,0 +1,265 @@
+[
+  {
+    "id": "83f211af-8145-4513-a422-ae321dac12cb",
+    "type": "heading",
+    "props": {
+      "level": 1
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Make ideas happen.",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "5d3059d8-f859-46f1-8e2b-c8f984e90e32",
+    "type": "paragraph",
+    "props": {},
+    "content": [
+      {
+        "type": "text",
+        "text": "A little space to think, explore and create.",
+        "styles": {
+          "italic": true
+        }
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "210987e4-12dd-4c36-89c2-e2bda26adc14",
+    "type": "paragraph",
+    "props": {},
+    "content": [
+      {
+        "type": "text",
+        "text": "Every great idea starts somewhere. Capture a thought, connect the dots, and turn what you know into something new.",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "347dcd14-624b-40ec-ab76-778ed7a24378",
+    "type": "callout",
+    "props": {
+      "variant": "tip"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Make it yours. ",
+        "styles": {
+          "bold": true
+        }
+      },
+      {
+        "type": "text",
+        "text": "Type / to explore blocks, drag to rearrange, or simply start writing.",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "87495b4f-aad9-48d4-9253-89224f8f3a22",
+    "type": "heading",
+    "props": {
+      "level": 2
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "From thought to knowledge",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "bdbcfa67-7691-4b56-b864-dc5ff016a028",
+    "type": "bulletListItem",
+    "props": {},
+    "content": [
+      {
+        "type": "text",
+        "text": "Capture",
+        "styles": {
+          "bold": true
+        }
+      },
+      {
+        "type": "text",
+        "text": " — collect ideas, questions and discoveries.",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "941a68a6-b885-46f2-97e2-fccdfb0a095f",
+    "type": "bulletListItem",
+    "props": {},
+    "content": [
+      {
+        "type": "text",
+        "text": "Connect",
+        "styles": {
+          "bold": true
+        }
+      },
+      {
+        "type": "text",
+        "text": " — find patterns and explore relationships.",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "77774592-f0c9-4283-8c17-902e8be2528f",
+    "type": "bulletListItem",
+    "props": {},
+    "content": [
+      {
+        "type": "text",
+        "text": "Create",
+        "styles": {
+          "bold": true
+        }
+      },
+      {
+        "type": "text",
+        "text": " — turn understanding into something useful.",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "723d3c4a-d9bf-404d-aabd-8bc915b7f302",
+    "type": "heading",
+    "props": {
+      "level": 2
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "A little experiment",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "c5366413-02cf-4c28-b257-59bcdeff7a5f",
+    "type": "paragraph",
+    "props": {},
+    "content": [
+      {
+        "type": "text",
+        "text": "Some ideas are best expressed in words. Others need a little structure.",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "308f105f-9aff-4554-a75b-2b01963d8ed6",
+    "type": "mathBlock",
+    "props": {},
+    "content": [
+      {
+        "type": "text",
+        "text": "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "374b9eba-6a6f-49c4-9011-03255e43cd89",
+    "type": "codeBlock",
+    "props": {
+      "language": "text"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "capture → connect → create",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "987b5570-9e0d-4ca2-8858-049993dc1daf",
+    "type": "heading",
+    "props": {
+      "level": 2
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "What’s next?",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "ccfa3fc9-25fb-45bb-a0e6-64a2ad184fd7",
+    "type": "checkListItem",
+    "props": {
+      "checked": false
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Write down your first idea.",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "e0c977a8-de1c-4e3d-8214-5e40bf389124",
+    "type": "checkListItem",
+    "props": {
+      "checked": false
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Explore a new block.",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "8ee7d266-6eab-408e-9d08-77287ec38fb5",
+    "type": "paragraph",
+    "props": {},
+    "content": [
+      {
+        "type": "text",
+        "text": "The rest is up to you.",
+        "styles": {
+          "italic": true
+        }
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "e1cd1077-d342-453a-b50c-098d5e0acc8a",
+    "type": "paragraph",
+    "props": {},
+    "content": [],
+    "children": []
+  }
+]

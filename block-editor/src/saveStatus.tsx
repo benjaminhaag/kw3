@@ -70,6 +70,7 @@ export function SaveStatus({
             role="status"
             data-status={status}
         >
+            {status === 'checking' && <span>Checking saved version...</span>}
             {status === 'saving' && (
                 <span>Saving...</span>
             )}

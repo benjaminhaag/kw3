@@ -7,6 +7,7 @@ import { initializeDocument } from './document.ts';
 import {
     parseAuthenticationMessage,
     verifyInitialSync,
+    getGeneration,
     createGenerationMessage,
     GENERATION_MISMATCH,
 } from './generation.ts';
@@ -80,6 +81,39 @@ const server = new Server<ConnectionContext>({
             expectedGeneration: message.generation,
             verifiedGeneration: null,
         };
+    },
+
+    async onRequest({ request, response, instance }) {
+        const match = /^\/rooms\/([a-f0-9-]+)\/write-permission$/.exec(request.url ?? '');
+        if (request.method !== 'GET' || !match || !UUID_PATTERN.test(match[1])) {
+            return;
+        }
+
+        const token = request.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
+        let status = 401;
+        if (token) {
+            try {
+                const user = await authenticate(token);
+                const room = instance.documents.get(match[1]);
+                const expected = request.headers['x-document-generation'];
+                if (!room || room.isLoading || getGeneration(room).generation !== expected) {
+                    status = 409;
+                } else {
+                    const connected = room.getConnections().some(connection => {
+                        const context: ConnectionContext = connection.context;
+                        return context.verifiedGeneration === expected &&
+                            context.user.id === user.id && context.user.sessionId === user.sessionId &&
+                            context.user.expiresAt * 1000 > Date.now();
+                    });
+                    status = connected ? 204 : 503;
+                }
+            } catch {
+                status = 401;
+            }
+        }
+        response.writeHead(status, { 'Cache-Control': 'no-store' }).end();
+        // Hocuspocus uses an empty rejection to skip its default HTTP response.
+        return Promise.reject();
     },
 
     async onLoadDocument({

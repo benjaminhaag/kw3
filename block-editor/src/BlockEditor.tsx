@@ -6,6 +6,7 @@ import {
     useCallback,
     useLayoutEffect,
     useMemo,
+    useState,
 } from 'react';
 
 import type { Doc } from 'yjs';
@@ -160,18 +161,31 @@ export default function BlockEditor({
         );
     }, [session, serializeDocument]);
 
-    const canPersist = useCallback((): boolean => {
-        return (
-            status === 'ready' &&
-            session.provider.isAuthenticated &&
-            session.provider.isSynced &&
-            !session.provider.hasUnsyncedChanges
-        );
-    }, [session, status]);
-
     const canSave =
         status === 'ready' &&
         !hasUnsyncedChanges;
+
+    const [downloadError, setDownloadError] = useState(false);
+
+    function downloadDraft() {
+        try {
+            const content = serializeDocument(session.document);
+            const url = URL.createObjectURL(
+                new Blob([content], { type: 'application/json' }),
+            );
+            try {
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${id}-recovered.block`;
+                link.click();
+                setDownloadError(false);
+            } finally {
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+        } catch {
+            setDownloadError(true);
+        }
+    }
 
     const {
         scheduleSave,
@@ -185,7 +199,8 @@ export default function BlockEditor({
         {
             initialMetadata,
             enabled: canSave,
-            canPersist,
+            writableGeneration: session.writableGeneration,
+            requireRecovery: session.requireRecovery,
             captureSnapshot,
             verifySnapshot,
             receipts,
@@ -219,7 +234,7 @@ export default function BlockEditor({
     }, [session, scheduleSave]);
 
     return (
-        <div>
+        <div className="mx-auto w-full max-w-[1500px]">
             <SaveStatus
                 status={saveStatus}
                 lastSavedAt={lastSavedAt}
@@ -227,6 +242,22 @@ export default function BlockEditor({
                 onRetry={retrySave}
                 canRetry={canSave}
             />
+
+            {(status === 'recovery' || status === 'error' ||
+                saveStatus === 'conflict' || saveStatus === 'error' ||
+                (status === 'disconnected' && hasUnsavedChanges)) && (
+                <div className="flex items-center gap-3 px-4 py-2 text-sm">
+                    <button type="button" className="underline" onClick={downloadDraft}>
+                        Download draft (.block)
+                    </button>
+                    {status === 'recovery' && (
+                        <button type="button" className="underline" onClick={() => window.location.reload()}>
+                            Reopen document from server
+                        </button>
+                    )}
+                    {downloadError && <span role="alert">Draft download failed. Try again.</span>}
+                </div>
+            )}
 
             <BlockNoteView
                 editor={editor}

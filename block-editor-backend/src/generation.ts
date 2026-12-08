@@ -15,7 +15,7 @@ const UUID_PATTERN =
 
 export interface DocumentGeneration {
     readonly generation: string;
-    readonly initialMetadata: Readonly<FileMetadata>;
+    readonly initialMetadata: Readonly<FileMetadata & { initialContentHash: string }>;
 }
 
 const generations =
@@ -66,6 +66,7 @@ export function parseAuthenticationMessage(
 export function registerGeneration(
     document: Doc,
     metadata: FileMetadata,
+    initialContentHash: string,
 ): DocumentGeneration {
     if (generations.has(document)) {
         throw new Error('Document already initialized');
@@ -76,6 +77,7 @@ export function registerGeneration(
 
         initialMetadata: Object.freeze({
             etag: metadata.etag,
+            initialContentHash,
             modifiedDate: metadata.modifiedDate,
         }),
     });

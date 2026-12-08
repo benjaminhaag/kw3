@@ -114,7 +114,8 @@ export async function createFile(
 export async function updateFile(
     id: string,
     content: Buffer,
-    expectedEtag: string
+    expectedEtag: string,
+    verifyWritePermission?: () => Promise<void>
 ): Promise<StoredFile> {
     return withEntryLock(id, async () => {
         const [entry] = await db
@@ -127,8 +128,16 @@ export async function updateFile(
             throw new Error("FILE_NOT_FOUND");
         }
 
+        if (entry.name.toLowerCase().endsWith(".block") && !verifyWritePermission) {
+            throw new Error("GENERATION_REQUIRED");
+        }
+
         const currentContent = await readContent(entry.id);
         const currentEtag = createEtag(currentContent);
+
+        // New rooms load their file under this same lock. A previously
+        // authorized PUT must finish before the next room can read its base.
+        await verifyWritePermission?.();
 
         if (currentEtag !== expectedEtag) {
             throw new Error("REVISION_CONFLICT");

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { ServerBlockNoteEditor } from '@blocknote/server-util';
 import { applyUpdate, encodeStateAsUpdate } from 'yjs';
 import type { Doc } from 'yjs';
@@ -60,10 +61,13 @@ export async function initializeDocument(
             encodeStateAsUpdate(initialDocument),
         );
 
+        const initialContentHash = createHash('sha256')
+            .update(JSON.stringify(editor.yDocToBlocks(document, DOCUMENT_FRAGMENT)))
+            .digest('hex');
         registerGeneration(document, {
             etag: file.etag,
             modifiedDate: file.modifiedDate,
-        });
+        }, initialContentHash);
     } finally {
         initialDocument.destroy();
     }

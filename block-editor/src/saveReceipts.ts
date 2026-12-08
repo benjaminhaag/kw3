@@ -15,7 +15,7 @@ export interface SaveReceipt extends FileMetadata {
     readonly update: Uint8Array;
 }
 
-async function hashContent(
+export async function hashContent(
     content: string,
 ): Promise<string> {
     const bytes = new TextEncoder().encode(content);

@@ -24,6 +24,7 @@ export type CollaborationStatus =
     | 'error';
 
 export interface InitialMetadata {
+    readonly initialContentHash: string;
     readonly etag: string;
     readonly modifiedDate: number;
 }
@@ -34,6 +35,8 @@ interface GenerationMessage {
 }
 
 export interface CollaborationSession {
+    writableGeneration: () => string | null;
+    requireRecovery: () => void;
     document: Doc;
     provider: HocuspocusProvider;
 }
@@ -91,6 +94,9 @@ function parseGeneration(
     const metadata = message.initialMetadata;
 
     if (
+        !('initialContentHash' in metadata) ||
+        typeof metadata.initialContentHash !== 'string' ||
+        !/^[0-9a-f]{64}$/.test(metadata.initialContentHash) ||
         !('etag' in metadata) ||
         typeof metadata.etag !== 'string' ||
         metadata.etag.trim() === '' ||
@@ -104,6 +110,7 @@ function parseGeneration(
     return Object.freeze({
         generation: message.generation,
         initialMetadata: Object.freeze({
+            initialContentHash: metadata.initialContentHash,
             etag: metadata.etag,
             modifiedDate: metadata.modifiedDate,
         }),
@@ -286,6 +293,7 @@ export function useCollaboration(
                     if (
                         initialMetadata !== null &&
                         (
+                            initialMetadata.initialContentHash !== message.initialMetadata.initialContentHash ||
                             initialMetadata.etag !==
                                 message.initialMetadata.etag ||
                             initialMetadata.modifiedDate !==
@@ -388,6 +396,10 @@ export function useCollaboration(
         const session: CollaborationSession = {
             document,
             provider,
+            writableGeneration: () => active && !terminal && authenticated &&
+                generationConfirmed && synchronized && provider.isAuthenticated &&
+                provider.isSynced && !provider.hasUnsyncedChanges ? generation : null,
+            requireRecovery: () => fail('recovery', 'Document generation changed'),
         };
 
         sessionRef.current = session;

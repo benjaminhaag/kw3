@@ -4,7 +4,7 @@ import {
   SuggestionMenuController,
   useBlockNoteEditor,
 } from '@blocknote/react';
-import { RiAlarmWarningLine, RiAlertLine, RiErrorWarningLine, RiFunctionLine, RiInformationLine, RiLightbulbLine } from 'react-icons/ri';
+import { RiFunctionLine, RiInformationLine } from 'react-icons/ri';
 import type { schema } from './schema';
 import { TextSelection } from 'prosemirror-state';
 

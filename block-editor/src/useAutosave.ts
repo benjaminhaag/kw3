@@ -21,6 +21,8 @@ import type {
 } from './documentSnapshot';
 
 import type { SaveReceipts } from './saveReceipts';
+import { hashContent } from './saveReceipts';
+import type { InitialMetadata } from './useCollaboration';
 
 const AUTOSAVE_DELAY = 500;
 const MAX_AUTOSAVE_DELAY = 30_000;
@@ -32,6 +34,7 @@ const CONFLICT_RETRY_DELAY = 500;
 const MAX_CONFLICT_RETRIES = 6;
 
 export type SaveStatus =
+    | 'checking'
     | 'saved'
     | 'dirty'
     | 'saving'
@@ -46,9 +49,10 @@ export interface AutosaveState {
 }
 
 interface AutosaveOptions {
-    initialMetadata: FileMetadata;
+    initialMetadata: InitialMetadata;
     enabled: boolean;
-    canPersist: () => boolean;
+    writableGeneration: () => string | null;
+    requireRecovery: () => void;
     captureSnapshot: () => CausalDocumentSnapshot;
     verifySnapshot: (
         snapshot: CausalDocumentSnapshot,
@@ -71,7 +75,12 @@ export function useAutosave(
     const persistedContentRef =
         useRef<string | null>(null);
 
-    const pendingRef = useRef(false);
+    // A failed response can arrive after the server committed the PUT.
+    // Keep that snapshot for reconciliation against the next conflict response.
+    const unconfirmedRef = useRef<CausalDocumentSnapshot | null>(null);
+
+    const needsInitialCheck = useRef(true);
+    const pendingRef = useRef(true);
     const pendingSinceRef = useRef<number | null>(null);
 
     const savingRef = useRef(false);
@@ -93,7 +102,7 @@ export function useAutosave(
     const mountedRef = useRef(false);
 
     const [state, setState] = useState<AutosaveState>({
-        status: 'saved',
+        status: 'checking',
         lastSavedAt: options.initialMetadata.modifiedDate,
         hasUnsavedChanges: false,
     });
@@ -107,11 +116,11 @@ export function useAutosave(
         return (
             mountedRef.current &&
             optionsRef.current.enabled &&
-            optionsRef.current.canPersist()
+            optionsRef.current.writableGeneration() !== null
         );
     }, []);
 
-    const flush = useCallback(async () => {
+    const flush = useCallback(async function flush() {
         if (
             !canPersist() ||
             savingRef.current ||
@@ -140,6 +149,35 @@ export function useAutosave(
             );
         };
 
+        async function writeCandidate(
+            candidate: CausalDocumentSnapshot,
+            etag: string,
+        ): Promise<FileMetadata> {
+            const generation = optionsRef.current.writableGeneration();
+            if (generation === null) {
+                throw new Error('Room is no longer writable');
+            }
+            try {
+                return await saveFile(
+                    id, accessTokenRef.current, candidate.content,
+                    etag, generation, controller.signal,
+                );
+            } catch (error) {
+                if (error instanceof FileApiError && error.status === 409 && isActive()) {
+                    optionsRef.current.requireRecovery();
+                }
+                if (!(error instanceof FileConflictError)) {
+                    const rejected = error instanceof FileApiError &&
+                        error.status >= 400 && error.status < 500 &&
+                        error.status !== 408;
+                    if (!rejected) {
+                        unconfirmedRef.current = candidate;
+                    }
+                }
+                throw error;
+            }
+        }
+
         const pause = (): void => {
             if (!isActive()) {
                 return;
@@ -162,8 +200,8 @@ export function useAutosave(
 
         setState(previous => ({
             ...previous,
-            status: 'saving',
-            hasUnsavedChanges: true,
+            status: needsInitialCheck.current ? 'checking' : 'saving',
+            hasUnsavedChanges: previous.hasUnsavedChanges || !needsInitialCheck.current,
         }));
 
         try {
@@ -179,12 +217,41 @@ export function useAutosave(
 
                 const currentOptions = optionsRef.current;
 
+                if (needsInitialCheck.current) {
+                    const remote = await loadFile(id, accessTokenRef.current, controller.signal);
+                    if (!isActive()) return;
+                    if (!canPersist()) {
+                        pause();
+                        break;
+                    }
+                    const observed = currentOptions.captureSnapshot().content;
+                    const base = currentOptions.initialMetadata;
+                    const matches = remote.content === observed || (
+                        remote.etag === base.etag &&
+                        await hashContent(observed) === base.initialContentHash
+                    );
+                    if (!isActive()) return;
+                    if (!canPersist()) {
+                        pause();
+                        break;
+                    }
+                    if (matches) {
+                        persistedContentRef.current = observed;
+                        etagRef.current = remote.etag;
+                        setState(previous => ({ ...previous, lastSavedAt: remote.modifiedDate }));
+                    }
+                    // A different ETag with different content still has to pass
+                    // the existing receipt and snapshot checks before a write.
+                    needsInitialCheck.current = false;
+                }
+
                 let candidate: CausalDocumentSnapshot =
                     currentOptions.captureSnapshot();
 
                 let metadata: FileMetadata;
 
                 if (
+                    unconfirmedRef.current === null &&
                     candidate.content ===
                     persistedContentRef.current
                 ) {
@@ -206,12 +273,9 @@ export function useAutosave(
                         break;
                     }
 
-                    metadata = await saveFile(
-                        id,
-                        accessTokenRef.current,
-                        candidate.content,
+                    metadata = await writeCandidate(
+                        candidate,
                         etagRef.current,
-                        controller.signal,
                     );
                 } catch (error) {
                     if (!(error instanceof FileConflictError)) {
@@ -242,14 +306,15 @@ export function useAutosave(
                         break;
                     }
 
-                    candidate =
-                        currentOptions.captureSnapshot();
+                    candidate = currentOptions.captureSnapshot();
 
                     if (remote.content === candidate.content) {
                         metadata = remote;
                     } else {
-                        const receipt =
-                            await currentOptions.receipts.find(
+                        const uncertain = unconfirmedRef.current;
+                        const receipt = uncertain?.content === remote.content
+                            ? uncertain
+                            : await currentOptions.receipts.find(
                                 remote,
                                 remote.content,
                             );
@@ -308,12 +373,9 @@ export function useAutosave(
                             metadata = remote;
                         } else {
                             try {
-                                metadata = await saveFile(
-                                    id,
-                                    accessTokenRef.current,
-                                    candidate.content,
+                                metadata = await writeCandidate(
+                                    candidate,
                                     remote.etag,
-                                    controller.signal,
                                 );
                             } catch (retryError) {
                                 if (
@@ -341,6 +403,7 @@ export function useAutosave(
                     return;
                 }
 
+                unconfirmedRef.current = null;
                 etagRef.current = metadata.etag;
 
                 persistedContentRef.current =
@@ -436,9 +499,8 @@ export function useAutosave(
                 blockedRef.current = true;
             }
         } finally {
-            savingRef.current = false;
-
             if (controllerRef.current === controller) {
+                savingRef.current = false;
                 controllerRef.current = null;
             }
 
@@ -544,6 +606,8 @@ export function useAutosave(
             }
 
             controllerRef.current?.abort();
+            controllerRef.current = null;
+            savingRef.current = false;
         };
     }, []);
 
@@ -576,9 +640,13 @@ export function useAutosave(
             !blockedRef.current &&
             retryTimerRef.current === null
         ) {
-            scheduleSave();
+            if (needsInitialCheck.current) {
+                void flush();
+            } else {
+                scheduleSave();
+            }
         }
-    }, [options.enabled, scheduleSave]);
+    }, [options.enabled, scheduleSave, flush]);
 
     useEffect(() => {
         if (!state.hasUnsavedChanges) {

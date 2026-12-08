@@ -178,6 +178,7 @@ export async function loadFile(
     const response = await fileApiFetch(
         `/files/${encodeURIComponent(id)}/content`,
         {
+            cache: 'no-store',
             headers: {
                 Authorization: `Bearer ${accessToken}`,
             },
@@ -204,6 +205,7 @@ export async function saveFile(
     accessToken: string,
     content: string,
     etag: string,
+    generation: string,
     signal?: AbortSignal,
 ): Promise<FileMetadata> {
     const response = await fileApiFetch(
@@ -214,6 +216,7 @@ export async function saveFile(
                 Authorization: `Bearer ${accessToken}`,
                 'Content-Type': 'application/octet-stream',
                 'If-Match': etag,
+                'X-Document-Generation': generation,
             },
             body: content,
             signal,

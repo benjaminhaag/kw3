@@ -201,12 +201,35 @@ app.put(
         }
 
         const expectedEtag = ifMatch.slice(1, -1);
+        const generation = req.get("X-Document-Generation");
+        if (generation !== undefined && !isValidUuid(generation)) {
+            res.sendStatus(400);
+            return;
+        }
+
+        async function verifyGeneration(): Promise<void> {
+            const response = await fetch(
+                `http://block-editor-backend:3000/rooms/${req.params.id}/write-permission`,
+                {
+                    headers: {
+                        Authorization: req.get("Authorization")!,
+                        "X-Document-Generation": generation!
+                    },
+                    redirect: "error",
+                    signal: AbortSignal.timeout(5000)
+                }
+            );
+            await response.body?.cancel();
+            if (response.status === 409) throw new Error("GENERATION_CHANGED");
+            if (response.status !== 204) throw new Error("ROOM_UNAVAILABLE");
+        }
 
         try {
             const updated = await updateFile(
                 req.params.id,
                 req.body,
-                expectedEtag
+                expectedEtag,
+                generation === undefined ? undefined : verifyGeneration
             );
 
             res.set({
@@ -219,6 +242,15 @@ app.put(
         } catch (error) {
             if (error instanceof Error) {
                 switch (error.message) {
+                    case "GENERATION_CHANGED":
+                        res.sendStatus(409);
+                        return;
+                    case "GENERATION_REQUIRED":
+                        res.sendStatus(428);
+                        return;
+                    case "ROOM_UNAVAILABLE":
+                        res.sendStatus(503);
+                        return;
                     case "FILE_NOT_FOUND":
                         res.sendStatus(404);
                         return;
