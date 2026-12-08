@@ -5,9 +5,12 @@ window.DRAWIO_BASE_URL = null;
 window.DRAWIO_VIEWER_URL = null;
 window.DRAWIO_LIGHTBOX_URL = null;
 window.DRAW_MATH_URL = 'math4/es5';
-window.DRAWIO_CONFIG = null;
+window.DRAWIO_CONFIG = {
+    defaultPageVisible: false,
+};
 
 urlParams['sync'] = 'manual';
+urlParams['pages'] = '0';
 
 // Realtime collaboration
 window.RT_COLLABORATION_ENABLED = true;
@@ -21,7 +24,7 @@ window.RT_SELECTION_SEND_INTERVAL = 300;
 
 window.FILE_API_URL = 'http://localhost:3001';
 
-window.KW3_FRONTEND_ORIGIN = 'http://localhost:5173';
+window.KW3_FRONTEND_ORIGIN = 'http://localhost:5175';
 window.KW3_ACCESS_TOKEN = null;
 
 urlParams['no-p2p'] = '1';

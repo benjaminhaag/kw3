@@ -1,34 +1,50 @@
-import { authEvents, keycloak } from '@/auth';
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react';
+import type { EditorTheme } from './protocol';
 
 const FILE_API_URL = 'http://localhost:3001';
 const DRAWIO_URL = 'http://localhost:8080';
 
 interface DrawioEditorProps {
     id: string;
+    accessToken: string;
+    theme: EditorTheme;
 }
 
-export function DrawioEditor({ id }: DrawioEditorProps) {
+export function DrawioEditor({
+    id,
+    accessToken,
+    theme,
+}: DrawioEditorProps) {
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const accessTokenRef = useRef(accessToken);
+  const themeRef = useRef(theme);
 
   useEffect(() => {
-
-    const handleTokenRefresh = () => {
-      const accessToken = keycloak.token;
-  
-      if (!accessToken) {
-        return;
-      }
+      accessTokenRef.current = accessToken;
 
       iframeRef.current?.contentWindow?.postMessage(
+          JSON.stringify({
+              action: 'updateAccessToken',
+              accessToken,
+          }),
+          DRAWIO_URL
+      );
+  }, [accessToken]);
+
+  useEffect(() => {
+    themeRef.current = theme;
+
+    iframeRef.current?.contentWindow?.postMessage(
         JSON.stringify({
-          action: "updateAccessToken",
-          accessToken,
+            action: 'updateTheme',
+            theme,
         }),
         DRAWIO_URL
-      );
-    }
+    );
+  }, [theme]);
+
+  useEffect(() => {
 
     const handleMessage = async (event: MessageEvent) => {
       if (
@@ -61,7 +77,7 @@ export function DrawioEditor({ id }: DrawioEditorProps) {
       else if (message.event === 'init') {
         try {
 
-          const accessToken = keycloak.token;
+          const accessToken = accessTokenRef.current;
           
           if (!accessToken) {
             throw new Error('Missing access token');
@@ -96,7 +112,8 @@ export function DrawioEditor({ id }: DrawioEditorProps) {
             action: "load",
             xml,
             fileApiDescriptor: descriptor,
-            accessToken: keycloak.token,
+            accessToken: accessTokenRef.current,
+            dark: themeRef.current === 'dark',
             autosave: false,
             diffSync: false,
           };
@@ -117,11 +134,9 @@ export function DrawioEditor({ id }: DrawioEditorProps) {
     };
 
     window.addEventListener('message', handleMessage);
-    authEvents.addEventListener('tokenRefreshed', handleTokenRefresh);
 
     return () => {
       window.removeEventListener('message', handleMessage);
-      authEvents.removeEventListener('tokenRefreshed', handleTokenRefresh);
     }
   }, [id]);
 

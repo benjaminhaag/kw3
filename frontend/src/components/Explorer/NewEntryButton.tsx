@@ -2,7 +2,6 @@ import {
   Plus,
   ChevronDown,
   Folder,
-  DiagramFlowHorizontal,
 } from 'lucide-react';
 
 import { Button } from '../ui/button';
@@ -13,6 +12,8 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '../ui/dropdown-menu';
+
+import { getRegisteredFileTypes } from '@/lib/fileTypes';
 
 export type CreateEntryType =
   | { type: 'directory' }
@@ -43,15 +44,18 @@ export function NewEntryButton({
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuItem
-          onClick={() => onCreate({
-            type: 'file',
-            template: 'blank.drawio',
-          })}
-        >
-          <DiagramFlowHorizontal />
-          Blank diagram
-        </DropdownMenuItem>
+        {getRegisteredFileTypes().map(fileType => (
+            <DropdownMenuItem
+                key={fileType.extension}
+                onClick={() => onCreate({
+                    type: 'file',
+                    template: fileType.extension.slice(1),
+                })}
+            >
+                <fileType.icon />
+                {fileType.label}
+            </DropdownMenuItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );

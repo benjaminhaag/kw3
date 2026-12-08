@@ -58,7 +58,6 @@ export function FileExplorerEntry({
                                 ? `/files/${entry.id}`
                                 : `/editor/${entry.id}`
                             }
-                            target={isDirectory ? undefined : '_blank'}
                             rel={isDirectory ? undefined : 'noopener noreferrer'}
                             className={`flex w-28 flex-col items-center gap-2
                                 rounded-lg p-3 hover:bg-gray-500/10 cursor-pointer

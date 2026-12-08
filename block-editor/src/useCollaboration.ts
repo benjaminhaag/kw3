@@ -1,0 +1,446 @@
+import {
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
+
+import { HocuspocusProvider } from '@hocuspocus/provider';
+import { Doc } from 'yjs';
+
+const COLLABORATION_URL = 'ws://localhost:3002';
+
+const UUID_PATTERN =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+export const DOCUMENT_FRAGMENT = 'document-store';
+
+export type CollaborationStatus =
+    | 'connecting'
+    | 'synchronizing'
+    | 'ready'
+    | 'disconnected'
+    | 'recovery'
+    | 'error';
+
+export interface InitialMetadata {
+    readonly initialContentHash: string;
+    readonly etag: string;
+    readonly modifiedDate: number;
+}
+
+interface GenerationMessage {
+    readonly generation: string;
+    readonly initialMetadata: InitialMetadata;
+}
+
+export interface CollaborationSession {
+    writableGeneration: () => string | null;
+    requireRecovery: () => void;
+    document: Doc;
+    provider: HocuspocusProvider;
+}
+
+export interface CollaborationState {
+    session: CollaborationSession | null;
+    status: CollaborationStatus;
+    generation: string | null;
+    initialMetadata: InitialMetadata | null;
+    hasUnsyncedChanges: boolean;
+    error: string | null;
+}
+
+function createInitialState(): CollaborationState {
+    return {
+        session: null,
+        status: 'connecting',
+        generation: null,
+        initialMetadata: null,
+        hasUnsyncedChanges: false,
+        error: null,
+    };
+}
+
+function parseGeneration(
+    payload: string,
+): GenerationMessage | null {
+    const message: unknown = JSON.parse(payload);
+
+    if (
+        typeof message !== 'object' ||
+        message === null ||
+        !('type' in message) ||
+        message.type !== 'document-generation'
+    ) {
+        return null;
+    }
+
+    if (
+        !('generation' in message) ||
+        typeof message.generation !== 'string' ||
+        !UUID_PATTERN.test(message.generation)
+    ) {
+        throw new Error('Invalid document generation');
+    }
+
+    if (
+        !('initialMetadata' in message) ||
+        typeof message.initialMetadata !== 'object' ||
+        message.initialMetadata === null
+    ) {
+        throw new Error('Missing initial file metadata');
+    }
+
+    const metadata = message.initialMetadata;
+
+    if (
+        !('initialContentHash' in metadata) ||
+        typeof metadata.initialContentHash !== 'string' ||
+        !/^[0-9a-f]{64}$/.test(metadata.initialContentHash) ||
+        !('etag' in metadata) ||
+        typeof metadata.etag !== 'string' ||
+        metadata.etag.trim() === '' ||
+        !('modifiedDate' in metadata) ||
+        typeof metadata.modifiedDate !== 'number' ||
+        !Number.isFinite(metadata.modifiedDate)
+    ) {
+        throw new Error('Invalid initial file metadata');
+    }
+
+    return Object.freeze({
+        generation: message.generation,
+        initialMetadata: Object.freeze({
+            initialContentHash: metadata.initialContentHash,
+            etag: metadata.etag,
+            modifiedDate: metadata.modifiedDate,
+        }),
+    });
+}
+
+export function useCollaboration(
+    id: string,
+    accessToken: string,
+): CollaborationState {
+    const accessTokenRef = useRef(accessToken);
+
+    const sessionRef =
+        useRef<CollaborationSession | null>(null);
+
+    const refreshTokenRef =
+        useRef<(() => void) | null>(null);
+
+    const [state, setState] =
+        useState<CollaborationState>(createInitialState);
+
+    useLayoutEffect(() => {
+        accessTokenRef.current = accessToken;
+        refreshTokenRef.current?.();
+    }, [accessToken]);
+
+    useEffect(() => {
+        let active = true;
+        let terminal = false;
+
+        let authenticated = false;
+        let generationConfirmed = false;
+        let synchronized = false;
+
+        let generation: string | null = null;
+        let initialMetadata: InitialMetadata | null = null;
+        let lastSentToken: string | null = null;
+
+        const document = new Doc({
+            gc: false,
+        });
+
+        setState(createInitialState());
+
+        function publish(
+            patch: Partial<CollaborationState>,
+        ): void {
+            if (!active) {
+                return;
+            }
+
+            setState(previous => ({
+                ...previous,
+                ...patch,
+            }));
+        }
+
+        function resetHandshake(): void {
+            authenticated = false;
+            generationConfirmed = false;
+            synchronized = false;
+        }
+
+        function updateStatus(): void {
+            if (!active || terminal) {
+                return;
+            }
+
+            const ready =
+                authenticated &&
+                generationConfirmed &&
+                synchronized &&
+                generation !== null &&
+                initialMetadata !== null;
+
+            publish({
+                status: ready
+                    ? 'ready'
+                    : 'synchronizing',
+                generation,
+                initialMetadata,
+                error: null,
+            });
+
+            if (ready) {
+                refreshTokenRef.current?.();
+            }
+        }
+
+        function fail(
+            status: 'error' | 'recovery',
+            reason: string,
+        ): void {
+            if (!active || terminal) {
+                return;
+            }
+
+            terminal = true;
+
+            resetHandshake();
+
+            publish({
+                status,
+                error: reason,
+            });
+
+            sessionRef.current?.provider.disconnect();
+        }
+
+        const provider = new HocuspocusProvider({
+            url: COLLABORATION_URL,
+            name: id,
+            document,
+
+            token: () => {
+                const token = accessTokenRef.current;
+
+                lastSentToken = token;
+
+                return JSON.stringify({
+                    accessToken: token,
+                    generation,
+                });
+            },
+
+            onOpen: () => {
+                if (!active || terminal) {
+                    return;
+                }
+
+                resetHandshake();
+
+                publish({
+                    status: 'synchronizing',
+                    error: null,
+                });
+            },
+
+            onAuthenticated: () => {
+                if (!active || terminal) {
+                    return;
+                }
+
+                authenticated = true;
+
+                updateStatus();
+            },
+
+            onAuthenticationFailed: ({ reason }) => {
+                fail(
+                    'error',
+                    reason || 'Authentication failed',
+                );
+            },
+
+            onStateless: ({ payload }) => {
+                if (!active || terminal) {
+                    return;
+                }
+
+                try {
+                    const message = parseGeneration(payload);
+
+                    if (message === null) {
+                        return;
+                    }
+
+                    if (
+                        generation !== null &&
+                        generation !== message.generation
+                    ) {
+                        fail(
+                            'recovery',
+                            'Document generation changed',
+                        );
+
+                        return;
+                    }
+
+                    if (
+                        initialMetadata !== null &&
+                        (
+                            initialMetadata.initialContentHash !== message.initialMetadata.initialContentHash ||
+                            initialMetadata.etag !==
+                                message.initialMetadata.etag ||
+                            initialMetadata.modifiedDate !==
+                                message.initialMetadata.modifiedDate
+                        )
+                    ) {
+                        fail(
+                            'error',
+                            'Document generation metadata changed',
+                        );
+
+                        return;
+                    }
+
+                    generation = message.generation;
+
+                    initialMetadata ??=
+                        message.initialMetadata;
+
+                    generationConfirmed = true;
+
+                    updateStatus();
+                } catch {
+                    fail(
+                        'error',
+                        'Invalid collaboration handshake',
+                    );
+                }
+            },
+
+            onSynced: ({ state: synced }) => {
+                if (!active || terminal) {
+                    return;
+                }
+
+                synchronized = synced;
+
+                updateStatus();
+            },
+
+            onUnsyncedChanges: ({ number }) => {
+                if (!active || terminal) {
+                    return;
+                }
+
+                publish({
+                    hasUnsyncedChanges: number > 0,
+                });
+            },
+
+            onDisconnect: () => {
+                if (!active || terminal) {
+                    return;
+                }
+
+                resetHandshake();
+
+                publish({
+                    status: 'disconnected',
+                });
+            },
+
+            onClose: ({ event }) => {
+                if (!active || terminal) {
+                    return;
+                }
+
+                resetHandshake();
+
+                if (
+                    event.reason ===
+                    'document-generation-mismatch'
+                ) {
+                    fail(
+                        'recovery',
+                        'Document generation changed',
+                    );
+
+                    return;
+                }
+
+                if (
+                    event.reason ===
+                    'invalid-generation-handshake'
+                ) {
+                    fail(
+                        'error',
+                        'Invalid collaboration handshake',
+                    );
+
+                    return;
+                }
+
+                publish({
+                    status: 'disconnected',
+                });
+            },
+        });
+
+        const session: CollaborationSession = {
+            document,
+            provider,
+            writableGeneration: () => active && !terminal && authenticated &&
+                generationConfirmed && synchronized && provider.isAuthenticated &&
+                provider.isSynced && !provider.hasUnsyncedChanges ? generation : null,
+            requireRecovery: () => fail('recovery', 'Document generation changed'),
+        };
+
+        sessionRef.current = session;
+
+        refreshTokenRef.current = () => {
+            if (
+                !active ||
+                terminal ||
+                !authenticated ||
+                !generationConfirmed ||
+                !synchronized ||
+                lastSentToken === accessTokenRef.current
+            ) {
+                return;
+            }
+
+            void provider.sendToken().catch(() => {
+                fail(
+                    'error',
+                    'Failed to refresh collaboration token',
+                );
+            });
+        };
+
+        publish({
+            session,
+        });
+
+        return () => {
+            active = false;
+
+            refreshTokenRef.current = null;
+            sessionRef.current = null;
+
+            try {
+                provider.destroy();
+            } finally {
+                document.destroy();
+            }
+        };
+    }, [id]);
+
+    return state;
+}

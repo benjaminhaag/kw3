@@ -1,4 +1,3 @@
-
 services:
   drawio:
     build:
@@ -40,6 +39,24 @@ services:
     depends_on:
       file-api-db:
         condition: service_healthy
+
+  block-editor:
+    image: node:26-alpine
+    working_dir: /app
+    volumes:
+      - ./block-editor:/app
+    ports:
+      - "127.0.0.1:${BLOCK_EDITOR_PORT:?BLOCK_EDITOR_PORT is required}:5173"
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+
+  block-editor-backend:
+    image: node:26-alpine
+    working_dir: /app
+    volumes:
+      - ./block-editor-backend:/app
+    ports:
+      - "127.0.0.1:3002:3000"
+    command: sh -c "npm ci && npm run dev"
 
   frontend:
     image: node:26-alpine
@@ -95,6 +112,40 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  drawio-export:
+    build:
+      context: ./drawio-export
+      dockerfile: Dockerfile
+    container_name: drawio-export
+    restart: unless-stopped
+    init: true
+    environment:
+      PORT: 3000
+      DRAWIO_URL: http://drawio
+    shm_size: '256mb'
+    depends_on:
+      - drawio
+
+  drawio-adapter:
+    image: node:26-alpine
+    container_name: drawio-adapter
+    working_dir: /app
+    volumes:
+      - ./drawio-adapter:/app
+    ports:
+      - "127.0.0.1:5175:5173"
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+
+  explorer:
+    image: node:26-alpine
+    working_dir: /app
+    volumes:
+      - ./explorer:/app
+    ports:
+      - "5176:5176"
+    command: >
+      sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5176 --strictPort"
 
 volumes:
   keycloak_db_data:

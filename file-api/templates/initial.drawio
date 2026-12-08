@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Getting started" id="kw3-welcome">
+    <mxGraphModel dx="1100" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="brand" value="KW3  /  YOUR WORKSPACE" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#64748B;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="40" width="600" height="25" />
+        </mxCell>
+        <mxCell id="title" value="Make ideas visible." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=42;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="70" width="760" height="65" />
+        </mxCell>
+        <mxCell id="sub" value="A little space to think, connect and create." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=18;fontColor=#64748B;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="140" width="740" height="35" />
+        </mxCell>
+        <mxCell id="idea" value="&lt;b&gt;01 / Capture&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;Notes &amp;amp; ideas&lt;/font&gt;" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;align=center;verticalAlign=middle;strokeWidth=1.5;spacing=12;fillColor=#E0F2FE;strokeColor=#7DD3FC;fontColor=#075985;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="240" width="200" height="100" />
+        </mxCell>
+        <mxCell id="connect" value="&lt;b&gt;02 / Connect&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;Find relationships&lt;/font&gt;" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;align=center;verticalAlign=middle;strokeWidth=1.5;spacing=12;fillColor=#EDE9FE;strokeColor=#C4B5FD;fontColor=#5B21B6;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="340" y="240" width="200" height="100" />
+        </mxCell>
+        <mxCell id="create" value="&lt;b&gt;03 / Create&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;Turn ideas into knowledge&lt;/font&gt;" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;align=center;verticalAlign=middle;strokeWidth=1.5;spacing=12;fillColor=#D1FAE5;strokeColor=#6EE7B7;fontColor=#065F46;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="620" y="240" width="220" height="100" />
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#94A3B8;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="idea" target="connect">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#94A3B8;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="connect" target="create">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="note" value="&lt;b&gt;What if…?&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;Every good idea starts with a question.&lt;/font&gt;" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;align=center;verticalAlign=middle;strokeWidth=1.5;spacing=12;fillColor=#FEF3C7;strokeColor=#FCD34D;fontColor=#92400E;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="340" y="415" width="200" height="100" />
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#94A3B8;strokeWidth=2;endArrow=block;endFill=1;dashed=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;endArrow=open;" edge="1" parent="1" source="note" target="connect">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="hint" value="&lt;b&gt;Make it yours.&lt;/b&gt; Double-click to edit · Drag to rearrange · Connect shapes to explore." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;fontColor=#64748B;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="565" width="790" height="45" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

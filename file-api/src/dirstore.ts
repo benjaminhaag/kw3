@@ -1,4 +1,4 @@
-import { asc, eq, isNull } from "drizzle-orm";
+import { asc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "./db/index.ts";
 import { entries } from "./db/schema.ts";
 import { isUniqueViolation } from "./db/errors.ts";
@@ -109,6 +109,9 @@ export async function listDirectory(
                     ? isNull(entries.parentId)
                     : eq(entries.parentId, parentId)
             )
-            .orderBy(asc(entries.name));
+            .orderBy(
+                sql`CASE WHEN ${entries.type} = 'directory' THEN 0 ELSE 1 END`,
+                asc(entries.name)
+            );
     });
 }

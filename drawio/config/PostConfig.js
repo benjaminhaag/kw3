@@ -1,5 +1,27 @@
 console.info('[PostConfig] Custom configuration loaded');
 
+function loadThemePlugin()
+{
+    if (typeof Draw === 'undefined' ||
+        typeof Draw.loadPlugin !== 'function')
+    {
+        window.setTimeout(loadThemePlugin, 100);
+        return;
+    }
+
+    const themeScript = document.createElement('script');
+    themeScript.src = 'plugins/theme.js';
+
+    themeScript.onerror = function()
+    {
+        console.error('[PostConfig] Failed to load theme plugin');
+    };
+
+    document.head.appendChild(themeScript);
+}
+
+loadThemePlugin();
+
 if (window.RT_COLLABORATION_ENABLED)
 {
     function loadCollaborationPlugin()
@@ -39,7 +61,10 @@ if (window.RT_COLLABORATION_ENABLED)
 
 window.addEventListener('message', function(event)
 {
-    if (event.source !== window.parent)
+    if (
+        event.origin !== window.KW3_FRONTEND_ORIGIN ||
+        event.source !== window.parent
+    )
     {
         return;
     }
@@ -53,13 +78,13 @@ window.addEventListener('message', function(event)
             window.fileApiDescriptor = message.fileApiDescriptor;
 
             console.info(
-                '[PreConfig] Descriptor received',
+                '[PostConfig] Descriptor received',
                 window.fileApiDescriptor
             );
         }
     }
     catch (error)
     {
-        console.error('[PreConfig] Invalid message', error);
+        console.error('[PostConfig] Invalid message', error);
     }
 });
