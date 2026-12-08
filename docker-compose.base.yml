@@ -1,0 +1,220 @@
+services:
+
+  file-api-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${FILE_API_DB_NAME:?FILE_API_DB_NAME required}
+      POSTGRES_USER: ${FILE_API_DB_USER:?FILE_API_DB_USER required}
+      POSTGRES_PASSWORD: ${FILE_API_DB_PASSWORD:?FILE_API_DB_PASSWORD required}
+    volumes:
+      - file-api-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  file-api:
+    image: kw3/file-api:local
+    build:
+      context: ./file-api
+    environment:
+      DATABASE_URL: ${FILE_API_DATABASE_URL:?required}
+      FILE_STORAGE_PATH: /storage
+
+      OIDC_ISSUER: ${FILE_API_OIDC_ISSUER:?required}
+      OIDC_AUDIENCE: ${FILE_API_OIDC_AUDIENCE:?required}
+      OIDC_JWKS_URL: ${FILE_API_OIDC_JWKS_URL:?required}
+
+      DRAWIO_EDITOR_URL: ${FILE_API_DRAWIO_EDITOR_URL:?required}
+      BLOCK_EDITOR_URL: ${FILE_API_BLOCK_EDITOR_URL:?required}
+
+      DRAWIO_EXPORT_URL: ${FILE_API_DRAWIO_EXPORT_URL:?required}
+      BLOCK_EDITOR_BACKEND_URL: ${FILE_API_BLOCK_EDITOR_BACKEND_URL:?required}
+    volumes:
+      - file-storage:/storage
+    depends_on:
+      file-api-db:
+        condition: service_healthy
+    restart: unless-stopped
+    
+  block-editor-backend:
+    image: kw3/block-editor-backend:local
+    build:
+      context: ./block-editor-backend
+    environment:
+      OIDC_ISSUER: ${BLOCK_EDITOR_BACKEND_OIDC_ISSUER:?required}
+      OIDC_AUDIENCE: ${BLOCK_EDITOR_BACKEND_OIDC_AUDIENCE:?required}
+      OIDC_JWKS_URL: ${BLOCK_EDITOR_BACKEND_OIDC_JWKS_URL:?required}
+      FILE_API_URL: ${BLOCK_EDITOR_BACKEND_FILE_API_URL:?required}
+    depends_on:
+      file-api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  block-editor:
+    image: kw3/block-editor:local
+    build:
+      context: ./block-editor
+      target: runtime
+    environment:
+      FILE_API_URL: ${BLOCK_EDITOR_FILE_API_URL:?required}
+      EXPLORER_URL: ${BLOCK_EDITOR_EXPLORER_URL:?required}
+      HOST_ORIGINS: ${BLOCK_EDITOR_HOST_ORIGINS:?required}
+      COLLABORATION_URL: ${BLOCK_EDITOR_COLLABORATION_URL:?required}
+    depends_on:
+      block-editor-backend:
+        condition: service_healthy
+      explorer:
+        condition: service_healthy
+    restart: unless-stopped
+
+  drawio:
+    image: kw3/drawio:local
+    build:
+      context: ./drawio
+      target: runtime
+      args:
+        DRAWIO_VERSION: ${DRAWIO_VERSION:?required}
+    environment:
+      RT_WEBSOCKET_URL: ${DRAWIO_RT_WEBSOCKET_URL:?required}
+      FILE_API_URL: ${DRAWIO_FILE_API_URL:?required}
+      KW3_FRONTEND_ORIGIN: ${DRAWIO_KW3_FRONTEND_ORIGIN:?required}
+    depends_on:
+      drawio-backend:
+        condition: service_healthy
+      file-api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  drawio-backend:
+    image: kw3/drawio-backend:local
+    build:
+      context: ./drawio-backend
+    environment:
+      OIDC_ISSUER: ${DRAWIO_BACKEND_OIDC_ISSUER:?required}
+      OIDC_AUDIENCE: ${DRAWIO_BACKEND_OIDC_AUDIENCE:?required}
+      OIDC_JWKS_URL: ${DRAWIO_BACKEND_OIDC_JWKS_URL:?required}
+    restart: unless-stopped
+
+  drawio-export:
+    image: kw3/drawio-export:local
+    build:
+      context: ./drawio-export
+      target: runtime
+    environment:
+      DRAWIO_URL: ${DRAWIO_EXPORT_DRAWIO_URL:?required}
+    init: true
+    shm_size: 256m
+    depends_on:
+      drawio:
+        condition: service_healthy
+    restart: unless-stopped
+
+  drawio-adapter:
+    image: kw3/drawio-adapter:local
+    build:
+      context: ./drawio-adapter
+      target: runtime
+    environment:
+      FILE_API_URL: ${DRAWIO_ADAPTER_FILE_API_URL:?required}
+      DRAWIO_URL: ${DRAWIO_ADAPTER_DRAWIO_URL:?required}
+      HOST_ORIGINS: ${DRAWIO_ADAPTER_HOST_ORIGINS:?required}
+    depends_on:
+      file-api:
+        condition: service_healthy
+      drawio:
+        condition: service_healthy
+    restart: unless-stopped
+
+  explorer:
+    image: kw3/explorer:local
+    build:
+      context: ./explorer
+      target: runtime
+    environment:
+      HOST_ORIGINS: ${EXPLORER_HOST_ORIGINS:?required}
+      FILE_API_URL: ${EXPLORER_FILE_API_URL:?required}
+    depends_on:
+      file-api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    image: kw3/frontend:local
+    build:
+      context: ./frontend
+      target: runtime
+    environment:
+      FILE_API_URL: ${FRONTEND_FILE_API_URL:?required}
+      EXPLORER_URL: ${FRONTEND_EXPLORER_URL:?required}
+      OIDC_URL: ${FRONTEND_OIDC_URL:?required}
+      OIDC_REALM: ${FRONTEND_OIDC_REALM:?required}
+      OIDC_CLIENT_ID: ${FRONTEND_OIDC_CLIENT_ID:?required}
+    depends_on:
+      file-api:
+        condition: service_healthy
+      explorer:
+        condition: service_healthy
+      block-editor:
+        condition: service_healthy
+      drawio-adapter:
+        condition: service_healthy
+      drawio-export:
+        condition: service_healthy
+    restart: unless-stopped
+
+  proxy:
+    image: kw3/proxy:local
+    build:
+      context: ./proxy
+    environment:
+      SERVER_NAME: ${PROXY_SERVER_NAME:?required}
+
+      FRONTEND_PORT: "80"
+      EXPLORER_PORT: "80"
+      BLOCK_EDITOR_PORT: "80"
+      DRAWIO_ADAPTER_PORT: "80"
+
+      EXPLORER_PROXY_SUFFIX: "/"
+      BLOCK_EDITOR_PROXY_SUFFIX: "/"
+      DRAWIO_ADAPTER_PROXY_SUFFIX: "/"
+
+      DRAWIO_PATH: ${PROXY_DRAWIO_PATH:?required}
+      DRAWIO_ADAPTER_PATH: ${PROXY_DRAWIO_ADAPTER_PATH:?required}
+      DRAWIO_API_PATH: ${PROXY_DRAWIO_API_PATH:?required}
+      FILE_API_PATH: ${PROXY_FILE_API_PATH:?required}
+      BLOCK_EDITOR_PATH: ${PROXY_BLOCK_EDITOR_PATH:?required}
+      BLOCK_EDITOR_WS_PATH: ${PROXY_BLOCK_EDITOR_WS_PATH:?required}
+      EXPLORER_PATH: ${PROXY_EXPLORER_PATH:?required}
+
+      NGINX_ENVSUBST_FILTER: '^(SERVER_NAME|.*_PORT|.*_PATH|.*_PROXY_SUFFIX)$'
+
+    ports:
+      - "${PROXY_PORT:?required}:80"
+
+    depends_on:
+      frontend:
+        condition: service_healthy
+      explorer:
+        condition: service_healthy
+      block-editor:
+        condition: service_healthy
+      block-editor-backend:
+        condition: service_healthy
+      drawio:
+        condition: service_healthy
+      drawio-adapter:
+        condition: service_healthy
+      drawio-backend:
+        condition: service_healthy
+      file-api:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+volumes:
+  file-api-db-data:
+  file-storage:

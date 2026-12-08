@@ -32,16 +32,35 @@ RUN grep -q RT_CURSOR_SEND_INTERVAL \
 RUN rm -rf /src/drawio/src/main/webapp/WEB-INF \
     /src/drawio/src/main/webapp/META-INF
 
-FROM nginx:1.31-alpine
+
+FROM nginx:1.31-alpine AS runtime
+
+RUN apk add --no-cache jq
 
 COPY --from=drawio-builder \
     /src/drawio/src/main/webapp/ \
     /usr/share/nginx/html/
 
-# Custom configuration
-COPY config/ /usr/share/nginx/html/js/
+# Runtime configuration template
+COPY config/PreConfig.js /opt/kw3/config/PreConfig.js
+
+# Custom post configuration
+COPY config/PostConfig.js /usr/share/nginx/html/js/PostConfig.js
 
 # Custom plugins
 COPY plugins/ /usr/share/nginx/html/plugins/
 
+# NGINX configuration
+COPY docker/default.conf /etc/nginx/conf.d/default.conf
+
+# Runtime configuration generator
+COPY docker/40-runtime-config.sh \
+    /docker-entrypoint.d/40-runtime-config.sh
+
+RUN sed -i 's/\r$//' /docker-entrypoint.d/40-runtime-config.sh \
+    && chmod +x /docker-entrypoint.d/40-runtime-config.sh
+
 EXPOSE 80
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+    CMD wget -q --spider http://127.0.0.1/health || exit 1

@@ -1,0 +1,157 @@
+resolver 127.0.0.11 valid=10s ipv6=off;
+resolver_timeout 5s;
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    '' close;
+}
+
+# Frontend upstreams
+
+upstream frontend_upstream {
+    zone frontend_upstream 64k;
+    server frontend:${FRONTEND_PORT} resolve;
+}
+
+upstream explorer_upstream {
+    zone explorer_upstream 64k;
+    server explorer:${EXPLORER_PORT} resolve;
+}
+
+upstream block_editor_upstream {
+    zone block_editor_upstream 64k;
+    server block-editor:${BLOCK_EDITOR_PORT} resolve;
+}
+
+upstream drawio_adapter_upstream {
+    zone drawio_adapter_upstream 64k;
+    server drawio-adapter:${DRAWIO_ADAPTER_PORT} resolve;
+}
+
+upstream drawio_upstream {
+    zone drawio_upstream 64k;
+    server drawio:80 resolve;
+}
+
+# Backend upstreams
+
+upstream file_api_upstream {
+    zone file_api_upstream 64k;
+    server file-api:3000 resolve;
+}
+
+upstream drawio_backend_upstream {
+    zone drawio_backend_upstream 64k;
+    server drawio-backend:3000 resolve;
+}
+
+upstream block_editor_backend_upstream {
+    zone block_editor_backend_upstream 64k;
+    server block-editor-backend:3000 resolve;
+}
+
+server {
+    listen 80;
+    server_name ${SERVER_NAME};
+
+    absolute_redirect off;
+
+    client_max_body_size 100m;
+
+    proxy_http_version 1.1;
+
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+
+    # Health
+
+    location = /health {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Draw.io
+
+    location = ${DRAWIO_PATH} {
+        return 308 ${DRAWIO_PATH}/$is_args$args;
+    }
+
+    location ${DRAWIO_PATH}/ {
+        proxy_pass http://drawio_upstream/;
+    }
+
+    # Draw.io adapter
+
+    location = ${DRAWIO_ADAPTER_PATH} {
+        return 308 ${DRAWIO_ADAPTER_PATH}/$is_args$args;
+    }
+
+    location ${DRAWIO_ADAPTER_PATH}/ {
+        proxy_pass http://drawio_adapter_upstream${DRAWIO_ADAPTER_PROXY_SUFFIX};
+    }
+
+    # Draw.io backend
+
+    location = ${DRAWIO_API_PATH} {
+        return 308 ${DRAWIO_API_PATH}/$is_args$args;
+    }
+
+    location ${DRAWIO_API_PATH}/ {
+        proxy_pass http://drawio_backend_upstream/;
+    }
+
+    # File API
+
+    location = ${FILE_API_PATH} {
+        return 308 ${FILE_API_PATH}/$is_args$args;
+    }
+
+    location ${FILE_API_PATH}/ {
+        proxy_pass http://file_api_upstream/;
+    }
+
+    # Block editor
+
+    location = ${BLOCK_EDITOR_PATH} {
+        return 308 ${BLOCK_EDITOR_PATH}/$is_args$args;
+    }
+
+    location ${BLOCK_EDITOR_PATH}/ {
+        proxy_pass http://block_editor_upstream${BLOCK_EDITOR_PROXY_SUFFIX};
+    }
+
+    # Block editor backend
+
+    location = ${BLOCK_EDITOR_WS_PATH} {
+        proxy_pass http://block_editor_backend_upstream/;
+    }
+
+    location ${BLOCK_EDITOR_WS_PATH}/ {
+        proxy_pass http://block_editor_backend_upstream/;
+    }
+
+    # Explorer
+
+    location = ${EXPLORER_PATH} {
+        return 308 ${EXPLORER_PATH}/$is_args$args;
+    }
+
+    location ${EXPLORER_PATH}/ {
+        proxy_pass http://explorer_upstream${EXPLORER_PROXY_SUFFIX};
+    }
+
+    # Main frontend
+
+    location / {
+        proxy_pass http://frontend_upstream;
+    }
+}

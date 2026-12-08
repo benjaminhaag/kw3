@@ -2,18 +2,16 @@ import { randomUUID } from "node:crypto";
 import { readFile, unlink, writeFile, rename } from "node:fs/promises";
 import { join } from "node:path";
 
-const storagePath = process.env.FILE_STORAGE_PATH;
+import { config } from "./config.ts";
 
-if (!storagePath) {
-    throw new Error("FILE_STORAGE_PATH is required");
-}
+const storagePath = config.FILE_STORAGE_PATH;
 
 function getFilePath(id: string): string {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
         throw new Error("INVALID_FILE_ID");
     }
 
-    return join(storagePath!, id);
+    return join(storagePath, id);
 }
 
 export async function readContent(id: string): Promise<Buffer> {

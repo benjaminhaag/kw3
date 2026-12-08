@@ -69,9 +69,48 @@ interface BlockEditorProps {
     hasUnsyncedChanges: boolean;
 }
 
-function createCollaborationUser(clientId: number) {
+function getUsername(accessToken: string): string | undefined {
+    try {
+        const payload = accessToken.split('.')[1];
+
+        if (!payload) {
+            return undefined;
+        }
+
+        const base64 = payload
+            .replace(/-/g, '+')
+            .replace(/_/g, '/');
+
+        const padded = base64.padEnd(
+            Math.ceil(base64.length / 4) * 4,
+            '=',
+        );
+
+        const bytes = Uint8Array.from(
+            atob(padded),
+            char => char.charCodeAt(0),
+        );
+
+        const claims = JSON.parse(
+            new TextDecoder().decode(bytes),
+        );
+
+        return typeof claims.preferred_username === 'string' &&
+            claims.preferred_username.trim()
+            ? claims.preferred_username.trim()
+            : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+function createCollaborationUser(
+    clientId: number,
+    accessToken: string,
+) {
     return {
-        name: `User ${clientId.toString(16).slice(-4)}`,
+        name: getUsername(accessToken) ??
+            `User ${clientId.toString(16).slice(-4)}`,
         color: `hsl(${clientId % 360}, 70%, 45%)`,
     };
 }
@@ -113,6 +152,7 @@ export default function BlockEditor({
 
                 user: createCollaborationUser(
                     session.document.clientID,
+                    accessToken,
                 ),
 
                 showCursorLabels: 'activity',

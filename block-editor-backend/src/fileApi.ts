@@ -1,6 +1,7 @@
 import { extname } from 'node:path';
+import { config } from './config.ts';
 
-const FILE_API_URL = 'http://file-api:3000';
+const FILE_API_URL = config.FILE_API_URL.replace(/\/+$/, '');
 const FILE_API_TIMEOUT = 30_000;
 
 export interface FileMetadata {

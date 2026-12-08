@@ -84,6 +84,20 @@ const server = new Server<ConnectionContext>({
     },
 
     async onRequest({ request, response, instance }) {
+        if (
+            request.method === 'GET' &&
+            request.url === '/health'
+        ) {
+            response.writeHead(200, {
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-store',
+            }).end(JSON.stringify({
+                status: 'ok',
+            }));
+
+            return Promise.reject();
+        }
+
         const match = /^\/rooms\/([a-f0-9-]+)\/write-permission$/.exec(request.url ?? '');
         if (request.method !== 'GET' || !match || !UUID_PATTERN.test(match[1])) {
             return;

@@ -1,0 +1,76 @@
+services:
+
+  keycloak-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${KEYCLOAK_DB_NAME:?required}
+      POSTGRES_USER: ${KEYCLOAK_DB_USER:?required}
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?required}
+    volumes:
+      - keycloak_db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  keycloak:
+    image: kw3/keycloak:local
+    build:
+      context: ./keycloak
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: ${KEYCLOAK_DB_URL:?required}
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USER:?required}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?required}
+
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?required}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?required}
+
+      KC_HOSTNAME: ${KEYCLOAK_HOSTNAME:?required}
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+
+      KC_CACHE: local
+
+      KW3_FRONTEND_ORIGIN: ${KEYCLOAK_FRONTEND_ORIGIN:?required}
+
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:?required}:8080"
+
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - "exec 3<>/dev/tcp/127.0.0.1/9000; printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3; grep -q 'HTTP/1.1 200' <&3"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+  file-api:
+    depends_on:
+      keycloak:
+        condition: service_healthy
+
+  block-editor-backend:
+    depends_on:
+      keycloak:
+        condition: service_healthy
+
+  drawio-backend:
+    depends_on:
+      keycloak:
+        condition: service_healthy
+
+volumes:
+  keycloak_db_data:

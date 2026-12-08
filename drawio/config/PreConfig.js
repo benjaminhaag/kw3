@@ -14,7 +14,6 @@ urlParams['pages'] = '0';
 
 // Realtime collaboration
 window.RT_COLLABORATION_ENABLED = true;
-window.RT_WEBSOCKET_URL = 'ws://localhost:8000/api/drawio/rt';
 
 // Realtime performance
 window.RT_CURSOR_SEND_INTERVAL = 33;
@@ -22,9 +21,6 @@ window.RT_CURSOR_TRANSITION_DURATION = 50;
 window.RT_CURSOR_TRANSITION_TIMING = 'linear';
 window.RT_SELECTION_SEND_INTERVAL = 300;
 
-window.FILE_API_URL = '/api/files';
-
-window.KW3_FRONTEND_ORIGIN = 'http://localhost:8000';
 window.KW3_ACCESS_TOKEN = null;
 
 urlParams['no-p2p'] = '1';

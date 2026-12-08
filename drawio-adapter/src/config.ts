@@ -10,12 +10,19 @@ declare global {
     }
 }
 
+function isNonEmptyString(value: unknown): value is string {
+    return typeof value === 'string' && value.trim().length > 0;
+}
+
 export const config = window.KW3_CONFIG;
 
 if (
     !config ||
-    typeof config.FILE_API_URL !== 'string' ||
-    !config.FILE_API_URL.trim()
+    !isNonEmptyString(config.FILE_API_URL) ||
+    !isNonEmptyString(config.DRAWIO_URL) ||
+    !Array.isArray(config.HOST_ORIGINS) ||
+    config.HOST_ORIGINS.length === 0 ||
+    !config.HOST_ORIGINS.every(isNonEmptyString)
 ) {
     throw new Error('Invalid runtime configuration');
 }
