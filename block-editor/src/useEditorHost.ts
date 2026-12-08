@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { EditorTheme, EditorEvent } from './protocol';
+import { config } from './config';
 
-const HOST_ORIGIN = 'http://localhost:5173';
+const HOST_ORIGINS = config.HOST_ORIGINS;
 
 export interface EditorSession {
     id: string;
@@ -26,9 +27,20 @@ export function useEditorHost(): EditorSession | null {
     const [session, setSession] = useState<EditorSession | null>(null);
 
     useEffect(() => {
+        const hostOrigin = new URLSearchParams(
+            window.location.search
+        ).get('hostOrigin');
+
+        if (!hostOrigin || !HOST_ORIGINS.includes(hostOrigin)) {
+            console.log(HOST_ORIGINS);
+            console.log(hostOrigin);
+            console.error('[Editor] Invalid host origin');
+            return;
+        }
+
         const handleMessage = (event: MessageEvent) => {
             if (
-                event.origin !== HOST_ORIGIN ||
+                event.origin !== hostOrigin ||
                 event.source !== window.parent
             ) {
                 return;
@@ -102,7 +114,7 @@ export function useEditorHost(): EditorSession | null {
             event: 'ready',
         };
 
-        window.parent.postMessage(readyEvent, HOST_ORIGIN);
+        window.parent.postMessage(readyEvent, hostOrigin);
 
         return () => {
             window.removeEventListener('message', handleMessage);

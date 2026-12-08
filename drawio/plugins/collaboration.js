@@ -88,7 +88,12 @@ Draw.loadPlugin(function(ui)
 
         const file = ui.getCurrentFile();
 
-        if (file === null || ui.pages === null || ui.pages.length === 0 || window.fileApiDescriptor === null)
+        if (
+            !file ||
+            !ui.pages ||
+            ui.pages.length === 0 ||
+            !window.fileApiDescriptor
+        )
         {
             window.setTimeout(initCollaboration, 100);
             return;

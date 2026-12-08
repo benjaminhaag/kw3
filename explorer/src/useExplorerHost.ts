@@ -5,11 +5,9 @@ import type {
     ExplorerEvent,
     ExplorerFilter,
 } from './protocol';
+import { config } from './config';
 
-const HOST_ORIGINS = [
-    'http://localhost:5173',
-    'http://localhost:5174',
-] as const;
+const HOST_ORIGINS = config.HOST_ORIGINS;
 
 const UUID_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -10,8 +10,10 @@ import type {
     ExplorerAction,
     ExplorerFilter,
 } from './protocol';
+import { config } from '@/config';
 
-const EXPLORER_ORIGIN = 'http://localhost:5176';
+const EXPLORER_URL = new URL(config.EXPLORER_URL, window.location.origin);
+const EXPLORER_ORIGIN = EXPLORER_URL.origin;
 
 interface ExplorerHostProps {
     directoryId: string;
@@ -27,7 +29,7 @@ export function ExplorerHost(props: ExplorerHostProps) {
     const { resolvedTheme } = useTheme();
 
     const [iframeUrl] = useState(() => {
-        const initialUrl = new URL(EXPLORER_ORIGIN);
+        const initialUrl = new URL(EXPLORER_URL);
 
         initialUrl.searchParams.set(
             'hostOrigin',

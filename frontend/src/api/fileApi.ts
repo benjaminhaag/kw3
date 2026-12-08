@@ -1,6 +1,7 @@
+import { config } from '@/config';
 import { keycloak } from '../auth';
 
-const FILE_API_URL = 'http://localhost:3001';
+const FILE_API_URL = config.FILE_API_URL.replace(/\/=$/, '');
 
 export const ROOT_ID = '00000000-0000-0000-0000-000000000000';
 

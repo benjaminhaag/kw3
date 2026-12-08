@@ -7,8 +7,9 @@ import {
 
 import { HocuspocusProvider } from '@hocuspocus/provider';
 import { Doc } from 'yjs';
+import { config } from './config';
 
-const COLLABORATION_URL = 'ws://localhost:3002';
+const COLLABORATION_URL = config.COLLABORATION_URL;
 
 const UUID_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

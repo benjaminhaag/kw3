@@ -16,4 +16,5 @@ export default defineConfig({
       interval: 300,
     },
   },
+  base: '/services/explorer/',
 })

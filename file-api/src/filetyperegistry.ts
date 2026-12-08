@@ -29,7 +29,7 @@ const registry: Readonly<Record<string, FileTypeConfig>> = {
         template: 'initial.drawio',
         label: 'Diagram',
         icon: 'diagram-flow-horizontal',
-        editor: 'http://localhost:5175',
+        editor: 'http://localhost:8000/services/drawio-adapter/',
         hideExtension: true,
         export: {
             providerUrl: 'http://drawio-export:3000',
@@ -41,7 +41,7 @@ const registry: Readonly<Record<string, FileTypeConfig>> = {
         template: 'initial.block',
         label: 'Block',
         icon: 'file-text',
-        editor: 'http://localhost:5174',
+        editor: 'http://localhost:8000/services/block-editor/',
         hideExtension: true,
     },
 };

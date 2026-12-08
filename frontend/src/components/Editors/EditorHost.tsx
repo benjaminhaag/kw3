@@ -24,6 +24,11 @@ export function EditorHost({ id, url }: EditorHostProps) {
             resolvedTheme,
         );
 
+        initialUrl.searchParams.set(
+            'hostOrigin',
+            window.location.origin
+        );
+
         return initialUrl.toString();
     });
 
