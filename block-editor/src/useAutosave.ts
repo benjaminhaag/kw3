@@ -32,6 +32,8 @@ const MAX_RETRY_DELAY = 30_000;
 
 const CONFLICT_RETRY_DELAY = 500;
 const MAX_CONFLICT_RETRIES = 6;
+const MAX_SAVE_RETRIES = 6;
+const WAIT_FOR_SYNC = Symbol('wait for sync');
 
 export type SaveStatus =
     | 'checking'
@@ -85,6 +87,7 @@ export function useAutosave(
 
     const savingRef = useRef(false);
     const blockedRef = useRef(false);
+    const rejectedTokenRef = useRef<string | null>(null);
     const conflictRef = useRef(false);
 
     const retryAttemptRef = useRef(0);
@@ -153,16 +156,28 @@ export function useAutosave(
             candidate: CausalDocumentSnapshot,
             etag: string,
         ): Promise<FileMetadata> {
-            const generation = optionsRef.current.writableGeneration();
-            if (generation === null) {
-                throw new Error('Room is no longer writable');
-            }
+            const currentOptions = optionsRef.current;
+            const generation = currentOptions.writableGeneration();
+            const stillWritable = () => isActive() && generation !== null &&
+                currentOptions.writableGeneration() === generation;
+            if (generation === null) throw WAIT_FOR_SYNC;
+
+            await currentOptions.receipts.publish(
+                candidate, stillWritable, currentOptions.verifySnapshot,
+            );
+            // Publishing is a Yjs update. The provider's live counter stays
+            // nonzero until the server acknowledges all outstanding updates.
+            if (!stillWritable()) throw WAIT_FOR_SYNC;
+            const token = accessTokenRef.current;
             try {
                 return await saveFile(
-                    id, accessTokenRef.current, candidate.content,
+                    id, token, candidate.content,
                     etag, generation, controller.signal,
                 );
             } catch (error) {
+                if (error instanceof FileApiError && error.status === 401) {
+                    rejectedTokenRef.current = token;
+                }
                 if (error instanceof FileApiError && error.status === 409 && isActive()) {
                     optionsRef.current.requireRecovery();
                 }
@@ -204,6 +219,7 @@ export function useAutosave(
             hasUnsavedChanges: previous.hasUnsavedChanges || !needsInitialCheck.current,
         }));
 
+        const token = accessTokenRef.current;
         try {
             while (
                 isActive() &&
@@ -412,22 +428,6 @@ export function useAutosave(
                 retryAttemptRef.current = 0;
                 conflictAttemptRef.current = 0;
 
-                try {
-                    await currentOptions.receipts.publish(
-                        metadata,
-                        candidate,
-                    );
-                } catch (receiptError) {
-                    console.warn(
-                        '[Autosave] Failed to publish save receipt',
-                        receiptError,
-                    );
-                }
-
-                if (!isActive()) {
-                    return;
-                }
-
                 const latest: CausalDocumentSnapshot =
                     currentOptions.captureSnapshot();
 
@@ -457,6 +457,20 @@ export function useAutosave(
                 return;
             }
 
+            if (error === WAIT_FOR_SYNC) {
+                pause();
+                return;
+            }
+
+            if (error instanceof FileApiError && error.status === 401) {
+                rejectedTokenRef.current ??= token;
+                if (rejectedTokenRef.current !== accessTokenRef.current) {
+                    rejectedTokenRef.current = null;
+                    pause();
+                    return;
+                }
+            }
+
             pendingRef.current = true;
             pendingSinceRef.current ??= performance.now();
 
@@ -475,7 +489,7 @@ export function useAutosave(
                 hasUnsavedChanges: true,
             }));
 
-            if (isRetryableFileError(error)) {
+            if (isRetryableFileError(error) && retryAttemptRef.current < MAX_SAVE_RETRIES) {
                 const backoff = Math.min(
                     RETRY_DELAY *
                         2 ** retryAttemptRef.current,
@@ -648,6 +662,15 @@ export function useAutosave(
         }
     }, [options.enabled, scheduleSave, flush]);
 
+    useLayoutEffect(() => {
+        if (rejectedTokenRef.current !== null &&
+            rejectedTokenRef.current !== accessToken) {
+            rejectedTokenRef.current = null;
+            blockedRef.current = false;
+            scheduleSave();
+        }
+    }, [accessToken, scheduleSave]);
+
     useEffect(() => {
         if (!state.hasUnsavedChanges) {
             return;
@@ -676,6 +699,7 @@ export function useAutosave(
     return {
         scheduleSave,
         retrySave,
+        isPending: () => pendingRef.current,
         ...state,
     };
 }

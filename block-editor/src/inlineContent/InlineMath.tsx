@@ -15,7 +15,7 @@ export const inlineMath = createReactInlineContentSpec(
       hasPreview: true,
       code: true,
     },
-    render: ({ editor, node, getPos, contentRef }) => {
+    render: function InlineMathView({ editor, node, getPos, contentRef }) {
       const { isSelected, open } =
         useSourceInlineContentPreviewPopup({
           editor,

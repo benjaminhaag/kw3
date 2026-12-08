@@ -20,7 +20,7 @@ export const mathBlock = createReactBlockSpec(
       shiftEnter: 'line-break',
       splitKeepsType: false,
     },
-    render: ({ block, editor, contentRef }) => {
+    render: function MathBlockView({ block, editor, contentRef }) {
       const isSelected = useEditorState({
         editor,
         selector: ({ editor }) =>

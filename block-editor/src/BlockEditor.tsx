@@ -6,6 +6,7 @@ import {
     useCallback,
     useLayoutEffect,
     useMemo,
+    useRef,
     useState,
 } from 'react';
 
@@ -49,6 +50,7 @@ import { useItemResolver } from './useItemResolver';
 import { useAutosave } from './useAutosave';
 import { SaveStatus } from './saveStatus';
 import { SaveReceipts } from './saveReceipts';
+import { config } from './config';
 
 import {
     createDocumentSnapshot,
@@ -230,6 +232,7 @@ export default function BlockEditor({
     const {
         scheduleSave,
         retrySave,
+        isPending,
         status: saveStatus,
         lastSavedAt,
         hasUnsavedChanges,
@@ -246,6 +249,47 @@ export default function BlockEditor({
             receipts,
         },
     );
+
+    const [leaveRequest, setLeaveRequest] = useState<string | null>(null);
+    const activeLeave = useRef<string | null>(null);
+    const editable = status === 'ready' && saveStatus !== 'conflict' && leaveRequest === null;
+
+    useLayoutEffect(() => {
+        const hostOrigin = new URLSearchParams(location.search).get('hostOrigin');
+        if (!hostOrigin || !config.HOST_ORIGINS.includes(hostOrigin)) return;
+        const handleLeave = (event: MessageEvent) => {
+            if (event.origin !== hostOrigin || event.source !== window.parent) return;
+            const { action, requestId } = event.data ?? {};
+            if (typeof requestId !== 'string') return;
+            if (action === 'prepareLeave') {
+                editor.isEditable = false;
+                activeLeave.current = requestId;
+                setLeaveRequest(requestId);
+            } else if (activeLeave.current === requestId && action === 'cancelLeave') {
+                activeLeave.current = null;
+                setLeaveRequest(null);
+            } else if (activeLeave.current === requestId && action === 'saveAndLeave') {
+                retrySave();
+            }
+        };
+        window.addEventListener('message', handleLeave);
+        return () => window.removeEventListener('message', handleLeave);
+    }, [editor, retrySave]);
+
+    useLayoutEffect(() => {
+        if (!leaveRequest || activeLeave.current !== leaveRequest) return;
+        const hostOrigin = new URLSearchParams(location.search).get('hostOrigin');
+        if (!hostOrigin || !config.HOST_ORIGINS.includes(hostOrigin)) return;
+        const result = status === 'recovery' ? 'conflict' :
+            status === 'error' ? 'error' :
+            !isPending() && !session.provider.hasUnsyncedChanges ? 'saved' :
+            saveStatus === 'saved' || saveStatus === 'checking' ? 'dirty' : saveStatus;
+        window.parent.postMessage({
+            event: 'leaveStatus',
+            requestId: leaveRequest,
+            status: result,
+        }, hostOrigin);
+    }, [leaveRequest, saveStatus, status, isPending, session, hasUnsyncedChanges]);
 
     useLayoutEffect(() => {
         document.documentElement.classList.toggle(
@@ -290,8 +334,12 @@ export default function BlockEditor({
                     <button type="button" className="underline" onClick={downloadDraft}>
                         Download draft (.block)
                     </button>
-                    {status === 'recovery' && (
-                        <button type="button" className="underline" onClick={() => window.location.reload()}>
+                    {(status === 'recovery' || status === 'error') && (
+                        <button type="button" className="underline" onClick={() => {
+                            if (!hasUnsavedChanges || window.confirm('Reopen and discard unsaved changes in this tab?')) {
+                                window.location.reload();
+                            }
+                        }}>
                             Reopen document from server
                         </button>
                     )}
@@ -302,10 +350,7 @@ export default function BlockEditor({
             <BlockNoteView
                 editor={editor}
                 theme={theme}
-                editable={
-                    status === 'ready' &&
-                    saveStatus !== 'conflict'
-                }
+                editable={editable}
                 formattingToolbar={false}
                 slashMenu={false}
                 filePanel={false}

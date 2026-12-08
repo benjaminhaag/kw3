@@ -8,12 +8,6 @@ import { eq } from "drizzle-orm";
 import { createContent, deleteContent, readContent, updateContent } from "./storage.ts";
 import { isUniqueViolation } from "./db/errors.ts";
 
-const contents = new Map<string, {
-    content: Buffer;
-    etag: string;
-    modifiedDate: string;
-}>();
-
 function createEtag(content: Buffer): string {
     return createHash("sha256")
         .update(content)

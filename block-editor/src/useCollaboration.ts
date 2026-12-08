@@ -149,6 +149,8 @@ export function useCollaboration(
         let generation: string | null = null;
         let initialMetadata: InitialMetadata | null = null;
         let lastSentToken: string | null = null;
+        let authRetries = 0;
+        let authRetryTimer: ReturnType<typeof setTimeout> | undefined;
 
         const document = new Doc({
             gc: false,
@@ -210,6 +212,7 @@ export function useCollaboration(
             }
 
             terminal = true;
+            clearTimeout(authRetryTimer);
 
             resetHandshake();
 
@@ -221,7 +224,12 @@ export function useCollaboration(
             sessionRef.current?.provider.disconnect();
         }
 
+        const reconnectOptions = {
+            maxAttempts: 6,
+            onMaxAttemptsFailed: () => fail('error', 'Could not reconnect to collaboration'),
+        };
         const provider = new HocuspocusProvider({
+            ...reconnectOptions,
             url: COLLABORATION_URL,
             name: id,
             document,
@@ -256,11 +264,27 @@ export function useCollaboration(
                 }
 
                 authenticated = true;
+                authRetries = 0;
 
                 updateStatus();
             },
 
             onAuthenticationFailed: ({ reason }) => {
+                if (!active || terminal) return;
+                if (reason === 'identity-provider-unavailable' && authRetries < 4) {
+                    resetHandshake();
+                    sessionRef.current?.provider.disconnect();
+                    publish({ status: 'disconnected', error: 'Identity provider unavailable. Retrying…' });
+                    clearTimeout(authRetryTimer);
+                    authRetryTimer = setTimeout(() => {
+                        if (active && !terminal) {
+                            void sessionRef.current?.provider.connect().catch(() => {
+                                fail('error', 'Could not reconnect to collaboration');
+                            });
+                        }
+                    }, 1000 * 2 ** authRetries++);
+                    return;
+                }
                 fail(
                     'error',
                     reason || 'Authentication failed',
@@ -431,6 +455,7 @@ export function useCollaboration(
 
         return () => {
             active = false;
+            clearTimeout(authRetryTimer);
 
             refreshTokenRef.current = null;
             sessionRef.current = null;

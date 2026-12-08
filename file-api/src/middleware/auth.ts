@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import { authenticate } from "../auth.ts";
+import { authenticate, isIdentityProviderUnavailable } from "../auth.ts";
 
 export const requireAuth: RequestHandler = async (req, res, next) => {
     const authorization = req.get("Authorization");
@@ -13,7 +13,11 @@ export const requireAuth: RequestHandler = async (req, res, next) => {
 
     try {
         res.locals.user = await authenticate(match[1]);
-    } catch {
+    } catch (error) {
+        if (isIdentityProviderUnavailable(error)) {
+            res.sendStatus(503);
+            return;
+        }
         res.set(
             "WWW-Authenticate",
             'Bearer error="invalid_token"'

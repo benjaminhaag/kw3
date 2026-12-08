@@ -193,7 +193,7 @@ services:
       NGINX_ENVSUBST_FILTER: '^(SERVER_NAME|.*_PORT|.*_PATH|.*_PROXY_SUFFIX)$'
 
     ports:
-      - "${PROXY_PORT:?required}:80"
+      - "127.0.0.1:${PROXY_PORT:?required}:80"
 
     depends_on:
       frontend:

@@ -34,6 +34,7 @@ services:
       KC_HEALTH_ENABLED: "true"
 
       KC_CACHE: local
+      KC_PROXY_HEADERS: xforwarded
 
       KW3_FRONTEND_ORIGIN: ${KEYCLOAK_FRONTEND_ORIGIN:?required}
 
