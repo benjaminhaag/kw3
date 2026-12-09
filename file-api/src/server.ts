@@ -73,6 +73,11 @@ app.get('/health', async (_req, res) => {
 
 app.use(requireAuth);
 
+app.use((_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
+    next();
+});
+
 app.use(express.json({ limit: "50mb" }));
 
 app.get("/file-types", (_req, res) => {
