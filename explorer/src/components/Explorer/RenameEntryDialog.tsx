@@ -12,6 +12,7 @@ import {
 interface RenameEntryDialogProps {
     name: string;
     open: boolean;
+    pending: boolean;
     onOpenChange: (open: boolean) => void;
     onRename: (name: string) => void;
 }
@@ -19,6 +20,7 @@ interface RenameEntryDialogProps {
 export function RenameEntryDialog({
     name,
     open,
+    pending,
     onOpenChange,
     onRename,
 }: RenameEntryDialogProps) {
@@ -62,7 +64,7 @@ export function RenameEntryDialog({
                         <Button
                             type="submit"
                             disabled={
-                                !newName.trim() ||
+                                pending || !newName.trim() ||
                                 newName.trim() === name
                             }
                         >

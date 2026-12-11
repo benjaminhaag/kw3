@@ -1,0 +1,403 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Readable } from "node:stream";
+import { buffer } from "node:stream/consumers";
+import { fork, spawn, spawnSync } from "node:child_process";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { setImmediate } from "node:timers/promises";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { sql } from "drizzle-orm";
+import pg from "pg";
+
+const phase = process.argv[2];
+if (!phase) {
+    const base = new URL(process.env.DATABASE_URL);
+    const admin = new pg.Client({ connectionString: base.href });
+    const directory = await mkdtemp(join(tmpdir(), "kw3-data-test-"));
+    await admin.connect();
+    try {
+        for (const step of ["source", "target", "partial"]) {
+            const name = `kw3_test_${randomUUID().replaceAll("-", "")}`;
+            await admin.query(`CREATE DATABASE "${name}"`);
+            try {
+                const url = new URL(base);
+                url.pathname = "/" + name;
+                const storage = await mkdtemp(join(directory, step));
+                const result = spawnSync(process.execPath, [import.meta.filename, step, directory], {
+                    env: { ...process.env, DATABASE_URL: url.href, FILE_STORAGE_PATH: storage,
+                        BACKUP_JOURNAL_MAX_ENTRIES: "14" },
+                    stdio: "inherit"
+                });
+                assert.ifError(result.error);
+                assert.equal(result.status, 0, `${step} tests failed`);
+            } finally {
+                await admin.query(`DROP DATABASE "${name}"`);
+            }
+        }
+    } finally {
+        await admin.end();
+        await rm(directory, { recursive: true, force: true });
+    }
+    process.exit(0);
+}
+
+const directory = process.argv[3];
+const { db, pool } = await import("../src/db/index.ts");
+const { createDirectory, listDirectory } = await import("../src/dirstore.ts");
+const { createFile, getFile, updateFile } = await import("../src/filestore.ts");
+const { copyEntry, deleteEntry, updateEntry } = await import("../src/entrystore.ts");
+const { acquireLock, coordinated, lockStatus, releaseLock, renewLock, WriteLocked } = await import("../src/writeLocks.ts");
+const { buildSnapshot, ROOT_ID } = await import("../src/archiveSnapshot.ts");
+const { restoreZip } = await import("../src/archiveRestore.ts");
+const { collectUnusedStorage, withArchiveDirectory, withBlobLease } = await import("../src/storageCoordination.ts");
+const { publishStagedContent, withStagedContent } = await import("../src/storage.ts");
+const signal = AbortSignal.timeout(45_000);
+
+async function snapshot(scope, since) {
+    return withArchiveDirectory(signal, async (temporary, active) => {
+        const zip = await buildSnapshot(scope, temporary, active, since);
+        const archive = buffer(zip.outputStream);
+        zip.end();
+        return archive;
+    });
+}
+
+async function restore(name, scope = ROOT_ID) {
+    return restoreZip(Readable.from(await readFile(join(directory, name + ".zip"))), scope, false, signal);
+}
+
+async function zipMember(archive, name) {
+    const { fromBuffer } = await import("yauzl");
+    const zip = await new Promise((resolve, reject) => {
+        fromBuffer(archive, { lazyEntries: true }, (error, file) => error ? reject(error) : resolve(file));
+    });
+    try {
+        for (;;) {
+            const member = await new Promise((resolve, reject) => {
+                zip.once("entry", resolve);
+                zip.once("error", reject);
+                zip.readEntry();
+            });
+            if (member.fileName !== name) continue;
+            const stream = await new Promise((resolve, reject) => {
+                zip.openReadStream(member, (error, input) => error ? reject(error) : resolve(input));
+            });
+            return await buffer(stream);
+        }
+    } finally {
+        zip.close();
+    }
+}
+
+async function cursor(archive) {
+    return JSON.parse((await zipMember(archive, "manifest.json")).toString()).toCursor;
+}
+
+async function testInvalidZip() {
+    const { ZipFile } = await import("yazl");
+    const duplicate = new ZipFile();
+    duplicate.addBuffer(Buffer.from("a"), "Folder/A.txt");
+    duplicate.addBuffer(Buffer.from("b"), "folder/a.txt");
+    const output = buffer(duplicate.outputStream);
+    duplicate.end();
+    await assert.rejects(restoreZip(Readable.from(await output), ROOT_ID, false, signal), { status: 400 });
+    const traversal = new ZipFile();
+    traversal.addBuffer(Buffer.from("a"), "safe/test.txt");
+    const traversalOutput = buffer(traversal.outputStream);
+    traversal.end();
+    const rewrittenNames = await traversalOutput;
+    for (let offset = 0; ; offset++) {
+        offset = rewrittenNames.indexOf("safe/test.txt", offset);
+        if (offset < 0) break;
+        rewrittenNames.write("../x/test.txt", offset);
+    }
+    await assert.rejects(restoreZip(Readable.from(rewrittenNames), ROOT_ID, false, signal), { status: 400 });
+}
+
+async function checkHttp(fileId) {
+    const { exportJWK, generateKeyPair, SignJWT } = await import("jose");
+    const { publicKey, privateKey } = await generateKeyPair("RS256");
+    const jwk = { ...await exportJWK(publicKey), kid: "test-key", alg: "RS256" };
+    const jwks = createServer((_req, res) => {
+        res.setHeader("Content-Type", "application/json");
+        res.end(JSON.stringify({ keys: [jwk] }));
+    }).listen(0, "127.0.0.1");
+    await once(jwks, "listening");
+    const issuer = `http://127.0.0.1:${jwks.address().port}`;
+    const child = spawn(process.execPath, ["src/server.ts"], {
+        env: {
+            ...process.env, OIDC_ISSUER: issuer, OIDC_JWKS_URL: issuer + "/jwks",
+            OIDC_AUDIENCE: "test-api", FILE_API_PORT: "0",
+            BLOCK_EDITOR_BACKEND_URL: "http://127.0.0.1:1"
+        },
+        stdio: ["ignore", "pipe", "inherit"]
+    });
+    const closed = once(child, "exit");
+    try {
+        const [startup] = await once(child.stdout, "data", { signal });
+        const port = /File API listening on port (\d+)/.exec(startup.toString())[1];
+        const baseUrl = `http://127.0.0.1:${port}`;
+        const createToken = subject => new SignJWT({}).setProtectedHeader({ alg: "RS256", kid: "test-key" })
+            .setIssuer(issuer).setAudience("test-api").setSubject(subject).setExpirationTime("2m").sign(privateKey);
+        const user = await createToken("editor");
+        const service = await createToken("backup-service");
+        function call(path, token, options = {}) {
+            return fetch(baseUrl + path, { ...options, signal,
+                headers: { ...options.headers, ...(token ? { Authorization: `Bearer ${token}` } : {}) }
+            });
+        }
+        assert.equal((await call(`/files/${ROOT_ID}/backup`)).status, 401);
+        assert.equal((await call(`/files/${ROOT_ID}/backup`, "invalid-token")).status, 401);
+        const full = await call(`/files/${ROOT_ID}/backup`, user);
+        assert.equal(full.status, 200);
+        const since = await cursor(Buffer.from(await full.arrayBuffer()));
+        const delta = await call(`/files/${ROOT_ID}/backup?since=${encodeURIComponent(since)}`, user);
+        assert.equal(delta.status, 200);
+        await delta.arrayBuffer();
+        assert.equal((await call(`/files/${ROOT_ID}/download`, user)).status, 404);
+        const zipRequest = { method: "POST", headers: { "Content-Type": "application/zip" } };
+        assert.equal((await call(`/files/${ROOT_ID}/upload`, user, zipRequest)).status, 404);
+        assert.equal((await call(`/files/${ROOT_ID}/restore`, undefined, zipRequest)).status, 401);
+        const restored = await call(`/files/${ROOT_ID}/restore`, user, {
+            ...zipRequest, body: await readFile(join(directory, "full.zip"))
+        });
+        assert.equal(restored.status, 200);
+        assert.deepEqual(await restored.json(), { applied: false });
+        const lease = await call("/write-locks", service, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ entryId: ROOT_ID, reason: "backup", seconds: 30 })
+        });
+        assert.equal(lease.status, 201);
+        const { id } = await lease.json();
+        assert.equal((await call(`/write-locks/${id}`, user, { method: "DELETE" })).status, 404);
+        const read = await call(`/files/${fileId}/content`, user);
+        assert.equal(read.status, 200);
+        const blocked = await call(`/files/${fileId}/content`, user, {
+            method: "PUT", headers: { "Content-Type": "application/octet-stream", "If-Match": read.headers.get("ETag") },
+            body: Buffer.from("blocked")
+        });
+        assert.equal(blocked.status, 423);
+        assert.equal(blocked.headers.get("Cache-Control"), "no-store");
+        assert.deepEqual(await blocked.json(), { code: "WRITE_LOCKED", reason: "backup" });
+        assert.equal((await call(`/write-locks/${id}`, service, { method: "DELETE" })).status, 204);
+        const backup = await call(`/files/${ROOT_ID}/backup`, service, { headers: { "If-None-Match": "*" } });
+        assert.equal(backup.status, 200);
+        assert.ok(await cursor(Buffer.from(await backup.arrayBuffer())));
+        console.log("HTTP: authenticated backup and restore, lease ownership and exact 423 contract passed");
+    } finally {
+        child.kill();
+        await closed;
+        jwks.closeAllConnections();
+        await new Promise(resolve => jwks.close(resolve));
+    }
+}
+
+async function crash(point, id) {
+    const worker = fork(new URL("./crash-worker.mjs", import.meta.url), [point, id]);
+    const exited = once(worker, "exit");
+    try {
+        const [{ key }] = await once(worker, "message", { signal });
+        assert.ok(key);
+        return key;
+    } finally {
+        worker.kill("SIGKILL");
+        await exited;
+    }
+}
+
+async function checkLegacyMigration() {
+    const migrationsFolder = await mkdtemp(join(directory, "legacy-migrations-"));
+    try {
+        await mkdir(join(migrationsFolder, "meta"));
+        const journal = JSON.parse(await readFile("./drizzle/meta/_journal.json", "utf8"));
+        journal.entries = journal.entries.slice(0, 2);
+        await writeFile(join(migrationsFolder, "meta", "_journal.json"), JSON.stringify(journal));
+        for (const migration of journal.entries) {
+            await copyFile(`./drizzle/${migration.tag}.sql`, join(migrationsFolder, `${migration.tag}.sql`));
+        }
+        await migrate(db, { migrationsFolder });
+        const id = randomUUID();
+        await writeFile(join(process.env.FILE_STORAGE_PATH, id), "legacy");
+        await db.execute(sql`INSERT INTO entries (id, name, type) VALUES (${id}, 'legacy.bin', 'file')`);
+        await migrate(db, { migrationsFolder: "./drizzle" });
+        await migrate(db, { migrationsFolder: "./drizzle" });
+        assert.equal((await getFile(id)).content.toString(), "legacy");
+        await deleteEntry(id);
+    } finally {
+        await rm(migrationsFolder, { recursive: true, force: true });
+    }
+}
+
+try {
+    if (phase === "source") await checkLegacyMigration();
+    else await migrate(db, { migrationsFolder: "./drizzle" });
+    if (phase === "source") {
+        const left = await createDirectory("left", null);
+        const deep = await createDirectory("deep", left.id);
+        const empty = await createDirectory("empty", deep.id);
+        const right = await createDirectory("right", null);
+        const first = await createFile("custom.bin", deep.id, Buffer.from([0, 255, 4]));
+        const lock = await acquireLock(deep.id, "owner", "backup", 15);
+        assert.ok(await acquireLock(right.id, "other", "backup", 15));
+        assert.equal(await lockStatus(lock.id, "other"), undefined);
+        assert.equal(await renewLock(lock.id, "other", 15), undefined);
+        assert.equal(await releaseLock(lock.id, "other"), false);
+        assert.ok(await renewLock(lock.id, "owner", 15));
+        await assert.rejects(acquireLock(left.id, "other", "backup", 15), WriteLocked);
+        await assert.rejects(acquireLock(null, "other", "backup", 15), WriteLocked);
+        await assert.rejects(updateFile(first.descriptor.id, Buffer.from("no"), first.descriptor.etag), WriteLocked);
+        await assert.rejects(createDirectory("no", empty.id), WriteLocked);
+        await assert.rejects(updateEntry(left.id, { name: "no" }), WriteLocked);
+        await assert.rejects(deleteEntry(left.id), WriteLocked);
+        await assert.rejects(updateEntry(deep.id, { parentId: null }), WriteLocked);
+        await assert.rejects(copyEntry(first.descriptor.id, deep.id, "copy.bin"), WriteLocked);
+        const copy = await copyEntry(deep.id, left.id, "copy");
+        assert.equal((await listDirectory(copy.id)).length, 2);
+        await deleteEntry(copy.id, true);
+        assert.equal((await getFile(first.descriptor.id)).descriptor.etag, first.descriptor.etag);
+        const sibling = await createDirectory("sibling", left.id);
+        await db.execute(sql`UPDATE write_locks SET expires_at = clock_timestamp() - interval '1 second'`);
+        assert.equal(await renewLock(lock.id, "owner", 15), undefined);
+        const successor = await acquireLock(deep.id, "owner", "backup", 15);
+        assert.equal(await releaseLock(lock.id, "owner"), false);
+        assert.ok(await releaseLock(successor.id, "owner"));
+
+        let held;
+        let finish;
+        const entered = new Promise(resolve => { held = resolve; });
+        const released = new Promise(resolve => { finish = resolve; });
+        const writer = withStagedContent(Buffer.from("barrier fixture"), path => coordinated("content", async () => {
+            await publishStagedContent(path);
+            held();
+            await released;
+        }, true));
+        await entered;
+        const pending = acquireLock(null, "race", "backup", 15);
+        try {
+            for (;;) {
+                signal.throwIfAborted();
+                const waiting = await db.execute(sql`
+                    SELECT 1 FROM pg_locks WHERE locktype = 'advisory'
+                      AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
+                      AND NOT granted
+                `);
+                if (waiting.rows.length) break;
+                await setImmediate();
+            }
+        } finally {
+            finish();
+            await writer;
+        }
+        const global = await pending;
+        await assert.rejects(deleteEntry(sibling.id), WriteLocked);
+        assert.equal((await listDirectory(null)).length, 2);
+        await releaseLock(global.id, "race");
+
+        const full = await snapshot(ROOT_ID);
+        const base = await cursor(full);
+        const partial = await snapshot(left.id);
+        const partialBase = await cursor(partial);
+        await writeFile(join(directory, "full.zip"), full);
+        await writeFile(join(directory, "partial.zip"), partial);
+        const changed = await updateFile(first.descriptor.id, Buffer.from("new"), first.descriptor.etag);
+        const intermediate = await snapshot(ROOT_ID, base);
+        await writeFile(join(directory, "intermediate.zip"), intermediate);
+        await assert.rejects(updateFile(first.descriptor.id, Buffer.from("stale"), first.descriptor.etag),
+            { message: "REVISION_CONFLICT" });
+        await updateEntry(deep.id, { parentId: right.id });
+        const delta = await snapshot(ROOT_ID, base);
+        await writeFile(join(directory, "delta.zip"), delta);
+        await writeFile(join(directory, "late.zip"), await snapshot(ROOT_ID, await cursor(intermediate)));
+        await writeFile(join(directory, "fresh.zip"), await snapshot(ROOT_ID));
+        const out = await snapshot(left.id, partialBase);
+        await writeFile(join(directory, "partial-out.zip"), out);
+        await testInvalidZip();
+        await collectUnusedStorage();
+        assert.equal((await getFile(changed.descriptor.id)).content.toString(), "new");
+        await updateEntry(deep.id, { parentId: left.id });
+        const back = await snapshot(left.id, await cursor(out));
+        await writeFile(join(directory, "partial-in.zip"), back);
+        await writeFile(join(directory, "global-new.zip"), await snapshot(ROOT_ID, await cursor(delta)));
+        for (let count = 0; count < 15; count++) {
+            await updateEntry(sibling.id, { name: `prune-${count}` });
+        }
+        await assert.rejects(snapshot(ROOT_ID, base), { status: 410 });
+        const large = await createDirectory("large", null);
+        for (let index = 0; index < 15; index++) await createDirectory(String(index), large.id);
+        const overBudgetCursor = await cursor(await snapshot(ROOT_ID));
+        await copyEntry(large.id, null, "large-copy");
+        await assert.rejects(snapshot(ROOT_ID, overBudgetCursor), { status: 410 });
+        const crashTest = await createFile("crash.bin", null, Buffer.from("before-crash"));
+        const privateDirectory = await crash("before-fsync", crashTest.descriptor.id);
+        await collectUnusedStorage();
+        await assert.rejects(readFile(join(process.env.FILE_STORAGE_PATH, privateDirectory, "content")), { code: "ENOENT" });
+        const uncommitted = await crash("before-commit", crashTest.descriptor.id);
+        const orphan = join(process.env.FILE_STORAGE_PATH, uncommitted);
+        assert.equal((await getFile(crashTest.descriptor.id)).content.toString(), "before-crash");
+        await withBlobLease(signal, async () => {
+            await collectUnusedStorage();
+            assert.equal(await readFile(orphan, "utf8"), "after-crash");
+        });
+        await collectUnusedStorage();
+        await assert.rejects(readFile(orphan), { code: "ENOENT" });
+        const committed = await crash("after-commit", crashTest.descriptor.id);
+        await collectUnusedStorage();
+        assert.equal(await readFile(join(process.env.FILE_STORAGE_PATH, committed), "utf8"), "after-crash");
+        await withArchiveDirectory(signal, async (temporary, active) => {
+            const snapshot = await buildSnapshot(crashTest.descriptor.id, temporary, active);
+            await deleteEntry(crashTest.descriptor.id);
+            await collectUnusedStorage();
+            await assert.rejects(readFile(join(process.env.FILE_STORAGE_PATH, committed)), { code: "ENOENT" });
+            const bytes = buffer(snapshot.outputStream);
+            snapshot.end();
+            assert.equal((await zipMember(await bytes, `content/${crashTest.descriptor.id}`)).toString(), "after-crash");
+        });
+        await writeFile(join(directory, "expected.json"), JSON.stringify({
+            id: first.descriptor.id, left: left.id, right: right.id, deep: deep.id, sibling: sibling.id,
+            originalEtag: changed.descriptor.etag
+        }));
+        console.log("source: barriers, leases, CoW, journal and restore archive validation passed");
+    } else if (phase === "target") {
+        assert.deepEqual(await restore("full"), { applied: true });
+        await assert.rejects(restore("late"), { message: "RESTORE_CURSOR_GAP" });
+        assert.deepEqual(await restore("intermediate"), { applied: true });
+        assert.deepEqual(await restore("delta"), { applied: true });
+        assert.deepEqual(await restore("intermediate"), { applied: false });
+        assert.deepEqual(await restore("delta"), { applied: false });
+        assert.deepEqual(await restore("full"), { applied: false });
+        const expected = JSON.parse(await readFile(join(directory, "expected.json"), "utf8"));
+        assert.equal((await listDirectory(expected.right))[0].id, expected.deep);
+        const file = await getFile(expected.id);
+        assert.equal(file.content.toString(), "new");
+        const entriesIn = async archive => JSON.parse((await zipMember(archive, "entries.json")).toString())
+            .sort((left, right) => left.id.localeCompare(right.id));
+        assert.deepEqual(await entriesIn(await snapshot(ROOT_ID)),
+            await entriesIn(await readFile(join(directory, "fresh.zip"))));
+        assert.notEqual(file.descriptor.etag, expected.originalEtag);
+        await assert.rejects(updateFile(expected.id, file.content, expected.originalEtag),
+            { message: "DOCUMENT_RESTORED" });
+        console.log("target: fresh database and storage, full + delta, idempotency and stale ETag passed");
+        await checkHttp(expected.id);
+        await updateFile(expected.id, Buffer.from("local edit"), file.descriptor.etag);
+        await assert.rejects(restore("global-new"), { message: "RESTORE_LOCAL_CHANGES" });
+    } else {
+        const expected = JSON.parse(await readFile(join(directory, "expected.json"), "utf8"));
+        const unrelated = await createDirectory("unrelated", null);
+        await assert.rejects(restore("full", expected.left), { status: 400 });
+        assert.deepEqual(await restore("partial", expected.left), { applied: true });
+        assert.equal((await getFile(expected.id)).content.compare(Buffer.from([0, 255, 4])), 0);
+        assert.deepEqual(await restore("partial-out", expected.left), { applied: true });
+        assert.equal(await getFile(expected.id), undefined);
+        assert.equal((await listDirectory(expected.left))[0].id, expected.sibling);
+        assert.deepEqual(await restore("partial-in", expected.left), { applied: true });
+        assert.equal((await getFile(expected.id)).content.toString(), "new");
+        assert.ok((await listDirectory(null)).some(entry => entry.id === unrelated.id));
+        console.log("partial: fresh scope, move-out tombstones and unrelated entries passed");
+    }
+} finally {
+    await pool.end();
+}

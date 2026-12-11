@@ -76,10 +76,11 @@ function ExplorerSessionView({
                 refreshRevision={refreshRevision}
                 filter={session.filter}
                 onNavigate={onNavigate}
-                onOpenEntry={id => {
+                onOpenEntry={(id, newTab) => {
                     onEvent({
                         event: 'openEntry',
                         id,
+                        newTab,
                     });
                 }}
             />

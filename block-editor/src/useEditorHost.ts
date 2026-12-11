@@ -4,6 +4,22 @@ import { config } from './config';
 
 const HOST_ORIGINS = config.HOST_ORIGINS;
 
+function getHostOrigin(): string | null {
+    const origin = new URLSearchParams(window.location.search).get('hostOrigin');
+    return origin && HOST_ORIGINS.includes(origin) ? origin : null;
+}
+
+// The host owns navigation: it opens the item here or, for newTab, in a new
+// browser tab. Opening the tab from the host avoids the iframe's Shift state,
+// which browsers would turn into a new window.
+export function openLinkedItem(id: string, newTab: boolean): void {
+    const origin = getHostOrigin();
+    if (origin && window.parent !== window) {
+        const event: EditorEvent = { event: 'openItem', id, newTab };
+        window.parent.postMessage(event, origin);
+    }
+}
+
 export interface EditorSession {
     id: string;
     accessToken: string;
@@ -27,13 +43,9 @@ export function useEditorHost(): EditorSession | null {
     const [session, setSession] = useState<EditorSession | null>(null);
 
     useEffect(() => {
-        const hostOrigin = new URLSearchParams(
-            window.location.search
-        ).get('hostOrigin');
+        const hostOrigin = getHostOrigin();
 
-        if (!hostOrigin || !HOST_ORIGINS.includes(hostOrigin)) {
-            console.log(HOST_ORIGINS);
-            console.log(hostOrigin);
+        if (!hostOrigin) {
             console.error('[Editor] Invalid host origin');
             return;
         }

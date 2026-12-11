@@ -50,7 +50,7 @@ export default function EditorPage() {
             key={id}
             id={id}
             url={fileType.editor}
-            guardChanges={entry.name.toLowerCase().endsWith(".block")}
+            guardChanges={/\.(block|drawio)$/i.test(entry.name)}
         />
     );
 }

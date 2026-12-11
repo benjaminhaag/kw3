@@ -11,12 +11,14 @@ import {
 
 interface CreateEntryDialogProps {
   open: boolean;
+  pending: boolean;
   onOpenChange: (open: boolean) => void;
   onCreate: (name: string) => void;
 }
 
 export function CreateEntryDialog({
   open,
+  pending,
   onOpenChange,
   onCreate,
 }: CreateEntryDialogProps) {
@@ -65,7 +67,7 @@ export function CreateEntryDialog({
               Cancel
             </Button>
 
-            <Button type="submit" disabled={!name.trim()}>
+            <Button type="submit" disabled={pending || !name.trim()}>
               Create
             </Button>
           </DialogFooter>

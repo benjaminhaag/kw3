@@ -16,10 +16,12 @@ export interface EntryMetadata {
 export interface FileMetadata {
     etag: string;
     modifiedDate: number;
+    restoreEpoch?: string | null;
 }
 
 export interface FileContent extends FileMetadata {
     content: string;
+    restoreEpoch: string | null;
 }
 
 export interface PublicFileTypeConfig {
@@ -68,6 +70,14 @@ export class FileApiError extends Error {
         );
     }
 }
+
+export class FileWriteLockedError extends FileApiError {
+    constructor(retryAfter: number | null) {
+        super(423, 'This file is temporarily read-only', retryAfter);
+    }
+}
+
+export class FileRestoredError extends Error {}
 
 export class FileNetworkError extends Error {
     constructor(cause: unknown) {
@@ -135,6 +145,7 @@ function readFileMetadata(response: Response): FileMetadata {
     return {
         etag,
         modifiedDate,
+        restoreEpoch: response.headers.get('X-Document-Restore-Epoch'),
     };
 }
 
@@ -197,6 +208,7 @@ export async function loadFile(
 
     return {
         ...readFileMetadata(response),
+        restoreEpoch: response.headers.get('X-Document-Restore-Epoch'),
         content: await response.text(),
     };
 }
@@ -225,7 +237,15 @@ export async function saveFile(
     );
 
     if (response.status === 412) {
+        if ((await response.json().catch(() => null))?.code === 'DOCUMENT_RESTORED') {
+            throw new FileRestoredError();
+        }
         throw new FileConflictError();
+    }
+
+    if (response.status === 423 &&
+        (await response.json().catch(() => null))?.code === 'WRITE_LOCKED') {
+        throw new FileWriteLockedError(readRetryAfter(response));
     }
 
     if (!response.ok) {

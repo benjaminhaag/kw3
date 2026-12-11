@@ -7,9 +7,10 @@ import {
     deleteEntry as deleteEntryRequest,
     getEntry,
     moveEntry,
+    WriteLockedError,
 } from '@/api/fileApi';
 import { FolderUp } from 'lucide-react';
-import { useEffect, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { FileExplorerEntry } from '@/components/Explorer/FileExplorerEntry';
 import { DeleteEntryDialog } from '@/components/Explorer/DeleteEntryDialog';
 import { RenameEntryDialog } from '@/components/Explorer/RenameEntryDialog';
@@ -24,7 +25,7 @@ interface ExplorerPageProps {
     refreshRevision: number;
     filter?: ExplorerFilter;
     onNavigate: (id: string) => void;
-    onOpenEntry: (id: string) => void;
+    onOpenEntry: (id: string, newTab: boolean) => void;
 }
 
 export default function ExplorerPage({
@@ -48,15 +49,40 @@ export default function ExplorerPage({
         useState<EntryMetadata | null>(null);
 
     const [revision, setRevision] = useState(0);
+    const [mutating, setMutating] = useState(false);
+    const mutation = useRef<AbortController | null>(null);
+
+    useEffect(() => {
+        return () => mutation.current?.abort();
+    }, [id, readOnly]);
+
+    async function mutate(operation: (signal: AbortSignal) => Promise<void>, fallback: string) {
+        if (mutation.current || readOnly) return;
+        const controller = new AbortController();
+        mutation.current = controller;
+        setMutating(true);
+        try {
+            await operation(controller.signal);
+            controller.signal.throwIfAborted();
+            setRevision(previous => previous + 1);
+        } catch (error) {
+            if (!controller.signal.aborted) {
+                toast.error(error instanceof WriteLockedError ? error.message : fallback);
+            }
+        } finally {
+            mutation.current = null;
+            setMutating(false);
+        }
+    }
 
     const [dropTarget, setDropTarget] =
         useState<string | null>(null);
 
-    function handleActivate(entry: EntryMetadata): void {
+    function handleActivate(entry: EntryMetadata, newTab: boolean): void {
         if (entry.type === 'directory') {
             onNavigate(entry.id);
         } else {
-            onOpenEntry(entry.id);
+            onOpenEntry(entry.id, newTab);
         }
     }
 
@@ -116,12 +142,7 @@ export default function ExplorerPage({
             return;
         }
 
-        try {
-            await moveEntry(entryId, targetId);
-            setRevision(previous => previous + 1);
-        } catch (error) {
-            console.error('Failed to move entry', error);
-        }
+        await mutate(async signal => { await moveEntry(entryId, targetId, signal); }, 'Failed to move entry');
     }
 
     useEffect(() => {
@@ -238,8 +259,10 @@ export default function ExplorerPage({
                 <DeleteEntryDialog
                     name={deleteEntry.name}
                     open={true}
+                    pending={mutating}
                     onOpenChange={open => {
                         if (!open) {
+                            mutation.current?.abort();
                             setDeleteEntry(null);
                         }
                     }}
@@ -248,15 +271,11 @@ export default function ExplorerPage({
                             return;
                         }
 
-                        try {
-                            await deleteEntryRequest(deleteEntry.id);
-
+                        await mutate(async signal => {
+                            await deleteEntryRequest(deleteEntry.id, signal);
+                            signal.throwIfAborted();
                             setDeleteEntry(null);
-                            setRevision(previous => previous + 1);
-                        } catch (error) {
-                            console.error('Failed to delete entry', error);
-                            toast.error('Failed to delete entry');
-                        }
+                        }, 'Failed to delete entry');
                     }}
                 />
             )}
@@ -264,12 +283,14 @@ export default function ExplorerPage({
             {!readOnly && renameEntry && (
                 <RenameEntryDialog
                     open={true}
+                    pending={mutating}
                     name={renameEntry.type === 'directory'
                         ? renameEntry.name
                         : getDisplayName(renameEntry.name)
                     }
                     onOpenChange={open => {
                         if (!open) {
+                            mutation.current?.abort();
                             setRenameEntry(null);
                         }
                     }}
@@ -291,15 +312,11 @@ export default function ExplorerPage({
                             }
                         }
 
-                        try {
-                            await renameEntryRequest(renameEntry.id, name);
-
+                        await mutate(async signal => {
+                            await renameEntryRequest(renameEntry.id, name, signal);
+                            signal.throwIfAborted();
                             setRenameEntry(null);
-                            setRevision(previous => previous + 1);
-                        } catch (error) {
-                            console.error('Failed to rename entry', error);
-                            toast.error('Failed to rename entry');
-                        }
+                        }, 'Failed to rename entry');
                     }}
                 />
             )}

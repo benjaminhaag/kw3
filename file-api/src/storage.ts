@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { readFile, unlink, writeFile, rename } from "node:fs/promises";
+import { open, readFile, rename } from "node:fs/promises";
 import { join } from "node:path";
 
 import { config } from "./config.ts";
+import { withArchiveDirectory } from "./storageCoordination.ts";
 
 const storagePath = config.FILE_STORAGE_PATH;
 
-function getFilePath(id: string): string {
+export function getFilePath(id: string): string {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
         throw new Error("INVALID_FILE_ID");
     }
@@ -18,32 +19,29 @@ export async function readContent(id: string): Promise<Buffer> {
     return readFile(getFilePath(id));
 }
 
-export async function createContent(
-    id: string,
-    content: Buffer
-): Promise<void> {
-    await writeFile(getFilePath(id), content, {
-        flag: "wx"
-    });
-}
-
-export async function deleteContent(
-    id: string
-): Promise<void> {
-    await unlink(getFilePath(id));
-}
-
-export async function updateContent(
-    id: string,
-    content: Buffer
-): Promise<void> {
-    const path = getFilePath(id);
-    const tempPath = `${path}.${randomUUID()}.tmp`;
-
+export async function publishStagedContent(tempPath: string): Promise<string> {
+    const key = randomUUID();
+    await rename(tempPath, getFilePath(key));
+    const directory = await open(storagePath, "r");
     try {
-        await writeFile(tempPath, content, { flag: "wx" });
-        await rename(tempPath, path);
+        await directory.sync();
     } finally {
-        await unlink(tempPath).catch(() => {});
+        await directory.close();
     }
+    return key;
+}
+
+export function withStagedContent<T>(content: Buffer, operation: (path: string) => Promise<T>): Promise<T> {
+    return withArchiveDirectory(AbortSignal.timeout(60_000), async (directory, signal) => {
+        const path = join(directory, "content");
+        const file = await open(path, "wx", 0o600);
+        try {
+            await file.writeFile(content, { signal });
+            await file.sync();
+        } finally {
+            await file.close();
+        }
+        signal.throwIfAborted();
+        return await operation(path);
+    });
 }

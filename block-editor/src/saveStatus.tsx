@@ -83,6 +83,13 @@ export function SaveStatus({
                 <span>Waiting for synchronization</span>
             )}
 
+            {status === 'locked' && (
+                <span>Saving is temporarily blocked. Changes are unsaved and will be retried.</span>
+            )}
+            {status === 'restored' && (
+                <span>This document was restored. Reopen it from the server to continue saving.</span>
+            )}
+
             {status === 'error' && (
                 <span>Warning: Save failed</span>
             )}

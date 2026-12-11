@@ -6,6 +6,7 @@ export interface EntryMetadata {
 }
 
 export interface FileDescriptor extends EntryMetadata {
+    restoreEpoch?: string;
     type: "file";
     size: number;
     etag: string;
@@ -13,6 +14,7 @@ export interface FileDescriptor extends EntryMetadata {
 }
 
 export interface StoredFile {
+    restoreEpoch?: string | null;
     descriptor: FileDescriptor;
     content: Buffer;
 }

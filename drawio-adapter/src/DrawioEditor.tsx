@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { EditorTheme } from './protocol';
 import { config } from './config';
 
@@ -19,8 +19,11 @@ export function DrawioEditor({
 }: DrawioEditorProps) {
 
     const iframeRef = useRef<HTMLIFrameElement>(null);
+    const documentSent = useRef(false);
     const accessTokenRef = useRef(accessToken);
     const themeRef = useRef(theme);
+    const [saveNotice, setSaveNotice] = useState<'locked' | 'restored' | 'removed' | null>(null);
+    const [frameVersion, setFrameVersion] = useState(0);
 
     useEffect(() => {
         accessTokenRef.current = accessToken;
@@ -47,7 +50,25 @@ export function DrawioEditor({
     }, [theme]);
 
     useEffect(() => {
+        const hostOrigin = new URLSearchParams(window.location.search).get('hostOrigin');
         const handleMessage = async (event: MessageEvent) => {
+            if (hostOrigin && config.HOST_ORIGINS.includes(hostOrigin) &&
+                event.origin === hostOrigin && event.source === window.parent &&
+                ['prepareLeave', 'saveAndLeave'].includes(event.data?.action)) {
+                if (!documentSent.current) {
+                    window.parent.postMessage({
+                        event: 'leaveStatus',
+                        requestId: event.data.requestId,
+                        status: 'saved',
+                    }, hostOrigin);
+                    return;
+                }
+                iframeRef.current?.contentWindow?.postMessage(JSON.stringify({
+                    action: event.data.action === 'prepareLeave' ? 'kw3-prepare-leave' : 'kw3-save-and-leave',
+                    requestId: event.data.requestId,
+                }), DRAWIO_ORIGIN);
+                return;
+            }
             if (
                 event.origin !== DRAWIO_ORIGIN ||
                 event.source !== iframeRef.current?.contentWindow
@@ -55,7 +76,24 @@ export function DrawioEditor({
                 return;
             }
 
-            const message = JSON.parse(event.data);
+            let message;
+            try { message = JSON.parse(event.data); } catch { return; }
+            if (!message || typeof message !== 'object') return;
+
+            if (message.event === 'kw3-write-locked') { setSaveNotice('locked'); return; }
+            if (message.event === 'kw3-write-saved') { setSaveNotice(null); return; }
+            if (message.event === 'kw3-document-restored') { setSaveNotice('restored'); return; }
+            if (message.event === 'kw3-document-removed') { setSaveNotice('removed'); return; }
+            if (message.event === 'kw3-leave-status') {
+                if (hostOrigin && config.HOST_ORIGINS.includes(hostOrigin)) {
+                    window.parent.postMessage({
+                        event: 'leaveStatus',
+                        requestId: message.requestId,
+                        status: message.status,
+                    }, hostOrigin);
+                }
+                return;
+            }
 
             if (message.event === 'configure') {
                 const response = {
@@ -93,6 +131,7 @@ export function DrawioEditor({
                     );
 
                     if (!res.ok) {
+                        if (res.status === 404) setSaveNotice('removed');
                         throw new Error(`HTTP ${res.status}`);
                     }
 
@@ -118,6 +157,7 @@ export function DrawioEditor({
                         diffSync: false,
                     };
 
+                    documentSent.current = true;
                     (event.source as Window).postMessage(
                         JSON.stringify(response),
                         DRAWIO_ORIGIN
@@ -151,11 +191,26 @@ export function DrawioEditor({
     drawioUrl.searchParams.set('noExitBtn', '1');
     drawioUrl.searchParams.set('saveAndExit', '0');
 
-    return (
+    return <div className="diagram-editor">
+        {saveNotice && <div role="status" className="diagram-editor-status">
+            {saveNotice === 'locked' && 'Saving is temporarily blocked. Changes are unsaved and will be retried.'}
+            {saveNotice === 'removed' && 'This document was removed. Return to the Explorer.'}
+            {saveNotice === 'restored' && <>
+                This document was restored.
+                <button type="button" onClick={() => {
+                    if (window.confirm('Reopen and discard unsaved changes in this tab?')) {
+                        documentSent.current = false;
+                        setSaveNotice(null);
+                        setFrameVersion(previous => previous + 1);
+                    }
+                }}>Reopen document from server</button>
+            </>}
+        </div>}
         <iframe
-            className='block h-full w-full border-0'
+            key={frameVersion}
+            title="Diagram editor"
             ref={iframeRef}
             src={drawioUrl.toString()}
         />
-    );
+    </div>;
 }

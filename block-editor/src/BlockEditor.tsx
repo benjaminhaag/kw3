@@ -4,6 +4,7 @@ import 'katex/dist/katex.min.css';
 
 import {
     useCallback,
+    useEffect,
     useLayoutEffect,
     useMemo,
     useRef,
@@ -15,6 +16,7 @@ import type { Doc } from 'yjs';
 import {
     FilePanelController,
     FormattingToolbarController,
+    LinkToolbarController,
     useCreateBlockNote,
 } from '@blocknote/react';
 
@@ -47,6 +49,9 @@ import type {
 } from './useCollaboration';
 
 import { useItemResolver } from './useItemResolver';
+import { isValidEditorLink } from './itemUrl';
+import { captureItemLinks, handleEditorLinkClick } from './itemLinks';
+import { ItemLinkToolbar } from './ItemLinkToolbar';
 import { useAutosave } from './useAutosave';
 import { SaveStatus } from './saveStatus';
 import { SaveReceipts } from './saveReceipts';
@@ -135,6 +140,10 @@ export default function BlockEditor({
         withCollaboration({
             schema,
             resolveFileUrl,
+            links: {
+                isValidLink: isValidEditorLink,
+                onClick: handleEditorLinkClick,
+            },
 
             extensions: [
                 restrictNesting,
@@ -162,6 +171,8 @@ export default function BlockEditor({
         }),
         [session],
     );
+
+    useEffect(() => captureItemLinks(), []);
 
     const receipts = useMemo(() => {
         return new SaveReceipts(session.document);
@@ -328,13 +339,13 @@ export default function BlockEditor({
             />
 
             {(status === 'recovery' || status === 'error' ||
-                saveStatus === 'conflict' || saveStatus === 'error' ||
+                saveStatus === 'conflict' || saveStatus === 'error' || saveStatus === 'restored' ||
                 (status === 'disconnected' && hasUnsavedChanges)) && (
                 <div className="flex items-center gap-3 px-4 py-2 text-sm">
                     <button type="button" className="underline" onClick={downloadDraft}>
                         Download draft (.block)
                     </button>
-                    {(status === 'recovery' || status === 'error') && (
+                    {(status === 'recovery' || status === 'error' || saveStatus === 'restored') && (
                         <button type="button" className="underline" onClick={() => {
                             if (!hasUnsavedChanges || window.confirm('Reopen and discard unsaved changes in this tab?')) {
                                 window.location.reload();
@@ -354,12 +365,14 @@ export default function BlockEditor({
                 formattingToolbar={false}
                 slashMenu={false}
                 filePanel={false}
+                linkToolbar={false}
             >
                 <FormattingToolbarController
                     formattingToolbar={EditorFormattingToolbar}
                 />
 
                 <EditorSlashMenu />
+                <LinkToolbarController linkToolbar={ItemLinkToolbar} />
 
                 <FilePanelController
                     filePanel={EditorFilePanel}

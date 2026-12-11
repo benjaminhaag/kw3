@@ -23,25 +23,3 @@ export async function withEntryLock<T>(
         }
     }
 }
-
-export async function withEntryLocks<T>(
-    ids: (string | null)[],
-    operation: () => Promise<T>
-): Promise<T> {
-    const keys = [...new Set(
-        ids.map(id => id?.toLowerCase() ?? "root")
-    )].sort();
-
-    async function acquire(index: number): Promise<T> {
-        if (index === keys.length) {
-            return operation();
-        }
-
-        return withEntryLock(
-            keys[index],
-            () => acquire(index + 1)
-        );
-    }
-
-    return acquire(0);
-}

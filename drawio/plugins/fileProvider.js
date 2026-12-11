@@ -6,8 +6,6 @@ async function fileApiFetch(path, options = {}) {
         throw new Error('Missing access token');
     }
 
-    console.debug('[File API] Options headers:', options.headers);
-
     const headers = new Headers(options.headers);
 
     headers.set('Authorization', `Bearer ${accessToken}`);
@@ -28,6 +26,13 @@ async function fileApiFetch(path, options = {}) {
 
 window.configureFileProvider = function(file)
 {
+    file.kw3Invalidate = function(removed)
+    {
+        this.kw3RestoreConflict = true;
+        const event = removed ? 'kw3-document-removed' : 'kw3-document-restored';
+        window.parent.postMessage(JSON.stringify({ event }), window.KW3_FRONTEND_ORIGIN);
+    };
+
     file.getDescriptorEtag = function(descriptor)
     {
         return (descriptor || this.getDescriptor()).etag;
@@ -72,7 +77,13 @@ window.configureFileProvider = function(file)
                     throw new Error('HTTP ' + res.status);
                 }
 
-                return res.json();
+                return res.json().then(descriptor => {
+                    if ((descriptor.restoreEpoch || 'none') !== (this.getDescriptor().restoreEpoch || 'none')) {
+                        this.kw3Invalidate(false);
+                        throw new Error('This document was restored.');
+                    }
+                    return descriptor;
+                });
             })
             .then(success)
             .catch(error);
@@ -97,6 +108,10 @@ window.configureFileProvider = function(file)
                 const descriptor = JSON.parse(
                     decodeURIComponent(header)
                 );
+                if ((descriptor.restoreEpoch || 'none') !== (this.getDescriptor().restoreEpoch || 'none')) {
+                    this.kw3Invalidate(false);
+                    throw new Error('This document was restored.');
+                }
 
                 const xml = await res.text();
 
@@ -132,9 +147,20 @@ window.configureFileProvider = function(file)
             const result = await res.json();
 
             return {
+                restored: result.code === 'DOCUMENT_RESTORED',
                 conflict: true,
                 descriptor: result.descriptor
             };
+        }
+        if (res.status === 404)
+        {
+            return { removed: true };
+        }
+
+        if (res.status === 423 &&
+            (await res.json().catch(() => null))?.code === 'WRITE_LOCKED')
+        {
+            return { locked: true };
         }
 
         if (!res.ok)
@@ -166,6 +192,11 @@ window.configureFileProvider = function(file)
         _title, revision, success, error, _unloading, _overwrite
     )
     {
+        if (this.kw3RestoreConflict)
+        {
+            error?.({ message: 'Reopen this document before saving.' });
+            return;
+        }
         if (this.savingFile)
         {
             error?.({
@@ -177,16 +208,44 @@ window.configureFileProvider = function(file)
         }
 
         this.beginSave();
+        let retryDelay = 1000;
+        let retryTimer;
+        let cancelled = false;
+        let refreshData = false;
+
+        const cancelRetry = () => {
+            cancelled = true;
+            window.clearTimeout(retryTimer);
+            this.savingFile = false;
+        };
+        window.addEventListener('pagehide', cancelRetry, { once: true });
 
         const fail = (err) => {
+            window.removeEventListener('pagehide', cancelRetry);
             this.savingFile = false;
             error?.(err);
         };
 
         const persist = async () => {
+            if (this.kw3RestoreConflict)
+            {
+                fail({ message: 'Reopen this document before saving.' });
+                return;
+            }
+            if (cancelled || this.ui.getCurrentFile() !== this)
+            {
+                cancelRetry();
+                window.removeEventListener('pagehide', cancelRetry);
+                return;
+            }
             try
             {
                 const previousDescriptor = this.getDescriptor();
+                if (refreshData)
+                {
+                    this.updateFileData();
+                    this.setShadowModified(false);
+                }
                 const xml = this.getData();
 
                 this.sync?.fileSaving();
@@ -195,6 +254,28 @@ window.configureFileProvider = function(file)
                     xml,
                     this.getDescriptorEtag(previousDescriptor)
                 );
+                if (cancelled) return;
+
+                if (result.locked)
+                {
+                    refreshData = true;
+                    window.parent.postMessage(JSON.stringify({ event: 'kw3-write-locked' }), window.KW3_FRONTEND_ORIGIN);
+                    retryTimer = window.setTimeout(persist, retryDelay);
+                    retryDelay = Math.min(retryDelay * 2, 30000);
+                    return;
+                }
+
+                if (result.restored || result.removed)
+                {
+                    this.kw3Invalidate(result.removed);
+                    fail({ message: result.removed ? 'This document was removed.' : 'This document was restored. Reopen it before saving.' });
+                    return;
+                }
+                if (this.kw3RestoreConflict)
+                {
+                    fail({ message: 'Reopen this document before saving.' });
+                    return;
+                }
 
                 if (result.conflict)
                 {
@@ -213,6 +294,7 @@ window.configureFileProvider = function(file)
                 }
 
                 this.endSave();
+                window.removeEventListener('pagehide', cancelRetry);
 
                 this.ui.editor.setModified(this.isModified())
 
@@ -221,7 +303,8 @@ window.configureFileProvider = function(file)
                     this.lastAutosaveRevision = Date.now();
                 }
 
-                this.setDescriptor(result.descriptor);
+                this.setDescriptor({ ...result.descriptor, restoreEpoch: previousDescriptor.restoreEpoch });
+                window.parent.postMessage(JSON.stringify({ event: 'kw3-write-saved' }), window.KW3_FRONTEND_ORIGIN);
 
                 this.fileSaved(
                     xml,
@@ -241,4 +324,22 @@ window.configureFileProvider = function(file)
 
         persist();
     };
-}
+};
+
+window.addEventListener('message', function(event)
+{
+    if (event.origin !== window.KW3_FRONTEND_ORIGIN || event.source !== window.parent) return;
+    let message;
+    try { message = JSON.parse(event.data); } catch { return; }
+    if (!['kw3-prepare-leave', 'kw3-save-and-leave'].includes(message.action)) return;
+    const file = window.kw3ActiveFile;
+    const send = status => window.parent.postMessage(JSON.stringify({
+        event: 'kw3-leave-status', requestId: message.requestId, status
+    }), window.KW3_FRONTEND_ORIGIN);
+    if (!file) return send('saved');
+    if (!file.isModified() && !file.savingFile) return send('saved');
+    if (file.kw3RestoreConflict) return send('conflict');
+    if (file.savingFile) return send('dirty');
+    if (message.action === 'kw3-prepare-leave') return send('dirty');
+    file.save(false, () => send(file.isModified() ? 'dirty' : 'saved'), () => send('error'));
+});

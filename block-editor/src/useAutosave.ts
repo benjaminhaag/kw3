@@ -11,6 +11,8 @@ import {
     saveFile,
     FileApiError,
     FileConflictError,
+    FileWriteLockedError,
+    FileRestoredError,
     isRetryableFileError,
 } from './fileApi';
 
@@ -41,6 +43,8 @@ export type SaveStatus =
     | 'dirty'
     | 'saving'
     | 'paused'
+    | 'locked'
+    | 'restored'
     | 'error'
     | 'conflict';
 
@@ -181,7 +185,7 @@ export function useAutosave(
                 if (error instanceof FileApiError && error.status === 409 && isActive()) {
                     optionsRef.current.requireRecovery();
                 }
-                if (!(error instanceof FileConflictError)) {
+                if (!(error instanceof FileConflictError || error instanceof FileRestoredError)) {
                     const rejected = error instanceof FileApiError &&
                         error.status >= 400 && error.status < 500 &&
                         error.status !== 408;
@@ -242,6 +246,10 @@ export function useAutosave(
                     }
                     const observed = currentOptions.captureSnapshot().content;
                     const base = currentOptions.initialMetadata;
+                    if (remote.restoreEpoch && remote.restoreEpoch !== 'none' &&
+                        !base.etag.startsWith('"' + remote.restoreEpoch.replaceAll('-', ''))) {
+                        throw new FileRestoredError();
+                    }
                     const matches = remote.content === observed || (
                         remote.etag === base.etag &&
                         await hashContent(observed) === base.initialContentHash
@@ -312,6 +320,10 @@ export function useAutosave(
                         accessTokenRef.current,
                         controller.signal,
                     );
+                    if (remote.restoreEpoch && remote.restoreEpoch !== 'none' &&
+                        !etagRef.current.startsWith('"' + remote.restoreEpoch.replaceAll('-', ''))) {
+                        throw new FileRestoredError();
+                    }
 
                     if (!isActive()) {
                         return;
@@ -474,15 +486,26 @@ export function useAutosave(
             pendingRef.current = true;
             pendingSinceRef.current ??= performance.now();
 
-            conflictRef.current =
-                error instanceof FileConflictError;
+            conflictRef.current = error instanceof FileConflictError || error instanceof FileRestoredError;
+
+            if (error instanceof FileWriteLockedError) {
+                const backoff = Math.min(RETRY_DELAY * 2 ** retryAttemptRef.current, MAX_RETRY_DELAY);
+                retryAttemptRef.current = Math.min(retryAttemptRef.current + 1, MAX_SAVE_RETRIES);
+                setState(previous => ({
+                    ...previous,
+                    status: 'locked',
+                    hasUnsavedChanges: true,
+                }));
+                scheduleRetry(Math.min(Math.max(backoff, error.retryAfter ?? 0), MAX_RETRY_DELAY));
+                return;
+            }
 
             console.error('[Autosave]', error);
 
             setState(previous => ({
                 ...previous,
 
-                status: conflictRef.current
+                status: error instanceof FileRestoredError ? 'restored' : conflictRef.current
                     ? 'conflict'
                     : 'error',
 

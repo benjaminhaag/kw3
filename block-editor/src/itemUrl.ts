@@ -3,6 +3,15 @@ const ITEM_URL_PREFIX = 'kw3-item:';
 const UUID_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// Keep BlockNote's built-in URI policy when adding the item scheme.
+const STANDARD_LINK = /^(?:(?:https?|ftps?|mailto|tel|callto|sms|cid|xmpp):|[^a-z]|[a-z0-9+.\-]+(?:[^a-z+.\-:]|$))/i;
+const LINK_WHITESPACE = /[\u0000-\u0020\u00a0\u1680\u180e\u2000-\u2029\u205f\u3000]/g;
+
+export function isValidEditorLink(href: string): boolean {
+    const url = href.replace(LINK_WHITESPACE, '');
+    return !url || Boolean(parseItemUrl(href)) || STANDARD_LINK.test(url);
+}
+
 export function createItemUrl(id: string): string {
     if (!UUID_PATTERN.test(id)) {
         throw new Error('Invalid item ID');

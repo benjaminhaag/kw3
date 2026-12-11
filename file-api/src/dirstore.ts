@@ -4,6 +4,8 @@ import { entries } from "./db/schema.ts";
 import { isUniqueViolation } from "./db/errors.ts";
 import type { DirectoryDescriptor, EntryMetadata } from "./types.ts";
 import { withEntryLock } from "./locks.ts";
+import { assertWritable, coordinated } from "./writeLocks.ts";
+import { captureMembership, recordChange } from "./changeJournal.ts";
 
 export async function getDirectory(
     id: string
@@ -33,10 +35,10 @@ export async function createDirectory(
     name: string,
     parentId: string | null
 ): Promise<DirectoryDescriptor> {
-    return withEntryLock(parentId, async () => {
+    return coordinated("structure", async tx => {
 
         if (parentId !== null) {
-            const [parent] = await db
+            const [parent] = await tx
             .select()
             .from(entries)
             .where(eq(entries.id, parentId))
@@ -48,7 +50,8 @@ export async function createDirectory(
     }
     
     try {
-        const [entry] = await db
+        await assertWritable(tx, [parentId]);
+        const [entry] = await tx
         .insert(entries)
         .values({
             name,
@@ -57,6 +60,7 @@ export async function createDirectory(
         })
             .returning();
             
+            await recordChange(tx, [], await captureMembership(tx, entry.id));
             return {
                 id: entry.id,
                 name: entry.name,

@@ -4,17 +4,12 @@ Draw.loadPlugin(function(ui)
 {
     console.info('[Collaboration] Plugin loaded');
 
-    if (!window['RT_COLLABORATION_ENABLED'])
-    {
-        console.info('[Collaboration] Disabled');
-        return;
-    }
-
-    const originalCreateSocket = P2PCollab.createSocket;
+    const collaborationEnabled = window['RT_COLLABORATION_ENABLED'];
+    const originalCreateSocket = collaborationEnabled ? P2PCollab.createSocket : null;
 
     let currentUser = null;
 
-    P2PCollab.createSocket = function(url)
+    if (collaborationEnabled) P2PCollab.createSocket = function(url)
     {
         const socket = originalCreateSocket.call(this, url);
 
@@ -28,12 +23,7 @@ Draw.loadPlugin(function(ui)
                 return;
             }
 
-            socket.send(JSON.stringify({
-                action: 'authenticate',
-                msg: {
-                    accessToken: accessToken
-                }
-            }));
+            authenticateSocket(accessToken);
         });
 
         socket.addEventListener('message', function(event) {
@@ -43,6 +33,26 @@ Draw.loadPlugin(function(ui)
                 console.info('[Auth] User authenticated', currentUser);
             }
         });
+
+        async function authenticateSocket(accessToken) {
+            try {
+                const file = ui.getCurrentFile();
+                if (!file || socket.readyState !== WebSocket.OPEN) return;
+                const response = await fileApiFetch('/files/' + file.getId() + '/restore-epoch', {
+                    signal: AbortSignal.timeout(3000)
+                });
+                const removed = response.status === 404;
+                if (!response.ok && !removed) throw new Error('Cannot check the current document generation');
+                if (removed || (await response.json()).epoch !== (file.getDescriptor().restoreEpoch || 'none')) {
+                    file.kw3Invalidate(removed);
+                    socket.close();
+                } else if (socket.readyState === WebSocket.OPEN) {
+                    socket.send(JSON.stringify({ action: 'authenticate', msg: { accessToken } }));
+                }
+            } catch {
+                socket.close();
+            }
+        }
 
         const handleTokenRefresh = function() {
             const accessToken = window.KW3_ACCESS_TOKEN;
@@ -60,12 +70,7 @@ Draw.loadPlugin(function(ui)
 
             console.info('[RT] Sending reauthentication');
 
-            socket.send(JSON.stringify({
-                action: 'authenticate',
-                msg: {
-                    accessToken
-                }
-            }));
+            authenticateSocket(accessToken);
         }
 
         window.addEventListener('kw3:tokenRefreshed',handleTokenRefresh);
@@ -116,34 +121,36 @@ Draw.loadPlugin(function(ui)
         // Document identity
         file.getChannelId = function()
         {
-            return this.getId();
+            const epoch = this.getDescriptor().restoreEpoch;
+            return !epoch || epoch === 'none' ? this.getId() : this.getId() + ':' + epoch;
         };
 
         // Enable native synchronization
         file.isSyncSupported = function()
         {
-            return true;
+            return Boolean(collaborationEnabled);
         };
 
         file.isRealtimeSupported = function()
         {
-            return true;
+            return Boolean(collaborationEnabled);
         };
 
         file.setDescriptor(window.fileApiDescriptor);
 
         window.configureFileProvider(file);
-        window.testFile = file;
+        window.kw3ActiveFile = file;
 
         console.info('[Collaboration] File provider configured', {
             id: file.getId(),
             revision: file.getCurrentRevisionId(),
             descriptor: file.getDescriptor()
         });
-        DrawioFile.SYNC = 'auto';
-
-        // Start native FileSync
-        file.startSync();
+        if (collaborationEnabled)
+        {
+            DrawioFile.SYNC = 'auto';
+            file.startSync();
+        }
 
         // Install native file change listeners
         file.installListeners();

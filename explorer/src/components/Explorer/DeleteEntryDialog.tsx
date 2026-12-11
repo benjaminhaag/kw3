@@ -13,6 +13,7 @@ import { Button } from '../ui/button';
 interface DeleteEntryDialogProps {
     name: string;
     open: boolean;
+    pending: boolean;
     onOpenChange: (open: boolean) => void;
     onDelete: () => void;
 }
@@ -20,6 +21,7 @@ interface DeleteEntryDialogProps {
 export function DeleteEntryDialog({
     name,
     open,
+    pending,
     onOpenChange,
     onDelete,
 }: DeleteEntryDialogProps) {
@@ -44,6 +46,7 @@ export function DeleteEntryDialog({
 
                     <Button
                         variant="destructive"
+                        disabled={pending}
                         onClick={onDelete}
                     >
                         Delete

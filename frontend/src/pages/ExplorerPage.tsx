@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import {
     ROOT_ID,
     createEntry as createEntryRequest,
+    WriteLockedError,
 } from '@/api/fileApi';
 import { CreateEntryDialog } from '@/components/Explorer/CreateEntryDialog';
 import {
@@ -20,8 +21,36 @@ export default function ExplorerPage() {
         useState<CreateEntryType | null>(null);
 
     const [refreshRevision, setRefreshRevision] = useState(0);
+    const [busy, setBusy] = useState(false);
+    const action = useRef<AbortController | null>(null);
+
+    useEffect(() => () => {
+        action.current?.abort();
+        action.current = null;
+    }, [id]);
+
+    async function runAction(operation: (signal: AbortSignal) => Promise<void>, fallback: string) {
+        if (action.current) return;
+        const controller = new AbortController();
+        action.current = controller;
+        setBusy(true);
+        try {
+            await operation(controller.signal);
+        } catch (error) {
+            if (!controller.signal.aborted) {
+                toast.error(error instanceof WriteLockedError ? error.message : fallback);
+            }
+        } finally {
+            if (action.current === controller) {
+                action.current = null;
+                setBusy(false);
+            }
+        }
+    }
 
     function handleDirectoryChanged(directoryId: string): void {
+        setBusy(false);
+        setCreateEntry(null);
         navigate(
             directoryId === ROOT_ID
                 ? '/files'
@@ -29,14 +58,20 @@ export default function ExplorerPage() {
         );
     }
 
-    function handleOpenEntry(entryId: string): void {
-        navigate(`/editor/${entryId}`);
+    function handleOpenEntry(entryId: string, newTab: boolean): void {
+        if (newTab) {
+            window.open(`/editor/${entryId}`, '_blank', 'noopener');
+        } else {
+            navigate(`/editor/${entryId}`);
+        }
     }
 
     return (
         <div className="flex h-full flex-col overflow-hidden">
             <div className="mx-auto flex w-full max-w-[1000px] shrink-0 items-center gap-2 px-4 pt-4">
-                <NewEntryButton onCreate={setCreateEntry} />
+                <NewEntryButton onCreate={entry => {
+                    if (!action.current) setCreateEntry(entry);
+                }} />
             </div>
 
             <div className="min-h-0 flex-1">
@@ -54,23 +89,23 @@ export default function ExplorerPage() {
                     open={true}
                     onOpenChange={open => {
                         if (!open) {
+                            action.current?.abort();
                             setCreateEntry(null);
                         }
                     }}
-                    onCreate={async name => {
-                        try {
+                    pending={busy}
+                    onCreate={name => {
+                        void runAction(async signal => {
                             await createEntryRequest({
                                 ...createEntry,
                                 name,
                                 parentId: id,
-                            });
+                            }, signal);
 
+                            signal.throwIfAborted();
                             setCreateEntry(null);
                             setRefreshRevision(previous => previous + 1);
-                        } catch (error) {
-                            console.error('Failed to create entry', error);
-                            toast.error('Failed to create entry');
-                        }
+                        }, 'Failed to create entry');
                     }}
                 />
             )}

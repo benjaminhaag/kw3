@@ -49,4 +49,5 @@ export type ExplorerEvent =
     | {
         event: 'openEntry';
         id: string;
+        newTab?: boolean;
     };

@@ -271,6 +271,11 @@ export function useCollaboration(
 
             onAuthenticationFailed: ({ reason }) => {
                 if (!active || terminal) return;
+                if (reason === 'document-restored' || reason === 'document-removed') {
+                    fail(reason === 'document-restored' ? 'recovery' : 'error',
+                        reason === 'document-restored' ? 'Document was restored' : 'Document was removed');
+                    return;
+                }
                 if (reason === 'identity-provider-unavailable' && authRetries < 4) {
                     resetHandshake();
                     sessionRef.current?.provider.disconnect();
@@ -387,6 +392,12 @@ export function useCollaboration(
                 }
 
                 resetHandshake();
+
+                if (event.reason === 'document-restored' || event.reason === 'document-removed') {
+                    fail(event.reason === 'document-restored' ? 'recovery' : 'error',
+                        event.reason === 'document-restored' ? 'Document was restored' : 'Document was removed');
+                    return;
+                }
 
                 if (
                     event.reason ===

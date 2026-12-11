@@ -15,6 +15,8 @@ export interface SaveReceipt extends FileMetadata {
     readonly update: Uint8Array;
 }
 
+type StoredSaveReceipt = Omit<SaveReceipt, 'update'> & { readonly update: Uint8Array | string };
+
 export async function hashContent(
     content: string,
 ): Promise<string> {
@@ -33,7 +35,7 @@ export async function hashContent(
 
 function isSaveReceipt(
     value: unknown,
-): value is SaveReceipt {
+): value is StoredSaveReceipt {
     return (
         typeof value === 'object' &&
         value !== null &&
@@ -47,9 +49,25 @@ function isSaveReceipt(
         typeof value.contentHash === 'string' &&
         /^[0-9a-f]{64}$/.test(value.contentHash) &&
         'update' in value &&
-        value.update instanceof Uint8Array &&
-        value.update.byteLength > 0
+        ((value.update instanceof Uint8Array && value.update.byteLength > 0) ||
+            (typeof value.update === 'string' && value.update.length > 0))
     );
+}
+
+function decodeUpdate(update: StoredSaveReceipt['update']): Uint8Array | null {
+    try {
+        return update instanceof Uint8Array ? update.slice() : Uint8Array.from(atob(update), byte => byte.charCodeAt(0));
+    } catch {
+        return null;
+    }
+}
+
+function encodeUpdate(update: Uint8Array): string {
+    let bytes = '';
+    for (let offset = 0; offset < update.length; offset += 8192) {
+        bytes += String.fromCharCode(...update.subarray(offset, offset + 8192));
+    }
+    return btoa(bytes);
 }
 
 export class SaveReceipts {
@@ -67,21 +85,20 @@ export class SaveReceipts {
         const contentHash = await hashContent(snapshot.content);
         if (!canPublish()) return;
 
-        // File API ETags are quoted SHA-256 digests of the exact PUT body.
+        // Key by the byte hash so receipts also work with restore-epoch ETags.
         const etag = `"${contentHash}"`;
         const receipts = this.document.getMap<unknown>(SAVE_RECEIPTS_MAP);
         const existing = receipts.get(etag);
-        if (isSaveReceipt(existing) && existing.etag === etag &&
-            existing.contentHash === contentHash &&
-            verify({ content: snapshot.content, update: existing.update })) {
-            return;
+        if (isSaveReceipt(existing) && existing.etag === etag && existing.contentHash === contentHash) {
+            const update = decodeUpdate(existing.update);
+            if (update && verify({ content: snapshot.content, update })) return;
         }
 
-        const receipt: SaveReceipt = {
+        const receipt: StoredSaveReceipt = {
             etag,
             modifiedDate: Date.now(),
             contentHash,
-            update: snapshot.update.slice(),
+            update: encodeUpdate(snapshot.update),
         };
 
         this.document.transact(() => {
@@ -139,21 +156,29 @@ export class SaveReceipts {
 
         const contentHash = await hashContent(content);
 
-        const receipt = receipts.get(metadata.etag);
+        const key = `"${contentHash}"`;
+        const epoch = metadata.restoreEpoch?.replaceAll('-', '');
+        const expected = epoch && epoch !== 'none'
+            ? `"${epoch}${contentHash.slice(0, 32)}"`
+            : key;
+        if (metadata.etag !== expected) return null;
+        const receipt = receipts.get(key);
 
         if (
             !isSaveReceipt(receipt) ||
-            receipt.etag !== metadata.etag ||
+            receipt.etag !== key ||
             receipt.contentHash !== contentHash
         ) {
             return null;
         }
+        const update = decodeUpdate(receipt.update);
+        if (!update?.length) return null;
 
         return {
-            etag: receipt.etag,
+            etag: metadata.etag,
             modifiedDate: receipt.modifiedDate,
             contentHash: receipt.contentHash,
-            update: receipt.update.slice(),
+            update,
         };
     }
 }

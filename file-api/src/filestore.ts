@@ -5,18 +5,23 @@ import { withEntryLock } from "./locks.ts";
 import { db } from "./db/index.ts";
 import { entries } from "./db/schema.ts";
 import { eq } from "drizzle-orm";
-import { createContent, deleteContent, readContent, updateContent } from "./storage.ts";
+import { publishStagedContent, readContent, withStagedContent } from "./storage.ts";
+import { assertWritable, coordinated } from "./writeLocks.ts";
+import { captureMembership, recordChange } from "./changeJournal.ts";
+import { protectPublishedBlobs } from "./storageCoordination.ts";
 import { isUniqueViolation } from "./db/errors.ts";
 
-function createEtag(content: Buffer): string {
-    return createHash("sha256")
+function createEtag(content: Buffer, epoch: string | null = null): string {
+    const hash = createHash("sha256")
         .update(content)
         .digest("hex");
+    return epoch === null ? hash : epoch.replaceAll("-", "") + hash.slice(0, 32);
 }
 
 export function getFile(id: string): Promise<StoredFile | undefined> {
-    return withEntryLock(id, async () => {
-        const [entry] = await db
+    return withEntryLock(id, () => db.transaction(async tx => {
+        await protectPublishedBlobs(tx);
+        const [entry] = await tx
             .select()
             .from(entries)
             .where(eq(entries.id, id))
@@ -26,7 +31,7 @@ export function getFile(id: string): Promise<StoredFile | undefined> {
                 return undefined;
             }
 
-            const stored = await readContent(id);
+            const stored = await readContent(entry.storageKey ?? entry.id);
             
             return {
                 descriptor: {
@@ -35,14 +40,20 @@ export function getFile(id: string): Promise<StoredFile | undefined> {
                     parentId: entry.parentId,
                     type: "file",
                     size: stored.length,
-                    etag: createEtag(stored),
+                    restoreEpoch: entry.restoreEpoch ?? "none",
+                    etag: createEtag(stored, entry.restoreEpoch),
                     modifiedDate: entry.modifiedDate.toISOString()
                 },
-                content: stored
+                content: stored,
+                restoreEpoch: entry.restoreEpoch
             };
-    })
+    }, { isolationLevel: "read committed" }));
+}
 
-
+export async function getFileRestoreEpoch(id: string) {
+    const [file] = await db.select({ type: entries.type, epoch: entries.restoreEpoch })
+        .from(entries).where(eq(entries.id, id));
+    return file?.type === "file" ? file.epoch : undefined;
 }
 
 export async function createFile(
@@ -52,9 +63,9 @@ export async function createFile(
 ): Promise<StoredFile> {
     const id = randomUUID();
 
-    return withEntryLock(parentId, async () => {
+    return withStagedContent(content, path => coordinated("structure", async tx => {
         if (parentId !== null) {
-            const [parent] = await db
+            const [parent] = await tx
                 .select()
                 .from(entries)
                 .where(eq(entries.id, parentId))
@@ -67,19 +78,22 @@ export async function createFile(
 
         const etag = createEtag(content);
 
-        await createContent(id, content);
+        await assertWritable(tx, [parentId]);
+        const storageKey = await publishStagedContent(path);
 
         try {
-            const [entry] = await db
+            const [entry] = await tx
                 .insert(entries)
                 .values({
                     id,
                     name,
                     parentId,
+                    storageKey,
                     type: "file"
                 })
                 .returning();
 
+            await recordChange(tx, [], await captureMembership(tx, entry.id));
             return {
                 descriptor: {
                     id: entry.id,
@@ -93,7 +107,6 @@ export async function createFile(
                 content
             };
         } catch (error) {
-            await deleteContent(id);
 
             if (
                 isUniqueViolation(error, "entries_parent_name_unique")
@@ -102,21 +115,21 @@ export async function createFile(
             }
             throw error;
         }
-    });
+    }, true));
 }
 
 export async function updateFile(
     id: string,
     content: Buffer,
     expectedEtag: string,
-    verifyWritePermission?: () => Promise<void>
+    verifyWritePermission?: (restoreEpoch: string | null) => Promise<void>
 ): Promise<StoredFile> {
-    return withEntryLock(id, async () => {
-        const [entry] = await db
+    return withStagedContent(content, path => withEntryLock(id, () => coordinated("content", async tx => {
+        const [entry] = await tx
             .select()
             .from(entries)
             .where(eq(entries.id, id))
-            .limit(1);
+            .limit(1).for("update");
 
         if (!entry || entry.type !== "file") {
             throw new Error("FILE_NOT_FOUND");
@@ -126,29 +139,36 @@ export async function updateFile(
             throw new Error("GENERATION_REQUIRED");
         }
 
-        const currentContent = await readContent(entry.id);
-        const currentEtag = createEtag(currentContent);
+        const currentContent = await readContent(entry.storageKey ?? entry.id);
+        const currentEtag = createEtag(currentContent, entry.restoreEpoch);
+        if (entry.restoreEpoch && currentEtag.slice(0, 32) !== expectedEtag.slice(0, 32)) {
+            throw new Error("DOCUMENT_RESTORED");
+        }
 
         // New rooms load their file under this same lock. A previously
         // authorized PUT must finish before the next room can read its base.
-        await verifyWritePermission?.();
+        await verifyWritePermission?.(entry.restoreEpoch);
+        await assertWritable(tx, [id]);
 
         if (currentEtag !== expectedEtag) {
             throw new Error("REVISION_CONFLICT");
         }
 
-        const etag = createEtag(content);
+        const etag = createEtag(content, entry.restoreEpoch);
+        const membership = await captureMembership(tx, id);
 
-        await updateContent(entry.id, content);
+        const storageKey = await publishStagedContent(path);
 
-        const [updated] = await db
+        const [updated] = await tx
             .update(entries)
             .set({
-                modifiedDate: new Date()
+                modifiedDate: new Date(),
+                storageKey
             })
             .where(eq(entries.id, entry.id))
             .returning();
 
+        await recordChange(tx, membership, membership);
         return {
             descriptor: {
                 id: updated.id,
@@ -156,10 +176,11 @@ export async function updateFile(
                 parentId: updated.parentId,
                 type: "file",
                 size: content.length,
+                restoreEpoch: entry.restoreEpoch ?? "none",
                 etag,
                 modifiedDate: updated.modifiedDate.toISOString()
             },
             content
         };
-    });
+    }, true)));
 }

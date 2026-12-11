@@ -11,6 +11,26 @@ export interface FileMetadata {
 
 export interface FileContent extends FileMetadata {
     content: string;
+    restoreEpoch: string;
+}
+
+export async function readRestoreEpoch(id: string, accessToken: string): Promise<string | null> {
+    const response = await fetch(`${FILE_API_URL}/files/${encodeURIComponent(id)}/restore-epoch`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        signal: AbortSignal.timeout(3000),
+        redirect: 'error',
+    });
+    if (response.status === 404) {
+        await response.body?.cancel();
+        return null;
+    }
+    if (!response.ok) {
+        await response.body?.cancel();
+        throw new Error('Cannot check document restore epoch');
+    }
+    const { epoch } = await response.json();
+    if (typeof epoch !== 'string') throw new Error('Missing document restore epoch');
+    return epoch;
 }
 
 async function request(
@@ -89,5 +109,6 @@ export async function loadFile(
         content: await response.text(),
         etag,
         modifiedDate,
+        restoreEpoch: response.headers.get('X-Document-Restore-Epoch') ?? 'none',
     };
 }

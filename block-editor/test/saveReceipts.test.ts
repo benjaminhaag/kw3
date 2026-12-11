@@ -52,3 +52,22 @@ test('revoked permission prevents publishing and a valid proof is reused', async
         doc.destroy();
     }
 });
+
+test('a restored ETag uses the original hash-keyed proof only for its declared epoch', async () => {
+    const doc = new Doc({ gc: false });
+    try {
+        const content = 'restored edit';
+        doc.getText('document').insert(0, content);
+        const snapshot = createDocumentSnapshot(doc, content);
+        const receipts = new SaveReceipts(doc);
+        await receipts.publish(snapshot, () => true, () => false);
+        const epoch = '01234567-89ab-cdef-0123-456789abcdef';
+        const etag = `"${epoch.replaceAll('-', '')}${(await hashContent(content)).slice(0, 32)}"`;
+        assert.equal(await receipts.find({ etag, modifiedDate: 0 }, content), null);
+        const proof = await receipts.find({ etag, modifiedDate: 0, restoreEpoch: epoch }, content);
+        assert.equal(proof?.etag, etag);
+        assert.deepEqual(proof?.update, snapshot.update);
+    } finally {
+        doc.destroy();
+    }
+});

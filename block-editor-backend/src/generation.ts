@@ -15,6 +15,7 @@ const UUID_PATTERN =
 
 export interface DocumentGeneration {
     readonly generation: string;
+    readonly restoreEpoch: string;
     readonly initialMetadata: Readonly<FileMetadata & { initialContentHash: string }>;
 }
 
@@ -67,6 +68,7 @@ export function registerGeneration(
     document: Doc,
     metadata: FileMetadata,
     initialContentHash: string,
+    restoreEpoch = 'none',
 ): DocumentGeneration {
     if (generations.has(document)) {
         throw new Error('Document already initialized');
@@ -74,6 +76,7 @@ export function registerGeneration(
 
     const generation: DocumentGeneration = Object.freeze({
         generation: randomUUID(),
+        restoreEpoch,
 
         initialMetadata: Object.freeze({
             etag: metadata.etag,

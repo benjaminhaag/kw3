@@ -1,27 +1,32 @@
 import express, { type ErrorRequestHandler } from "express";
 import cors from "cors";
-import { createFile, getFile, updateFile } from "./filestore.ts";
+import { createFile, getFile, getFileRestoreEpoch, updateFile } from "./filestore.ts";
 import { requireAuth } from "./middleware/auth.ts";
 import { loadTemplate } from "./templates.ts";
 import { createDirectory, listDirectory } from "./dirstore.ts";
 import type { EntryDescriptor, EntryMetadata } from "./types.ts";
-import { deleteEntry, getEntry, updateEntry } from "./entrystore.ts";
+import { copyEntry, deleteEntry, getEntry, updateEntry } from "./entrystore.ts";
 import { getPublicFileTypes } from "./filetyperegistry.ts";
 import { exportFile, FileExportError } from "./fileexport.ts";
 import { db } from "./db/index.ts";
 import { sql } from "drizzle-orm";
 import { config } from "./config.ts";
+import { acquireLock, lockStatus, releaseLock, renewLock, WriteLocked } from "./writeLocks.ts";
+import { hasDatabaseCode } from "./db/errors.ts";
+import { pipeline } from "node:stream/promises";
+import type { Readable } from "node:stream";
+import { ARCHIVE_TIMEOUT, ArchiveError, buildSnapshot, ROOT_ID } from "./archiveSnapshot.ts";
+import { restoreZip } from "./archiveRestore.ts";
+import { collectUnusedStorage, withArchiveDirectory } from "./storageCoordination.ts";
 
 const BLOCK_EDITOR_BACKEND_URL = config.BLOCK_EDITOR_BACKEND_URL.replace(/\/+$/, '');
 
 const app = express();
-const port = 3000;
+const port = Number(process.env.FILE_API_PORT ?? 3000);
 
 function isValidUuid(id: string): boolean {
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 }
-
-const ROOT_ID = "00000000-0000-0000-0000-000000000000";
 
 function toInternalParentId(id: string): string | null {
     return id === ROOT_ID ? null : id.toLowerCase();
@@ -39,6 +44,7 @@ app.use(cors({
         "ETag",
         "Last-Modified",
         "X-File-Descriptor",
+        "X-Document-Restore-Epoch",
         "Retry-After"
     ]
 }));
@@ -71,17 +77,141 @@ app.get('/health', async (_req, res) => {
     }
 });
 
-app.use(requireAuth);
-
 app.use((_req, res, next) => {
     res.setHeader("Cache-Control", "no-store");
     next();
 });
 
+app.use(requireAuth);
 app.use(express.json({ limit: "50mb" }));
+
+app.post("/write-locks", async (req, res) => {
+    const { entryId, reason, seconds } = req.body ?? {};
+    if (typeof entryId !== "string" || !isValidUuid(entryId) ||
+        reason !== "backup" || !Number.isInteger(seconds) || seconds < 1 || seconds > 300) {
+        res.sendStatus(400);
+        return;
+    }
+    try {
+        const lease = await acquireLock(toInternalParentId(entryId), res.locals.user.id, reason, seconds);
+        res.status(201).json(lease);
+    } catch (error) {
+        if (error instanceof Error && error.message === "ENTRY_NOT_FOUND") {
+            res.sendStatus(404);
+            return;
+        }
+        throw error;
+    }
+});
+
+app.get("/write-locks/:id", async (req, res) => {
+    if (!isValidUuid(req.params.id)) {
+        res.sendStatus(400);
+        return;
+    }
+    const lease = await lockStatus(req.params.id, res.locals.user.id);
+    if (lease) res.json(lease);
+    else res.sendStatus(404);
+});
+
+app.patch("/write-locks/:id", async (req, res) => {
+    const { seconds } = req.body ?? {};
+    if (!isValidUuid(req.params.id) || !Number.isInteger(seconds) || seconds < 1 || seconds > 300) {
+        res.sendStatus(400);
+        return;
+    }
+    const lease = await renewLock(req.params.id, res.locals.user.id, seconds);
+    if (lease) res.json(lease);
+    else res.sendStatus(404);
+});
+
+app.delete("/write-locks/:id", async (req, res) => {
+    if (!isValidUuid(req.params.id)) {
+        res.sendStatus(400);
+        return;
+    }
+    const released = await releaseLock(req.params.id, res.locals.user.id);
+    res.sendStatus(released ? 204 : 404);
+});
 
 app.get("/file-types", (_req, res) => {
     res.json(getPublicFileTypes());
+});
+
+let activeArchives = 0;
+app.get("/files/:id/backup", async (req, res) => {
+    const id = typeof req.params.id === "string" ? req.params.id.toLowerCase() : "";
+    const since = req.query.since;
+    if (!isValidUuid(id) || (since !== undefined && typeof since !== "string")) {
+        res.sendStatus(400);
+        return;
+    }
+    if (activeArchives >= 2) {
+        res.status(503).json({ code: "ARCHIVE_CAPACITY" });
+        return;
+    }
+    activeArchives++;
+    const disconnect = new AbortController();
+    const close = () => disconnect.abort();
+    res.once("close", close);
+    try {
+        const signal = AbortSignal.any([disconnect.signal, AbortSignal.timeout(ARCHIVE_TIMEOUT)]);
+        await withArchiveDirectory(signal, async (directory, activeSignal) => {
+            const zip = await buildSnapshot(id, directory, activeSignal, since);
+            const stream = zip.outputStream as Readable;
+            zip.on("error", error => stream.destroy(error));
+            res.setHeader("Content-Type", "application/zip");
+            res.attachment(`backup-${id}.zip`);
+            const output = pipeline(stream, res, { signal: activeSignal });
+            zip.end();
+            await output;
+        });
+    } finally {
+        activeArchives--;
+        res.off("close", close);
+    }
+});
+
+app.post("/files/:id/restore", async (req, res) => {
+    const id = typeof req.params.id === "string" ? req.params.id.toLowerCase() : "";
+    if (!isValidUuid(id)) {
+        res.sendStatus(400);
+        return;
+    }
+    if (!req.is("application/zip")) {
+        res.sendStatus(415);
+        return;
+    }
+    if (activeArchives >= 2) {
+        res.status(503).json({ code: "ARCHIVE_CAPACITY" });
+        return;
+    }
+    activeArchives++;
+    const disconnect = new AbortController();
+    const close = () => disconnect.abort();
+    res.once("close", close);
+    try {
+        const signal = AbortSignal.any([disconnect.signal, AbortSignal.timeout(ARCHIVE_TIMEOUT)]);
+        const result = await restoreZip(req, id, req.get("X-Confirm-Full-Restore") === "true", signal);
+        if (result.applied) {
+            try {
+                const notified = await fetch(`${BLOCK_EDITOR_BACKEND_URL}/rooms/check-restored`, {
+                    method: "POST",
+                    headers: { Authorization: req.get("Authorization")! },
+                    redirect: "error",
+                    signal: AbortSignal.timeout(3000)
+                });
+                if (!notified.ok) console.warn("Room restore check HTTP status", notified.status);
+                await notified.body?.cancel();
+            } catch {
+                console.warn("Room restore check unavailable");
+            }
+        }
+        res.json(result);
+    } finally {
+        activeArchives--;
+        res.off("close", close);
+    }
 });
 
 app.get("/files/:id", async (req, res) => {
@@ -114,6 +244,19 @@ app.get("/files/:id", async (req, res) => {
     res.json(toApiEntry(entry));
 });
 
+app.get("/files/:id/restore-epoch", async (req, res) => {
+    if (!isValidUuid(req.params.id)) {
+        res.sendStatus(400);
+        return;
+    }
+    const epoch = await getFileRestoreEpoch(req.params.id);
+    if (epoch === undefined) {
+        res.sendStatus(404);
+        return;
+    }
+    res.json({ epoch: epoch ?? "none" });
+});
+
 app.get("/files/:id/content", async (req, res) => {
 
     if (!isValidUuid(req.params.id)) {
@@ -132,11 +275,12 @@ app.get("/files/:id/content", async (req, res) => {
 
     res.set({
         "ETag": `"${file.descriptor.etag}"`,
+        "X-Document-Restore-Epoch": file.restoreEpoch ?? "none",
         "Last-Modified": new Date(
             file.descriptor.modifiedDate
         ).toUTCString(),
         "X-File-Descriptor": encodeURIComponent(
-            JSON.stringify(toApiEntry(file.descriptor))
+            JSON.stringify({ ...toApiEntry(file.descriptor), restoreEpoch: file.restoreEpoch ?? "none" })
         )
     });
 
@@ -227,13 +371,14 @@ app.put(
             return;
         }
 
-        async function verifyGeneration(): Promise<void> {
+        async function verifyGeneration(restoreEpoch: string | null): Promise<void> {
             const response = await fetch(
                 `${BLOCK_EDITOR_BACKEND_URL}/rooms/${req.params.id}/write-permission`,
                 {
                     headers: {
                         Authorization: req.get("Authorization")!,
-                        "X-Document-Generation": generation!
+                        "X-Document-Generation": generation!,
+                        "X-Document-Restore-Epoch": restoreEpoch ?? "none"
                     },
                     redirect: "error",
                     signal: AbortSignal.timeout(5000)
@@ -244,6 +389,9 @@ app.put(
 
             if (response.status === 409) {
                 throw new Error("GENERATION_CHANGED");
+            }
+            if (response.status === 412) {
+                throw new Error("DOCUMENT_RESTORED");
             }
 
             if (response.status !== 204) {
@@ -261,6 +409,7 @@ app.put(
 
             res.set({
                 "ETag": `"${updated.descriptor.etag}"`,
+                "X-Document-Restore-Epoch": updated.descriptor.restoreEpoch ?? "none",
                 "Last-Modified": new Date(
                     updated.descriptor.modifiedDate
                 ).toUTCString()
@@ -282,6 +431,10 @@ app.put(
                         res.sendStatus(404);
                         return;
 
+                    case "DOCUMENT_RESTORED":
+                        res.status(412).json({ code: "DOCUMENT_RESTORED" });
+                        return;
+
                     case "REVISION_CONFLICT":
                         const current = await getFile(req.params.id);
 
@@ -294,8 +447,7 @@ app.put(
                 }
             }
 
-            console.error(error);
-            res.sendStatus(500);
+            throw error;
         }
     }
 );
@@ -454,6 +606,31 @@ app.patch("/files/:id", async (req, res) => {
 });
 
 
+app.post("/files/:id/copy", async (req, res) => {
+    const { id } = req.params;
+    const { parentId, name } = req.body ?? {};
+    if (!isValidUuid(id) || id === ROOT_ID || typeof parentId !== "string" || !isValidUuid(parentId) ||
+        (name !== undefined && (typeof name !== "string" || !name.trim()))) {
+        res.sendStatus(400);
+        return;
+    }
+    try {
+        res.status(201).json(toApiEntry(await copyEntry(id, toInternalParentId(parentId), name)));
+    } catch (error) {
+        if (error instanceof Error) {
+            if (error.message === "ENTRY_NOT_FOUND" || error.message === "PARENT_NOT_FOUND") {
+                res.sendStatus(404);
+                return;
+            }
+            if (error.message === "ENTRY_ALREADY_EXISTS") {
+                res.sendStatus(409);
+                return;
+            }
+        }
+        throw error;
+    }
+});
+
 app.delete("/files/:id", async (req, res) => {
     const { id } = req.params;
 
@@ -463,7 +640,7 @@ app.delete("/files/:id", async (req, res) => {
     }
 
     try {
-        await deleteEntry(id);
+        await deleteEntry(id, req.query.recursive === "true");
 
         res.sendStatus(204);
     } catch (error) {
@@ -494,6 +671,20 @@ const errorHandler: ErrorRequestHandler = (
         return;
     }
 
+    if (error instanceof WriteLocked) {
+        res.setHeader("Cache-Control", "no-store");
+        res.status(423).json({ code: "WRITE_LOCKED", reason: error.reason });
+        return;
+    }
+    if (error instanceof ArchiveError) {
+        res.status(error.status).json({ code: error.message });
+        return;
+    }
+    if (hasDatabaseCode(error, "55P03")) {
+        res.status(503).json({ code: "WRITE_COORDINATION_TIMEOUT" });
+        return;
+    }
+
     console.error(error);
 
     res.sendStatus(
@@ -505,6 +696,13 @@ const errorHandler: ErrorRequestHandler = (
 
 app.use(errorHandler);
 
-app.listen(port, "0.0.0.0", () => {
-    console.log(`File API listening on port ${port}`);
+const durability = await db.execute<{ fsync: string }>(sql`SELECT current_setting('fsync') AS fsync`);
+if (durability.rows[0].fsync !== "on") throw new Error("File API requires PostgreSQL fsync");
+const listener = app.listen(port, "0.0.0.0", () => {
+    const address = listener.address();
+    console.log(`File API listening on port ${address && typeof address === "object" ? address.port : port}`);
 });
+
+setInterval(() => {
+    void collectUnusedStorage().catch(error => console.error("Storage cleanup failed", error));
+}, 10 * 60_000).unref();

@@ -14,7 +14,7 @@ interface FileExplorerEntryProps {
     entry: EntryMetadata;
     readOnly: boolean;
     isDropTarget: boolean;
-    onActivate: (entry: EntryMetadata) => void;
+    onActivate: (entry: EntryMetadata, newTab: boolean) => void;
     onDragStart: (event: DragEvent, id: string) => void;
     onDragEnd: () => void;
     onDragOver: (event: DragEvent, id: string) => void;
@@ -51,7 +51,10 @@ export function FileExplorerEntry({
         <button
             type="button"
             draggable={!readOnly}
-            onClick={() => onActivate(entry)}
+            onClick={event => onActivate(
+                entry,
+                event.shiftKey || event.ctrlKey || event.metaKey,
+            )}
             onDragStart={readOnly
                 ? undefined
                 : event => onDragStart(event, entry.id)

@@ -1,8 +1,10 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { useBlocker } from 'react-router';
+import { useBlocker, useNavigate } from 'react-router';
 import { authEvents, keycloak } from '@/auth';
 import { useTheme } from '@/theme/ThemeContext';
-import type { EditorAction } from './protocol';
+import type { EditorAction, EditorEvent } from './protocol';
+
+const ITEM_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 interface EditorHostProps {
     id: string;
@@ -12,6 +14,7 @@ interface EditorHostProps {
 
 export function EditorHost({ id, url, guardChanges }: EditorHostProps) {
     const iframeRef = useRef<HTMLIFrameElement>(null);
+    const navigate = useNavigate();
 
     const { resolvedTheme } = useTheme();
     const themeRef = useRef(resolvedTheme);
@@ -63,7 +66,25 @@ export function EditorHost({ id, url, guardChanges }: EditorHostProps) {
                 return;
             }
 
-            const message = event.data;
+            const message: EditorEvent | undefined = event.data;
+
+            if (message?.event === 'openItem') {
+                if (!initializedRef.current || typeof message.id !== 'string' ||
+                    !ITEM_ID.test(message.id)) {
+                    return;
+                }
+
+                const path = `/editor/${message.id.toLowerCase()}`;
+
+                if (message.newTab === true) {
+                    // The click in the iframe also activates this window, so
+                    // the tab opens without the iframe's modifier keys.
+                    window.open(path, '_blank', 'noopener');
+                } else if (message.id.toLowerCase() !== id.toLowerCase()) {
+                    void navigate(path);
+                }
+                return;
+            }
 
             if (message?.event !== 'ready') {
                 return;
@@ -129,7 +150,7 @@ export function EditorHost({ id, url, guardChanges }: EditorHostProps) {
 
             initializedRef.current = false;
         };
-    }, [id, origin]);
+    }, [id, origin, navigate]);
 
     const blocker = useBlocker(guardChanges);
     const [leaveStatus, setLeaveStatus] = useState('checking');

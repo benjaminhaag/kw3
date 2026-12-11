@@ -1,0 +1,191 @@
+import { createHash, randomUUID } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { link, stat } from "node:fs/promises";
+import { join } from "node:path";
+import { sql } from "drizzle-orm";
+import { ZipFile } from "yazl";
+import { db } from "./db/index.ts";
+import { getFilePath } from "./storage.ts";
+import { withBlobLease } from "./storageCoordination.ts";
+import { acquireLock, lockStatus, releaseLock } from "./writeLocks.ts";
+
+export const ROOT_ID = "00000000-0000-0000-0000-000000000000";
+export const MAX_ARCHIVE_ENTRIES = 20_000;
+export const MAX_ARCHIVE_BYTES = 2 ** 30;
+export const MAX_FILE_BYTES = 50 * 1024 * 1024;
+export const ARCHIVE_TIMEOUT = 300_000;
+
+export class ArchiveError extends Error {
+    readonly status: number;
+    constructor(status: number, code: string) {
+        super(code);
+        this.status = status;
+    }
+}
+
+export function zipName(name: string): string {
+    if (!name || name !== name.normalize("NFC") || Buffer.byteLength(name) > 255 ||
+        /[<>:"/\\|?*\p{Cc}]/u.test(name) || /[ .]$/.test(name) ||
+        /^(con|prn|aux|nul|com[0-9Ã‚Â¹Ã‚Â²Ã‚Â³]|lpt[0-9Ã‚Â¹Ã‚Â²Ã‚Â³])(?:\.|$)/i.test(name)) {
+        throw new ArchiveError(422, "INVALID_ARCHIVE_NAME");
+    }
+    return name;
+}
+
+export type Cursor = { v: 1; sourceId: string; scope: string; revision: string };
+const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+export function encodeCursor(cursor: Cursor): string {
+    return Buffer.from(JSON.stringify(cursor)).toString("base64url");
+}
+
+export function decodeCursor(value: string, scope: string): Cursor {
+    try {
+        if (value.length > 512 || !/^[\w-]+$/.test(value)) throw new Error();
+        const cursor = JSON.parse(Buffer.from(value, "base64url").toString("utf8")) as Cursor;
+        if (cursor.v !== 1 || cursor.scope !== scope || typeof cursor.sourceId !== "string" ||
+            !uuid.test(cursor.sourceId) || typeof cursor.revision !== "string" ||
+            !/^(?:0|[1-9]\d{0,18})$/.test(cursor.revision) ||
+            BigInt(cursor.revision) > 9223372036854775807n) throw new Error();
+        return cursor;
+    } catch {
+        throw new ArchiveError(400, "INVALID_BACKUP_CURSOR");
+    }
+}
+
+type SnapshotEntry = {
+    id: string;
+    name: string;
+    parentId: string | null;
+    type: "directory" | "file";
+    modifiedDate: string;
+    storageKey: string | null;
+};
+
+type Tombstone = { id: string; type: "delete" | "remove_from_scope" };
+
+async function capture(
+    scope: string, since: string | undefined, pin: (entries: SnapshotEntry[]) => Promise<void>
+) {
+    const cursor = since === undefined ? undefined : decodeCursor(since, scope);
+    const owner = `snapshot:${randomUUID()}`;
+    const lease = await acquireLock(scope === ROOT_ID ? null : scope, owner, "backup", 60)
+        .catch((error: unknown) => {
+            if (error instanceof Error && error.message === "ENTRY_NOT_FOUND") {
+                throw new ArchiveError(404, "BACKUP_SCOPE_NOT_FOUND");
+            }
+            throw error;
+        });
+    try {
+        const snapshot = await db.transaction(async tx => {
+            await tx.execute(sql`SET LOCAL statement_timeout = '45s'`);
+            const state = await tx.execute<{ sourceId: string; revision: string; floor: string }>(sql`
+                SELECT history_id AS "sourceId", current_revision AS revision, journal_floor AS floor
+                FROM change_state WHERE singleton
+            `);
+            const { sourceId, revision, floor } = state.rows[0];
+            if (cursor && (cursor.sourceId !== sourceId || BigInt(cursor.revision) < BigInt(floor))) {
+                throw new ArchiveError(410, "BACKUP_CURSOR_EXPIRED");
+            }
+            if (cursor && BigInt(cursor.revision) > BigInt(revision)) {
+                throw new ArchiveError(400, "INVALID_BACKUP_CURSOR");
+            }
+
+            const result = await tx.execute<SnapshotEntry>(sql`
+                WITH RECURSIVE tree AS (
+                    SELECT * FROM entries
+                    WHERE (${scope} = ${ROOT_ID} AND parent_id IS NULL) OR id = ${scope}::uuid
+                    UNION ALL
+                    SELECT e.* FROM entries e JOIN tree t ON e.parent_id = t.id
+                )
+                SELECT id, name, parent_id AS "parentId", type,
+                    to_char(modified_date AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "modifiedDate",
+                    storage_key AS "storageKey"
+                FROM tree
+                WHERE ${!cursor} OR changed_revision > ${cursor?.revision ?? "0"}::bigint
+                LIMIT ${MAX_ARCHIVE_ENTRIES + 1}
+            `);
+            const tombstones = cursor ? (await tx.execute<Tombstone>(sql`
+                WITH latest AS (
+                    SELECT DISTINCT ON (entry_id) entry_id, after_scopes
+                    FROM change_journal
+                    WHERE revision > ${cursor.revision}::bigint
+                        AND (${scope} = ${ROOT_ID} OR before_scopes ? ${scope} OR after_scopes ? ${scope})
+                    ORDER BY entry_id, revision DESC
+                )
+                SELECT l.entry_id AS id, CASE WHEN l.after_scopes = '[]'::jsonb THEN 'delete' ELSE 'remove_from_scope' END AS type
+                FROM latest l LEFT JOIN entries e ON e.id = l.entry_id
+                WHERE e.id IS NULL OR (${scope} <> ${ROOT_ID} AND NOT (l.after_scopes ? ${scope}))
+                LIMIT ${MAX_ARCHIVE_ENTRIES + 1}
+            `)).rows : [];
+            if (result.rows.length + tombstones.length > MAX_ARCHIVE_ENTRIES) {
+                throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");
+            }
+            const active = await tx.execute(sql`
+                SELECT id FROM write_locks WHERE id = ${lease.id} AND expires_at > clock_timestamp()
+            `);
+            if (!active.rows.length) throw new ArchiveError(503, "SNAPSHOT_LEASE_LOST");
+            return { entries: result.rows, tombstones, sourceId, revision };
+        }, { isolationLevel: "repeatable read", accessMode: "read only" });
+        await pin(snapshot.entries);
+        if (!await lockStatus(lease.id, owner)) throw new ArchiveError(503, "SNAPSHOT_LEASE_LOST");
+        return snapshot;
+    } finally {
+        if (!await releaseLock(lease.id, owner)) {
+            throw new ArchiveError(503, "SNAPSHOT_LEASE_LOST");
+        }
+    }
+}
+
+export async function buildSnapshot(
+    scope: string, directory: string, signal: AbortSignal, since?: string
+): Promise<ZipFile> {
+    const snapshot = await withBlobLease(signal, active => capture(scope, since, async entries => {
+        for (const entry of entries) {
+            active.throwIfAborted();
+            if (entry.type === "file") {
+                await link(getFilePath(entry.storageKey ?? entry.id), join(directory, entry.id));
+            }
+        }
+        active.throwIfAborted();
+    }));
+    const zip = new ZipFile();
+    let bytes = 0;
+    const manifestEntries = [];
+    for (const entry of snapshot.entries) {
+        signal.throwIfAborted();
+        const path = `content/${entry.id}`;
+        const metadata = { id: entry.id, name: entry.name, parentId: entry.parentId,
+            type: entry.type, modifiedDate: entry.modifiedDate };
+        if (entry.type === "directory") {
+            manifestEntries.push(metadata);
+            continue;
+        }
+        const source = join(directory, entry.id);
+        const size = (await stat(source)).size;
+        bytes += size;
+        if (size > MAX_FILE_BYTES || bytes > MAX_ARCHIVE_BYTES - 64 * 1024 * 1024) {
+            throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");
+        }
+        const digest = createHash("sha256");
+        for await (const chunk of createReadStream(source, { signal })) digest.update(chunk);
+        manifestEntries.push({ ...metadata, contentPath: path, size, sha256: digest.digest("hex") });
+        zip.addReadStreamLazy(path, { size }, callback => callback(null, createReadStream(source, { signal })));
+    }
+    const { sourceId, revision } = snapshot;
+    zip.addBuffer(Buffer.from(JSON.stringify({
+        formatVersion: 1, backupId: randomUUID(), sourceId, scope,
+        type: since === undefined ? "full" : "delta",
+        fromCursor: since ?? null, toCursor: encodeCursor({ v: 1, sourceId, scope, revision }),
+        createdAt: new Date().toISOString(),
+    })), "manifest.json");
+    const metadata = Buffer.from(JSON.stringify(manifestEntries));
+    if (metadata.length > 16 * 1024 * 1024) throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");
+    zip.addBuffer(metadata, "entries.json");
+    if (since !== undefined) {
+        const journal = Buffer.from(JSON.stringify(snapshot.tombstones));
+        if (journal.length > 16 * 1024 * 1024) throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");
+        zip.addBuffer(journal, "journal.json");
+    }
+    return zip;
+}

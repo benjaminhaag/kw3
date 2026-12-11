@@ -21,6 +21,60 @@ export interface EntryMetadata {
   type: 'file' | 'directory';
 }
 
+const WRITE_RETRY_BUDGET = 15_000;
+const WRITE_RETRY_INITIAL = 500;
+const WRITE_RETRY_MAX = 3_000;
+
+export class WriteLockedError extends Error {
+    constructor() {
+        super('This area is temporarily read-only. Please try again shortly.');
+    }
+}
+
+function waitForRetry(delay: number, signal?: AbortSignal | null): Promise<void> {
+    return new Promise((resolve, reject) => {
+        signal?.throwIfAborted();
+        const timer = setTimeout(() => {
+            signal?.removeEventListener('abort', abort);
+            resolve();
+        }, delay);
+        function abort() {
+            clearTimeout(timer);
+            reject(signal?.reason);
+        }
+        signal?.addEventListener('abort', abort, { once: true });
+    });
+}
+
+async function fetchWithWriteRetry(url: string, options: RequestInit): Promise<Response> {
+    const deadline = performance.now() + WRITE_RETRY_BUDGET;
+    let backoff = WRITE_RETRY_INITIAL;
+    while (true) {
+        options.signal?.throwIfAborted();
+        const response = await fetch(url, options);
+        if (!options.method || options.method === 'GET' || response.status !== 423) {
+            return response;
+        }
+        const payload = await response.json().catch(() => null);
+        if (payload?.code !== 'WRITE_LOCKED') {
+            return response;
+        }
+        const header = response.headers.get('Retry-After');
+        const retryAfter = header && /^\d+$/.test(header)
+            ? Number(header) * 1_000
+            : header ? Date.parse(header) - Date.now() : 0;
+        const delay = Math.max(backoff + Math.random() * 100, retryAfter || 0);
+        if (performance.now() + delay >= deadline) {
+            throw new WriteLockedError();
+        }
+        await waitForRetry(delay, options.signal);
+        if (performance.now() >= deadline) {
+            throw new WriteLockedError();
+        }
+        backoff = Math.min(backoff * 2, WRITE_RETRY_MAX);
+    }
+}
+
 async function request<T>(
     path: string,
     options: RequestInit = {},
@@ -33,7 +87,7 @@ async function request<T>(
 
     headers.set('Authorization', `Bearer ${accessToken}`);
 
-    const response = await fetch(`${FILE_API_URL}${path}`, {
+    const response = await fetchWithWriteRetry(`${FILE_API_URL}${path}`, {
         ...options,
         headers,
     });
@@ -82,6 +136,7 @@ export function getEntry(id: string): Promise<EntryMetadata> {
 export function moveEntry(
   id: string,
   parentId: string,
+  signal?: AbortSignal,
 ): Promise<EntryMetadata> {
   return request<EntryMetadata>(`/files/${id}`, {
     method: 'PATCH',
@@ -89,18 +144,21 @@ export function moveEntry(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ parentId }),
+    signal,
   });
 }
 
-export function deleteEntry(id: string): Promise<void> {
+export function deleteEntry(id: string, signal?: AbortSignal): Promise<void> {
     return request<void>(`/files/${id}`, {
         method: 'DELETE',
+        signal,
     });
 }
 
 export function renameEntry(
     id: string,
     name: string,
+    signal?: AbortSignal,
 ): Promise<EntryMetadata> {
     return request<EntryMetadata>(`/files/${id}`, {
         method: 'PATCH',
@@ -108,6 +166,7 @@ export function renameEntry(
             'Content-Type': 'application/json',
         },
         body: JSON.stringify({ name }),
+        signal,
     });
 }
 

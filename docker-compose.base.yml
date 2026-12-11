@@ -23,6 +23,7 @@ services:
     environment:
       DATABASE_URL: ${FILE_API_DATABASE_URL:?required}
       FILE_STORAGE_PATH: /storage
+      BACKUP_JOURNAL_MAX_ENTRIES: ${BACKUP_JOURNAL_MAX_ENTRIES:-100000}
 
       OIDC_ISSUER: ${FILE_API_OIDC_ISSUER:?required}
       OIDC_AUDIENCE: ${FILE_API_OIDC_AUDIENCE:?required}

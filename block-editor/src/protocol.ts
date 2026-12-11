@@ -26,4 +26,10 @@ export interface EditorReadyEvent {
     event: 'ready';
 }
 
-export type EditorEvent = EditorReadyEvent;
+export interface EditorOpenItemEvent {
+    event: 'openItem';
+    id: string;
+    newTab: boolean;
+}
+
+export type EditorEvent = EditorReadyEvent | EditorOpenItemEvent;

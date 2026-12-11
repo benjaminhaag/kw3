@@ -67,7 +67,7 @@ export async function initializeDocument(
         registerGeneration(document, {
             etag: file.etag,
             modifiedDate: file.modifiedDate,
-        }, initialContentHash);
+        }, initialContentHash, file.restoreEpoch);
     } finally {
         initialDocument.destroy();
     }

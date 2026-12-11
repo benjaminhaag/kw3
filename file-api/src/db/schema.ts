@@ -6,8 +6,15 @@ import {
     timestamp,
     unique,
     type AnyPgColumn,
-    index
+    index,
+    bigint,
+    integer,
+    jsonb,
+    primaryKey,
+    check,
+    boolean
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const entryType = pgEnum("entry_type", [
     "file",
@@ -28,6 +35,10 @@ export const entries = pgTable("entries", {
     type: entryType("type")
         .notNull(),
 
+    storageKey: uuid("storage_key"),
+    restoreEpoch: uuid("restore_epoch"),
+    changedRevision: bigint("changed_revision", { mode: "bigint" }).notNull().default(sql`0`),
+
     modifiedDate: timestamp("modified_date", {
         withTimezone: true,
         mode: "date"
@@ -40,4 +51,41 @@ export const entries = pgTable("entries", {
         .nullsNotDistinct(),
     index("entries_modified_date_idx")
         .on(table.modifiedDate)
+]);
+
+export const changeState = pgTable("change_state", {
+    singleton: boolean("singleton").primaryKey().default(true),
+    historyId: uuid("history_id").notNull().defaultRandom(),
+    currentRevision: bigint("current_revision", { mode: "bigint" }).notNull().default(sql`0`),
+    journalFloor: bigint("journal_floor", { mode: "bigint" }).notNull().default(sql`0`),
+    journalEntries: integer("journal_entries").notNull().default(0),
+    journalBytes: bigint("journal_bytes", { mode: "bigint" }).notNull().default(sql`0`),
+}, table => [check("change_state_singleton_check", sql`${table.singleton}`)]);
+
+export const changeJournal = pgTable("change_journal", {
+    revision: bigint("revision", { mode: "bigint" }).notNull(),
+    entryId: uuid("entry_id").notNull(),
+    beforeScopes: jsonb("before_scopes").$type<string[]>().notNull(),
+    afterScopes: jsonb("after_scopes").$type<string[]>().notNull(),
+    payloadBytes: integer("payload_bytes").notNull(),
+}, table => [primaryKey({ columns: [table.revision, table.entryId] })]);
+
+export const restoreState = pgTable("restore_state", {
+    scope: uuid("scope").primaryKey(),
+    sourceId: uuid("source_id").notNull(),
+    fullBackupId: uuid("full_backup_id").notNull(),
+    appliedRevision: bigint("applied_revision", { mode: "bigint" }).notNull(),
+    localRevision: bigint("local_revision", { mode: "bigint" }).notNull(),
+});
+
+export const writeLocks = pgTable("write_locks", {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entryId: uuid("entry_id").references(() => entries.id),
+    reason: text("reason").notNull(),
+    owner: text("owner").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull()
+}, (table) => [
+    index("write_locks_entry_idx").on(table.entryId),
+    index("write_locks_expiry_idx").on(table.expiresAt)
 ]);

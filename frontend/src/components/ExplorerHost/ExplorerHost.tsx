@@ -21,7 +21,7 @@ interface ExplorerHostProps {
     filter?: ExplorerFilter;
     refreshRevision: number;
     onDirectoryChanged: (id: string) => void;
-    onOpenEntry: (id: string) => void;
+    onOpenEntry: (id: string, newTab: boolean) => void;
 }
 
 export function ExplorerHost(props: ExplorerHostProps) {
@@ -121,7 +121,7 @@ export function ExplorerHost(props: ExplorerHostProps) {
                         return;
                     }
 
-                    current.onOpenEntry(message.id);
+                    current.onOpenEntry(message.id, message.newTab === true);
                     break;
             }
         }

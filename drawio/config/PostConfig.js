@@ -22,7 +22,6 @@ function loadThemePlugin()
 
 loadThemePlugin();
 
-if (window.RT_COLLABORATION_ENABLED)
 {
     function loadCollaborationPlugin()
     {

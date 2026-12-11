@@ -4,6 +4,7 @@ import type { Connection } from '@hocuspocus/server';
 import { authenticate, isIdentityProviderUnavailable } from './auth.ts';
 import type { AuthenticatedUser } from './auth.ts';
 import { initializeDocument } from './document.ts';
+import { readRestoreEpoch } from './fileApi.ts';
 import {
     parseAuthenticationMessage,
     verifyInitialSync,
@@ -24,6 +25,8 @@ const PORT = 3000;
 
 const UUID_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const DOCUMENT_RESTORED = 'document-restored';
+const DOCUMENT_REMOVED = 'document-removed';
 
 function clearExpirationTimer(
     context: ConnectionContext,
@@ -67,7 +70,7 @@ const server = new Server<ConnectionContext>({
         gcFilter: () => false,
     },
 
-    async onAuthenticate({ token, documentName }) {
+    async onAuthenticate({ token, documentName, instance }) {
         if (!UUID_PATTERN.test(documentName)) {
             throw new Error('Invalid document ID');
         }
@@ -77,6 +80,15 @@ const server = new Server<ConnectionContext>({
             if (isIdentityProviderUnavailable(error)) throw { reason: 'identity-provider-unavailable' };
             throw error;
         });
+        const room = instance.documents.get(documentName);
+        if (room && !room.isLoading) {
+            const current = await readRestoreEpoch(documentName, message.accessToken);
+            if (current !== getGeneration(room).restoreEpoch) {
+                const reason = current === null ? DOCUMENT_REMOVED : DOCUMENT_RESTORED;
+                for (const connection of room.getConnections()) connection.close({ code: 4409, reason });
+                throw { reason };
+            }
+        }
 
         return {
             user,
@@ -101,12 +113,39 @@ const server = new Server<ConnectionContext>({
             return Promise.reject();
         }
 
+        const token = request.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
+        if (request.method === 'POST' && request.url === '/rooms/check-restored') {
+            let status = 401;
+            if (token) {
+                try {
+                    await authenticate(token);
+                    const rooms = [...instance.documents].slice(0, 1000);
+                    const workers = Array.from({ length: 4 }, async () => {
+                        while (rooms.length) {
+                            const [id, room] = rooms.pop()!;
+                            if (room.isLoading) continue;
+                            const current = await readRestoreEpoch(id, token);
+                            if (current !== getGeneration(room).restoreEpoch) {
+                                const reason = current === null ? DOCUMENT_REMOVED : DOCUMENT_RESTORED;
+                                for (const connection of room.getConnections()) connection.close({ code: 4409, reason });
+                            }
+                        }
+                    });
+                    const results = await Promise.allSettled(workers);
+                    status = results.some(result => result.status === 'rejected') ? 503 : 204;
+                } catch (error) {
+                    status = isIdentityProviderUnavailable(error) ? 503 : 401;
+                }
+            }
+            response.writeHead(status, { 'Cache-Control': 'no-store' }).end();
+            return Promise.reject();
+        }
+
         const match = /^\/rooms\/([a-f0-9-]+)\/write-permission$/.exec(request.url ?? '');
         if (request.method !== 'GET' || !match || !UUID_PATTERN.test(match[1])) {
             return;
         }
 
-        const token = request.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
         let status = 401;
         if (token) {
             try {
@@ -115,6 +154,8 @@ const server = new Server<ConnectionContext>({
                 const expected = request.headers['x-document-generation'];
                 if (!room || room.isLoading || getGeneration(room).generation !== expected) {
                     status = 409;
+                } else if ((request.headers['x-document-restore-epoch'] ?? 'none') !== getGeneration(room).restoreEpoch) {
+                    status = 412;
                 } else {
                     const connected = room.getConnections().some(connection => {
                         const context: ConnectionContext = connection.context;
@@ -175,7 +216,7 @@ const server = new Server<ConnectionContext>({
         scheduleExpiration(connection);
     },
 
-    async onTokenSync({ token, connection }) {
+    async onTokenSync({ token, connection, documentName, document }) {
         try {
             const message = parseAuthenticationMessage(token);
             const user = await authenticate(message.accessToken);
@@ -198,6 +239,15 @@ const server = new Server<ConnectionContext>({
                     reason: GENERATION_MISMATCH,
                 });
 
+                return;
+            }
+
+            const current = await readRestoreEpoch(documentName, message.accessToken);
+            if (current !== getGeneration(document).restoreEpoch) {
+                connection.close({
+                    code: 4409,
+                    reason: current === null ? DOCUMENT_REMOVED : DOCUMENT_RESTORED,
+                });
                 return;
             }
 

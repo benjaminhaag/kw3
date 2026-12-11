@@ -8,9 +8,18 @@ function requiredEnv(name: string): string {
     return value;
 }
 
+function positiveIntEnv(name: string, fallback: number): number {
+    const value = Number(process.env[name] ?? fallback);
+    if (!Number.isSafeInteger(value) || value <= 0 || value > 1_000_000) {
+        throw new Error(`Invalid environment variable: ${name}`);
+    }
+    return value;
+}
+
 export const config = Object.freeze({
     DATABASE_URL: requiredEnv("DATABASE_URL"),
     FILE_STORAGE_PATH: requiredEnv("FILE_STORAGE_PATH"),
+    BACKUP_JOURNAL_MAX_ENTRIES: positiveIntEnv("BACKUP_JOURNAL_MAX_ENTRIES", 100_000),
 
     OIDC_ISSUER: requiredEnv("OIDC_ISSUER"),
     OIDC_AUDIENCE: requiredEnv("OIDC_AUDIENCE"),
