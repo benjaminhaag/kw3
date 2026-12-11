@@ -136,6 +136,11 @@
   padding-top: 40px;
 }
 
+/* A click opens the link, so it should not show the text cursor. */
+.bn-editor a[data-inline-content-type="link"] {
+  cursor: pointer;
+}
+
 .kw-inline-math {
   position: relative;
   display: inline-block;

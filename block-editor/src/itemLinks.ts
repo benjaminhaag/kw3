@@ -1,5 +1,6 @@
 import { parseItemUrl } from './itemUrl';
-import { openLinkedItem } from './useEditorHost';
+
+export type OpenItem = (id: string, newTab: boolean) => void;
 
 interface ClickModifiers {
     button: number;
@@ -19,14 +20,14 @@ function linkAt(target: EventTarget | null, selector: string): HTMLAnchorElement
 
 // BlockNote calls this instead of its own window.open(href) when a link in
 // editable content is clicked. kw3-item: URLs have to go through the host.
-export function handleEditorLinkClick(event: MouseEvent): boolean {
+export function handleEditorLinkClick(event: MouseEvent, openItem: OpenItem): boolean {
     const anchor = linkAt(event.target, 'a[data-inline-content-type="link"]');
     const href = anchor?.getAttribute('href');
     if (!anchor || !href) return false;
 
     const id = parseItemUrl(href);
     if (id) {
-        openLinkedItem(id, wantsNewTab(event));
+        openItem(id, wantsNewTab(event));
     } else {
         window.open(anchor.href, '_blank', 'noopener');
     }
@@ -36,7 +37,7 @@ export function handleEditorLinkClick(event: MouseEvent): boolean {
 // The browser itself would follow kw3-item: links (read-only content,
 // middle-click) to about:blank. Stop that and open the item instead, except
 // for left clicks in editable content, which handleEditorLinkClick handles.
-export function captureItemLinks(): () => void {
+export function captureItemLinks(openItem: OpenItem): () => void {
     function handle(event: MouseEvent): void {
         if (event.button > 1) return;
         const anchor = linkAt(event.target, 'a[href]');
@@ -45,7 +46,7 @@ export function captureItemLinks(): () => void {
 
         event.preventDefault();
         if (event.type === 'auxclick' || !anchor.isContentEditable) {
-            openLinkedItem(id, wantsNewTab(event));
+            openItem(id, wantsNewTab(event));
         }
     }
 

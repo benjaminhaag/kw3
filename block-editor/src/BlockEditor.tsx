@@ -49,6 +49,7 @@ import type {
 } from './useCollaboration';
 
 import { useItemResolver } from './useItemResolver';
+import { useItemContext } from './ItemContext';
 import { isValidEditorLink } from './itemUrl';
 import { captureItemLinks, handleEditorLinkClick } from './itemLinks';
 import { ItemLinkToolbar } from './ItemLinkToolbar';
@@ -136,13 +137,15 @@ export default function BlockEditor({
         theme,
     );
 
+    const { openItem } = useItemContext();
+
     const editor = useCreateBlockNote(
         withCollaboration({
             schema,
             resolveFileUrl,
             links: {
                 isValidLink: isValidEditorLink,
-                onClick: handleEditorLinkClick,
+                onClick: event => handleEditorLinkClick(event, openItem),
             },
 
             extensions: [
@@ -172,7 +175,7 @@ export default function BlockEditor({
         [session],
     );
 
-    useEffect(() => captureItemLinks(), []);
+    useEffect(() => captureItemLinks(openItem), [openItem]);
 
     const receipts = useMemo(() => {
         return new SaveReceipts(session.document);

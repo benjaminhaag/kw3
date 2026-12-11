@@ -1,15 +1,24 @@
 
 import {
     createContext,
+    useCallback,
     useContext,
     useEffect,
     useRef,
     useState,
 } from 'react';
 import type { ReactNode } from 'react';
-import { getFileTypes } from './fileApi';
+import { getEntry, getFileTypes } from './fileApi';
 import type { FileTypeRegistry } from './fileApi';
 import type { EditorTheme } from './protocol';
+import type { OpenItem } from './itemLinks';
+import {
+    describeReferenceTargetProblem,
+    getReferenceTargetProblem,
+} from './itemReference';
+import { openLinkedItem } from './useEditorHost';
+
+const NOTICE_DURATION = 6_000;
 
 interface ItemContextValue {
     accessToken: string;
@@ -17,6 +26,7 @@ interface ItemContextValue {
     registry: FileTypeRegistry | null;
     loading: boolean;
     error: string | null;
+    openItem: OpenItem;
 }
 
 const ItemContext = createContext<ItemContextValue | null>(null);
@@ -39,10 +49,35 @@ export function ItemProvider({
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [notice, setNotice] = useState<string | null>(null);
 
     useEffect(() => {
         accessTokenRef.current = accessToken;
     }, [accessToken]);
+
+    useEffect(() => {
+        if (!notice) {
+            return;
+        }
+
+        const timer = window.setTimeout(() => setNotice(null), NOTICE_DURATION);
+
+        return () => window.clearTimeout(timer);
+    }, [notice]);
+
+    // Check the target first, so a reference to a deleted or unreachable
+    // document leaves the user here with a notice instead of a broken page.
+    const openItem = useCallback<OpenItem>((id, newTab) => {
+        getEntry(id, accessTokenRef.current).then(
+            () => {
+                setNotice(null);
+                openLinkedItem(id, newTab);
+            },
+            error => setNotice(describeReferenceTargetProblem(
+                getReferenceTargetProblem(error),
+            )),
+        );
+    }, []);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -87,9 +122,26 @@ export function ItemProvider({
                 registry,
                 loading,
                 error,
+                openItem,
             }}
         >
             {children}
+
+            {notice && (
+                <div
+                    role="alert"
+                    className="fixed right-4 bottom-4 z-50 flex items-center gap-3 rounded-md border bg-popover px-4 py-2 text-sm text-popover-foreground shadow-md"
+                >
+                    <span>{notice}</span>
+                    <button
+                        type="button"
+                        className="underline"
+                        onClick={() => setNotice(null)}
+                    >
+                        Dismiss
+                    </button>
+                </div>
+            )}
         </ItemContext.Provider>
     );
 }
