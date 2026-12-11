@@ -6,6 +6,7 @@ $services = @(
     "explorer",
     "block-editor",
     "drawio-adapter",
+    "source-editor",
     "frontend"
 )
 

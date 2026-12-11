@@ -38,6 +38,13 @@ const registry: Readonly<Record<string, FileTypeConfig>> = {
             defaultFormat: 'svg',
         },
     },
+    'cite': {
+        template: 'initial.cite',
+        label: 'Source',
+        icon: 'book-open',
+        editor: config.SOURCE_EDITOR_URL,
+        hideExtension: true,
+    },
     'block': {
         template: 'initial.block',
         label: 'Block',

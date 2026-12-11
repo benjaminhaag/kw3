@@ -26,6 +26,7 @@ export const config = Object.freeze({
     OIDC_JWKS_URL: requiredEnv("OIDC_JWKS_URL"),
 
     DRAWIO_EDITOR_URL: requiredEnv("DRAWIO_EDITOR_URL"),
+    SOURCE_EDITOR_URL: requiredEnv("SOURCE_EDITOR_URL"),
     BLOCK_EDITOR_URL: requiredEnv("BLOCK_EDITOR_URL"),
 
     DRAWIO_EXPORT_URL: requiredEnv("DRAWIO_EXPORT_URL"),

@@ -70,6 +70,21 @@ const mathBlock = createBlockSpec(
     },
 )();
 
+const citation = createInlineContentSpec(
+    {
+        type: 'citation',
+        propSchema: { fileId: { default: '' } },
+        content: 'none',
+    },
+    {
+        render: () => {
+            const dom = document.createElement('span');
+            dom.textContent = '[Citation]';
+            return { dom };
+        },
+    },
+);
+
 const inlineMath = createInlineContentSpec(
     {
         type: 'inlineMath',
@@ -154,5 +169,6 @@ export const schema = BlockNoteSchema.create({
     inlineContentSpecs: {
         ...defaultInlineContentSpecs,
         inlineMath,
+        citation,
     },
 });

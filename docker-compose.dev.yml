@@ -102,6 +102,23 @@ services:
       start_period: 120s
     restart: "no"
 
+  source-editor:
+    image: kw3/source-editor:dev
+    build:
+      target: development
+    volumes:
+      - ./source-editor:/app
+      - /app/node_modules
+    command: >
+      sh -c "npm ci && exec npm run dev"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5173/services/source-editor/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 120s
+    restart: "no"
+
   explorer:
     image: kw3/explorer:dev
     build:
@@ -151,10 +168,12 @@ services:
       EXPLORER_PORT: "5176"
       BLOCK_EDITOR_PORT: "5173"
       DRAWIO_ADAPTER_PORT: "5173"
+      SOURCE_EDITOR_PORT: "5173"
 
       EXPLORER_PROXY_SUFFIX: ""
       BLOCK_EDITOR_PROXY_SUFFIX: ""
       DRAWIO_ADAPTER_PROXY_SUFFIX: ""
+      SOURCE_EDITOR_PROXY_SUFFIX: ""
 
     volumes:
       - ./proxy/templates:/etc/nginx/templates:ro

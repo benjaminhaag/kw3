@@ -17,6 +17,7 @@ import {
     getReferenceTargetProblem,
 } from './itemReference';
 import { openLinkedItem } from './useEditorHost';
+import { CitationMetadata } from './citationMetadata';
 
 const NOTICE_DURATION = 6_000;
 
@@ -27,6 +28,7 @@ interface ItemContextValue {
     loading: boolean;
     error: string | null;
     openItem: OpenItem;
+    citations: CitationMetadata;
 }
 
 const ItemContext = createContext<ItemContextValue | null>(null);
@@ -43,6 +45,18 @@ export function ItemProvider({
     children,
 }: ItemProviderProps) {
     const accessTokenRef = useRef(accessToken);
+    const [citations] = useState(() => new CitationMetadata(() => accessTokenRef.current));
+
+    useEffect(() => {
+        const timer = window.setInterval(citations.refreshVisible, 30_000);
+        window.addEventListener('focus', citations.refreshVisible);
+        document.addEventListener('visibilitychange', citations.refreshVisible);
+        return () => {
+            window.clearInterval(timer);
+            window.removeEventListener('focus', citations.refreshVisible);
+            document.removeEventListener('visibilitychange', citations.refreshVisible);
+        };
+    }, [citations]);
 
     const [registry, setRegistry] =
         useState<FileTypeRegistry | null>(null);
@@ -123,6 +137,7 @@ export function ItemProvider({
                 loading,
                 error,
                 openItem,
+                citations,
             }}
         >
             {children}

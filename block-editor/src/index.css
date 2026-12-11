@@ -410,3 +410,8 @@
     color: inherit;
     text-decoration: underline;
 }
+.kw-citation-link {
+    color: var(--color-primary, inherit);
+    text-decoration: underline;
+    cursor: pointer;
+}

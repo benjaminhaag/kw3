@@ -56,6 +56,8 @@ const { restoreZip } = await import("../src/archiveRestore.ts");
 const { collectUnusedStorage, withArchiveDirectory, withBlobLease } = await import("../src/storageCoordination.ts");
 const { publishStagedContent, withStagedContent } = await import("../src/storage.ts");
 const signal = AbortSignal.timeout(45_000);
+const sourceDraft = Buffer.from('{"formatVersion":1,"source":{"type":"book","title":""}}');
+const sourceEdited = Buffer.from('{"formatVersion":1,"source":{"type":"book","title":"The TeXbook"}}');
 
 async function snapshot(scope, since) {
     return withArchiveDirectory(signal, async (temporary, active) => {
@@ -152,6 +154,8 @@ async function checkHttp(fileId) {
         }
         assert.equal((await call(`/files/${ROOT_ID}/backup`)).status, 401);
         assert.equal((await call(`/files/${ROOT_ID}/backup`, "invalid-token")).status, 401);
+        const registry = await call("/file-types", user);
+        assert.equal((await registry.json()).cite.editor, process.env.SOURCE_EDITOR_URL);
         const full = await call(`/files/${ROOT_ID}/backup`, user);
         assert.equal(full.status, 200);
         const since = await cursor(Buffer.from(await full.arrayBuffer()));
@@ -187,6 +191,23 @@ async function checkHttp(fileId) {
         const backup = await call(`/files/${ROOT_ID}/backup`, service, { headers: { "If-None-Match": "*" } });
         assert.equal(backup.status, 200);
         assert.ok(await cursor(Buffer.from(await backup.arrayBuffer())));
+        const created = await call("/files", user, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: "Template.cite", type: "file", template: "cite", parentId: ROOT_ID })
+        });
+        assert.equal(created.status, 201);
+        const sourceId = (await created.json()).id;
+        const initial = await call(`/files/${sourceId}/content`, user);
+        assert.equal((await initial.json()).formatVersion, 1);
+        const update = {
+            method: "PUT",
+            headers: { "Content-Type": "application/octet-stream", "If-Match": initial.headers.get("ETag") },
+            body: sourceEdited
+        };
+        assert.equal((await call(`/files/${sourceId}/content`, user, update)).status, 200);
+        assert.equal((await call(`/files/${sourceId}/content`, user, { ...update, body: sourceDraft })).status, 412);
+        assert.deepEqual(Buffer.from(await (await call(`/files/${sourceId}/content`, user)).arrayBuffer()), sourceEdited);
         console.log("HTTP: authenticated backup and restore, lease ownership and exact 423 contract passed");
     } finally {
         child.kill();
@@ -241,6 +262,7 @@ try {
         const empty = await createDirectory("empty", deep.id);
         const right = await createDirectory("right", null);
         const first = await createFile("custom.bin", deep.id, Buffer.from([0, 255, 4]));
+        const source = await createFile("Knuth1984.cite", right.id, sourceDraft);
         const lock = await acquireLock(deep.id, "owner", "backup", 15);
         assert.ok(await acquireLock(right.id, "other", "backup", 15));
         assert.equal(await lockStatus(lock.id, "other"), undefined);
@@ -304,6 +326,7 @@ try {
         await writeFile(join(directory, "full.zip"), full);
         await writeFile(join(directory, "partial.zip"), partial);
         const changed = await updateFile(first.descriptor.id, Buffer.from("new"), first.descriptor.etag);
+        const changedSource = await updateFile(source.descriptor.id, sourceEdited, source.descriptor.etag);
         const intermediate = await snapshot(ROOT_ID, base);
         await writeFile(join(directory, "intermediate.zip"), intermediate);
         await assert.rejects(updateFile(first.descriptor.id, Buffer.from("stale"), first.descriptor.etag),
@@ -358,19 +381,24 @@ try {
         });
         await writeFile(join(directory, "expected.json"), JSON.stringify({
             id: first.descriptor.id, left: left.id, right: right.id, deep: deep.id, sibling: sibling.id,
-            originalEtag: changed.descriptor.etag
+            originalEtag: changed.descriptor.etag,
+            sourceId: source.descriptor.id, sourceEtag: changedSource.descriptor.etag
         }));
         console.log("source: barriers, leases, CoW, journal and restore archive validation passed");
     } else if (phase === "target") {
+        const expected = JSON.parse(await readFile(join(directory, "expected.json"), "utf8"));
         assert.deepEqual(await restore("full"), { applied: true });
+        assert.deepEqual((await getFile(expected.sourceId)).content, sourceDraft);
         await assert.rejects(restore("late"), { message: "RESTORE_CURSOR_GAP" });
         assert.deepEqual(await restore("intermediate"), { applied: true });
         assert.deepEqual(await restore("delta"), { applied: true });
         assert.deepEqual(await restore("intermediate"), { applied: false });
         assert.deepEqual(await restore("delta"), { applied: false });
         assert.deepEqual(await restore("full"), { applied: false });
-        const expected = JSON.parse(await readFile(join(directory, "expected.json"), "utf8"));
-        assert.equal((await listDirectory(expected.right))[0].id, expected.deep);
+        assert.ok((await listDirectory(expected.right)).some(entry => entry.id === expected.deep));
+        assert.deepEqual((await getFile(expected.sourceId)).content, sourceEdited);
+        await assert.rejects(updateFile(expected.sourceId, sourceDraft, expected.sourceEtag),
+            { message: "DOCUMENT_RESTORED" });
         const file = await getFile(expected.id);
         assert.equal(file.content.toString(), "new");
         const entriesIn = async archive => JSON.parse((await zipMember(archive, "entries.json")).toString())
@@ -389,6 +417,7 @@ try {
         const unrelated = await createDirectory("unrelated", null);
         await assert.rejects(restore("full", expected.left), { status: 400 });
         assert.deepEqual(await restore("partial", expected.left), { applied: true });
+        assert.equal(await getFile(expected.sourceId), undefined);
         assert.equal((await getFile(expected.id)).content.compare(Buffer.from([0, 255, 4])), 0);
         assert.deepEqual(await restore("partial-out", expected.left), { applied: true });
         assert.equal(await getFile(expected.id), undefined);

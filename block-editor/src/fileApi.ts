@@ -311,10 +311,12 @@ export async function getEntry(
     id: string,
     accessToken: string,
     signal?: AbortSignal,
+    cache?: RequestCache,
 ): Promise<EntryMetadata> {
     const response = await fileApiFetch(
         `/files/${encodeURIComponent(id)}`,
         {
+            cache,
             headers: {
                 Authorization: `Bearer ${accessToken}`,
             },

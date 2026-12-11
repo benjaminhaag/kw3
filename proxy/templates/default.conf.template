@@ -28,6 +28,11 @@ upstream drawio_adapter_upstream {
     server drawio-adapter:${DRAWIO_ADAPTER_PORT} resolve;
 }
 
+upstream source_editor_upstream {
+    zone source_editor_upstream 64k;
+    server source-editor:${SOURCE_EDITOR_PORT} resolve;
+}
+
 upstream drawio_upstream {
     zone drawio_upstream 64k;
     server drawio:80 resolve;
@@ -97,6 +102,16 @@ server {
 
     location ${DRAWIO_ADAPTER_PATH}/ {
         proxy_pass http://drawio_adapter_upstream${DRAWIO_ADAPTER_PROXY_SUFFIX};
+    }
+
+    # Source Editor
+
+    location = ${SOURCE_EDITOR_PATH} {
+        return 308 ${SOURCE_EDITOR_PATH}/$is_args$args;
+    }
+
+    location ${SOURCE_EDITOR_PATH}/ {
+        proxy_pass http://source_editor_upstream${SOURCE_EDITOR_PROXY_SUFFIX};
     }
 
     # Draw.io backend

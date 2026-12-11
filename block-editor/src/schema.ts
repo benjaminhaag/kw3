@@ -9,6 +9,7 @@ import { bundledLanguagesInfo } from 'shiki';
 import { createCustomCodeBlockSpec } from './blocks/CodeBlock';
 import { createCustomImageBlockSpec } from './blocks/ImageBlock';
 import { inlineMath } from './inlineContent/InlineMath';
+import { citation } from './inlineContent/Citation';
 import { mathBlock } from './blocks/MathBlock';
 import { calloutBlock } from './blocks/CalloutBlock';
 
@@ -81,5 +82,6 @@ export const schema = BlockNoteSchema.create({
     inlineContentSpecs: {
         ...defaultInlineContentSpecs,
         inlineMath,
+        citation,
     },
 });

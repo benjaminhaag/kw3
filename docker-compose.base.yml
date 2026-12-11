@@ -30,6 +30,7 @@ services:
       OIDC_JWKS_URL: ${FILE_API_OIDC_JWKS_URL:?required}
 
       DRAWIO_EDITOR_URL: ${FILE_API_DRAWIO_EDITOR_URL:?required}
+      SOURCE_EDITOR_URL: ${FILE_API_SOURCE_EDITOR_URL:?required}
       BLOCK_EDITOR_URL: ${FILE_API_BLOCK_EDITOR_URL:?required}
 
       DRAWIO_EXPORT_URL: ${FILE_API_DRAWIO_EXPORT_URL:?required}
@@ -130,6 +131,19 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  source-editor:
+    image: kw3/source-editor:local
+    build:
+      context: ./source-editor
+      target: runtime
+    environment:
+      FILE_API_URL: ${SOURCE_EDITOR_FILE_API_URL:?required}
+      HOST_ORIGINS: ${SOURCE_EDITOR_HOST_ORIGINS:?required}
+    depends_on:
+      file-api:
+        condition: service_healthy
+    restart: unless-stopped
+
   explorer:
     image: kw3/explorer:local
     build:
@@ -163,6 +177,8 @@ services:
         condition: service_healthy
       drawio-adapter:
         condition: service_healthy
+      source-editor:
+        condition: service_healthy
       drawio-export:
         condition: service_healthy
     restart: unless-stopped
@@ -178,13 +194,16 @@ services:
       EXPLORER_PORT: "80"
       BLOCK_EDITOR_PORT: "80"
       DRAWIO_ADAPTER_PORT: "80"
+      SOURCE_EDITOR_PORT: "80"
 
       EXPLORER_PROXY_SUFFIX: "/"
       BLOCK_EDITOR_PROXY_SUFFIX: "/"
       DRAWIO_ADAPTER_PROXY_SUFFIX: "/"
+      SOURCE_EDITOR_PROXY_SUFFIX: "/"
 
       DRAWIO_PATH: ${PROXY_DRAWIO_PATH:?required}
       DRAWIO_ADAPTER_PATH: ${PROXY_DRAWIO_ADAPTER_PATH:?required}
+      SOURCE_EDITOR_PATH: ${PROXY_SOURCE_EDITOR_PATH:?required}
       DRAWIO_API_PATH: ${PROXY_DRAWIO_API_PATH:?required}
       FILE_API_PATH: ${PROXY_FILE_API_PATH:?required}
       BLOCK_EDITOR_PATH: ${PROXY_BLOCK_EDITOR_PATH:?required}
@@ -208,6 +227,8 @@ services:
       drawio:
         condition: service_healthy
       drawio-adapter:
+        condition: service_healthy
+      source-editor:
         condition: service_healthy
       drawio-backend:
         condition: service_healthy

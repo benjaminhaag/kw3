@@ -7,6 +7,16 @@ import {
 import { RiFunctionLine, RiInformationLine } from 'react-icons/ri';
 import type { schema } from './schema';
 import { TextSelection } from 'prosemirror-state';
+import { useState } from 'react';
+import {
+    absolutePositionToRelativePosition,
+    relativePositionToAbsolutePosition,
+    ySyncPluginKey,
+    yUndoPluginKey,
+} from 'y-prosemirror';
+import type { RelativePosition } from 'yjs';
+import { CitationPicker } from './components/CitationPicker';
+import { citationId } from './citationMetadata';
 
 export function EditorSlashMenu() {
   const editor = useBlockNoteEditor<
@@ -14,14 +24,70 @@ export function EditorSlashMenu() {
     typeof schema.inlineContentSchema,
     typeof schema.styleSchema
   >();
+  const [position, setPosition] = useState<RelativePosition | null>(null);
+  const [pickerError, setPickerError] = useState('');
+
+  function startCitation() {
+    const view = editor.prosemirrorView;
+    if (!view) return;
+    const sync = ySyncPluginKey.getState(view.state);
+    if (!sync?.binding) return;
+    setPickerError('');
+    setPosition(absolutePositionToRelativePosition(
+        view.state.selection.from, sync.type, sync.binding.mapping,
+    ));
+  }
+
+  function closePicker() {
+    setPosition(null);
+    requestAnimationFrame(() => editor.prosemirrorView?.focus());
+  }
+
+  function insertCitation(selectedId: string) {
+    const view = editor.prosemirrorView;
+    const fileId = citationId(selectedId);
+    if (!view || !position || !fileId || !editor.isEditable) return;
+    const sync = ySyncPluginKey.getState(view.state);
+    const offset = sync?.binding && relativePositionToAbsolutePosition(
+        sync.doc, sync.type, position, sync.binding.mapping,
+    );
+    const nodeType = view.state.schema.nodes.citation;
+    if (typeof offset !== 'number') {
+        setPickerError('The insertion position is no longer available.');
+        return;
+    }
+    const target = view.state.doc.resolve(offset);
+    const index = target.index();
+    if (!target.parent.inlineContent || !target.parent.canReplaceWith(index, index, nodeType)) {
+        setPickerError('This position cannot contain a citation.');
+        return;
+    }
+    const undoManager = yUndoPluginKey.getState(view.state)?.undoManager;
+    undoManager?.stopCapturing();
+    view.dispatch(view.state.tr
+        .setSelection(TextSelection.create(view.state.doc, offset))
+        .replaceSelectionWith(nodeType.create({ fileId }), false)
+        .scrollIntoView());
+    undoManager?.stopCapturing();
+    closePicker();
+  }
 
   return (
+    <>
     <SuggestionMenuController
       triggerCharacter="/"
       getItems={async (query) =>
         filterSuggestionItems(
           [
             ...getDefaultReactSlashMenuItems(editor),
+            {
+              title: 'Citation',
+              subtext: 'Select a source from the workspace',
+              aliases: ['cite', 'source'],
+              group: 'Insert',
+              icon: <RiInformationLine />,
+              onItemClick: startCitation,
+            },
             {
               title: 'Inline Formula',
               subtext: 'Insert an inline LaTeX formula',
@@ -99,5 +165,7 @@ export function EditorSlashMenu() {
         )
       }
     />
+    {position && <CitationPicker select={insertCitation} cancel={closePicker} error={pickerError} />}
+    </>
   );
 }
