@@ -8,6 +8,7 @@ import { eq, sql } from "drizzle-orm";
 import { assertWritable, coordinated } from "./writeLocks.ts";
 import { captureMembership, recordChange } from "./changeJournal.ts";
 import { ArchiveError, MAX_ARCHIVE_ENTRIES } from "./archiveSnapshot.ts";
+import { changesCollaborativeType } from "./filetyperegistry.ts";
 
 export async function getEntry(
     id: string
@@ -52,6 +53,10 @@ export function updateEntry(id: string, changes: EntryChanges): Promise<EntryMet
         const [entry] = await tx.select().from(entries).where(eq(entries.id, id));
         if (!entry) {
             throw new Error("ENTRY_NOT_FOUND");
+        }
+        if (entry.type === "file" && changes.name !== undefined &&
+            changesCollaborativeType(entry.name, changes.name)) {
+            throw new Error("FILE_TYPE_CHANGE");
         }
         const parentId = changes.parentId === undefined
             ? entry.parentId
@@ -119,6 +124,9 @@ export async function copyEntry(id: string, parentId: string | null, name?: stri
         return await coordinated("structure", async tx => {
             const [source] = await tx.select().from(entries).where(eq(entries.id, id));
             if (!source) throw new Error("ENTRY_NOT_FOUND");
+            if (source.type === "file" && name !== undefined && changesCollaborativeType(source.name, name)) {
+                throw new Error("FILE_TYPE_CHANGE");
+            }
             if (parentId !== null) {
                 const [parent] = await tx.select().from(entries).where(eq(entries.id, parentId));
                 if (parent?.type !== "directory") throw new Error("PARENT_NOT_FOUND");

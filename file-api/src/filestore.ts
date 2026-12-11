@@ -10,6 +10,7 @@ import { assertWritable, coordinated } from "./writeLocks.ts";
 import { captureMembership, recordChange } from "./changeJournal.ts";
 import { protectPublishedBlobs } from "./storageCoordination.ts";
 import { isUniqueViolation } from "./db/errors.ts";
+import { getFileType } from "./filetyperegistry.ts";
 
 function createEtag(content: Buffer, epoch: string | null = null): string {
     const hash = createHash("sha256")
@@ -135,7 +136,7 @@ export async function updateFile(
             throw new Error("FILE_NOT_FOUND");
         }
 
-        if (entry.name.toLowerCase().endsWith(".block") && !verifyWritePermission) {
+        if (getFileType(entry.name)?.collaborative && !verifyWritePermission) {
             throw new Error("GENERATION_REQUIRED");
         }
 

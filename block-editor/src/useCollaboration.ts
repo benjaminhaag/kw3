@@ -8,6 +8,7 @@ import {
 import { HocuspocusProvider } from '@hocuspocus/provider';
 import { Doc } from 'yjs';
 import { config } from './config';
+import type { DocumentMode } from './documentMode';
 
 const COLLABORATION_URL = config.COLLABORATION_URL;
 
@@ -64,6 +65,7 @@ function createInitialState(): CollaborationState {
 
 function parseGeneration(
     payload: string,
+    mode: DocumentMode,
 ): GenerationMessage | null {
     const message: unknown = JSON.parse(payload);
 
@@ -82,6 +84,13 @@ function parseGeneration(
         !UUID_PATTERN.test(message.generation)
     ) {
         throw new Error('Invalid document generation');
+    }
+
+    if (
+        !('documentType' in message) ||
+        message.documentType !== mode
+    ) {
+        throw new DocumentTypeMismatch();
     }
 
     if (
@@ -118,9 +127,14 @@ function parseGeneration(
     });
 }
 
+class DocumentTypeMismatch extends Error {}
+
+const DOCUMENT_TYPE_MISMATCH = 'The document type does not match this editor. Reopen the document.';
+
 export function useCollaboration(
     id: string,
     accessToken: string,
+    mode: DocumentMode,
 ): CollaborationState {
     const accessTokenRef = useRef(accessToken);
 
@@ -242,6 +256,7 @@ export function useCollaboration(
                 return JSON.stringify({
                     accessToken: token,
                     generation,
+                    documentType: mode,
                 });
             },
 
@@ -302,7 +317,7 @@ export function useCollaboration(
                 }
 
                 try {
-                    const message = parseGeneration(payload);
+                    const message = parseGeneration(payload, mode);
 
                     if (message === null) {
                         return;
@@ -346,10 +361,12 @@ export function useCollaboration(
                     generationConfirmed = true;
 
                     updateStatus();
-                } catch {
+                } catch (error) {
                     fail(
                         'error',
-                        'Invalid collaboration handshake',
+                        error instanceof DocumentTypeMismatch
+                            ? DOCUMENT_TYPE_MISMATCH
+                            : 'Invalid collaboration handshake',
                     );
                 }
             },
@@ -407,6 +424,12 @@ export function useCollaboration(
                         'recovery',
                         'Document generation changed',
                     );
+
+                    return;
+                }
+
+                if (event.reason === 'document-type-mismatch') {
+                    fail('error', DOCUMENT_TYPE_MISMATCH);
 
                     return;
                 }
@@ -477,7 +500,7 @@ export function useCollaboration(
                 document.destroy();
             }
         };
-    }, [id]);
+    }, [id, mode]);
 
     return state;
 }

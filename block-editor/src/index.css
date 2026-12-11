@@ -415,3 +415,124 @@
     text-decoration: underline;
     cursor: pointer;
 }
+
+/* Publication mode: BlockNote's own UI; only the two block types are styled. */
+.kw-publication-problem {
+    margin: 0 54px 12px;
+    color: var(--destructive);
+    font-size: 0.875rem;
+}
+
+/* Invalid structures received through collaboration stay visible. */
+.kw-publication .bn-block-outer[data-kw-invalid="true"] > .bn-block > :not(.bn-block-group) {
+    outline: 1px dashed var(--destructive);
+    outline-offset: 2px;
+}
+
+/* Section and import titles look like BlockNote headings of their level. */
+.kw-publication-title {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    font-size: var(--level);
+    font-weight: 700;
+}
+
+.kw-publication-title[data-level="1"] { --level: 3em; }
+.kw-publication-title[data-level="2"] { --level: 2em; }
+.kw-publication-title[data-level="3"] { --level: 1.3em; }
+.kw-publication-title[data-level="4"] { --level: 1em; }
+.kw-publication-title[data-level="5"] { --level: 0.9em; }
+.kw-publication-title[data-level="6"] { --level: 0.8em; }
+/* Logical levels above six have no native heading element. */
+.kw-publication-title[data-kw-deep],
+.kw-publication .kw-deep-heading {
+    font-style: italic;
+    font-weight: 700;
+}
+
+/* React frames wrap the slot's content and children in one more element.
+   Without it in the layout, BlockNote's toggle grid applies as for its own
+   toggles: toggle and title in the first row, children below. */
+.kw-publication .bn-toggle-slot > [data-node-view-content-react] {
+    display: contents;
+}
+
+.kw-publication .bn-toggle-slot > [data-node-view-content-react] > .bn-block-group {
+    grid-column: 1 / -1;
+}
+
+.kw-publication .bn-toggle-frame:has(> .bn-toggle-button[aria-expanded="false"])
+    > .bn-toggle-slot > [data-node-view-content-react] > .bn-block-group {
+    display: none;
+}
+
+/* Like BlockNote's toggle headings: the space above the title is the frame's. */
+.kw-publication .bn-toggle-frame {
+    padding-top: 18px;
+}
+
+/* An empty title shows its fallback: "Untitled section" or the source name. */
+.kw-publication-title[data-kw-empty]::before {
+    content: attr(data-kw-fallback);
+    position: absolute;
+    inset: 0 auto auto 0;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.kw-publication .bn-block-content:has(> .kw-publication-title)::after {
+    content: none !important;
+}
+
+/* An import: toggle, title, open button; the read-only content below. */
+.kw-import-frame {
+    grid-template-columns: auto 1fr auto;
+}
+
+.kw-import-frame > .bn-toggle-slot > [data-node-view-content-react] > :not(.bn-block-group) {
+    grid-row: 1;
+    grid-column: 2;
+}
+
+.kw-import-open {
+    grid-row: 1;
+    grid-column: 3;
+    display: flex;
+    padding: 4px;
+    border-radius: var(--bn-border-radius-small);
+    color: var(--bn-colors-side-menu);
+    cursor: pointer;
+}
+
+.kw-import-open:hover,
+.kw-import-notice button:hover {
+    background-color: var(--bn-colors-hovered-background);
+}
+
+.kw-import-body {
+    grid-column: 2 / -1;
+    min-width: 0;
+}
+
+.kw-import-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+}
+
+.kw-import-notice button {
+    padding: 2px 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--bn-border-radius-small);
+}
+
+/* Imported content is read-only: no editor padding or side menu gutter. */
+.kw-import-body .bn-editor {
+    padding-inline: 0;
+    background: transparent;
+}

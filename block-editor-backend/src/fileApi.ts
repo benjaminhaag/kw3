@@ -1,5 +1,6 @@
-import { extname } from 'node:path';
 import { config } from './config.ts';
+import { documentTypeFromName } from './publication.ts';
+import type { DocumentType } from './publication.ts';
 
 const FILE_API_URL = config.FILE_API_URL.replace(/\/+$/, '');
 const FILE_API_TIMEOUT = 30_000;
@@ -12,6 +13,7 @@ export interface FileMetadata {
 export interface FileContent extends FileMetadata {
     content: string;
     restoreEpoch: string;
+    documentType: DocumentType;
 }
 
 export async function readRestoreEpoch(id: string, accessToken: string): Promise<string | null> {
@@ -71,13 +73,15 @@ export async function loadFile(
     );
 
     const entry = await entryResponse.json();
+    const documentType = typeof entry?.name === 'string'
+        ? documentTypeFromName(entry.name)
+        : undefined;
 
     if (
         !entry ||
         entry.id !== id ||
         entry.type !== 'file' ||
-        typeof entry.name !== 'string' ||
-        extname(entry.name).toLowerCase() !== '.block'
+        documentType === undefined
     ) {
         throw new Error('Invalid block document');
     }
@@ -110,5 +114,6 @@ export async function loadFile(
         etag,
         modifiedDate,
         restoreEpoch: response.headers.get('X-Document-Restore-Epoch') ?? 'none',
+        documentType,
     };
 }

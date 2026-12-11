@@ -598,6 +598,10 @@ app.patch("/files/:id", async (req, res) => {
                 case "CYCLIC_DIRECTORY_STRUCTURE":
                     res.sendStatus(409);
                     return;
+
+                case "FILE_TYPE_CHANGE":
+                    res.status(409).json({ code: "FILE_TYPE_CHANGE" });
+                    return;
             }
         }
 
@@ -624,6 +628,10 @@ app.post("/files/:id/copy", async (req, res) => {
             }
             if (error.message === "ENTRY_ALREADY_EXISTS") {
                 res.sendStatus(409);
+                return;
+            }
+            if (error.message === "FILE_TYPE_CHANGE") {
+                res.status(409).json({ code: "FILE_TYPE_CHANGE" });
                 return;
             }
         }

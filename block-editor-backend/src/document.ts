@@ -2,9 +2,15 @@ import { createHash } from 'node:crypto';
 import { ServerBlockNoteEditor } from '@blocknote/server-util';
 import { applyUpdate, encodeStateAsUpdate } from 'yjs';
 import type { Doc } from 'yjs';
-import { schema } from './schema.ts';
+import { publicationSchema, schema } from './schema.ts';
 import { loadFile } from './fileApi.ts';
 import { registerGeneration } from './generation.ts';
+import {
+    assertPublicationBlocks,
+    publicationToEditorBlocks,
+    serializePublication,
+} from './publication.ts';
+import type { DocumentType, SerializedBlock } from './publication.ts';
 
 const DOCUMENT_FRAGMENT = 'document-store';
 
@@ -12,7 +18,44 @@ const editor = ServerBlockNoteEditor.create({
     schema,
 });
 
+const publicationEditor = ServerBlockNoteEditor.create({
+    schema: publicationSchema,
+});
+
 type DocumentBlocks = Parameters<typeof editor.blocksToYDoc>[0];
+type PublicationBlocks = Parameters<typeof publicationEditor.blocksToYDoc>[0];
+
+function parsePublication(content: string): PublicationBlocks {
+    const blocks: unknown = content.trim() === '' ? [] : JSON.parse(content);
+
+    assertPublicationBlocks(blocks);
+
+    // BlockNote needs one block; the empty input line is never saved.
+    return (blocks.length === 0
+        ? [{ type: 'paragraph', content: '' }]
+        : publicationToEditorBlocks(blocks)) as PublicationBlocks;
+}
+
+// The client hashes the same serialization to recognize unchanged content.
+export function serializeDocument(
+    documentType: DocumentType,
+    document: Doc,
+): string {
+    return documentType === 'publication'
+        ? JSON.stringify(serializePublication(
+            publicationEditor.yDocToBlocks(document, DOCUMENT_FRAGMENT) as SerializedBlock[],
+        ))
+        : JSON.stringify(editor.yDocToBlocks(document, DOCUMENT_FRAGMENT));
+}
+
+export function createInitialDocument(
+    documentType: DocumentType,
+    content: string,
+): Doc {
+    return documentType === 'publication'
+        ? publicationEditor.blocksToYDoc(parsePublication(content), DOCUMENT_FRAGMENT)
+        : editor.blocksToYDoc(parseBlocks(content), DOCUMENT_FRAGMENT);
+}
 
 function parseBlocks(content: string): DocumentBlocks {
     if (content.trim() === '') {
@@ -48,11 +91,10 @@ export async function initializeDocument(
     accessToken: string,
 ): Promise<void> {
     const file = await loadFile(id, accessToken);
-    const blocks = parseBlocks(file.content);
 
-    const initialDocument = editor.blocksToYDoc(
-        blocks,
-        DOCUMENT_FRAGMENT,
+    const initialDocument = createInitialDocument(
+        file.documentType,
+        file.content,
     );
 
     try {
@@ -62,12 +104,12 @@ export async function initializeDocument(
         );
 
         const initialContentHash = createHash('sha256')
-            .update(JSON.stringify(editor.yDocToBlocks(document, DOCUMENT_FRAGMENT)))
+            .update(serializeDocument(file.documentType, document))
             .digest('hex');
         registerGeneration(document, {
             etag: file.etag,
             modifiedDate: file.modifiedDate,
-        }, initialContentHash, file.restoreEpoch);
+        }, initialContentHash, file.documentType, file.restoreEpoch);
     } finally {
         initialDocument.destroy();
     }

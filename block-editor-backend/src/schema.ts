@@ -172,3 +172,54 @@ export const schema = BlockNoteSchema.create({
         citation,
     },
 });
+
+// Publication mode. Sections and imports have plain-text titles as inline
+// content; files store them as props.title (see publication.ts). The headless
+// editor only needs specs that round-trip them. Keep the names, props and
+// content in sync with block-editor/src/publication/schema.tsx.
+function renderStructuralBlock() {
+    const dom = document.createElement('div');
+
+    return {
+        dom,
+        contentDOM: dom,
+    };
+}
+
+const publicationHeading = createBlockSpec(
+    {
+        type: 'publicationHeading',
+        propSchema: {},
+        content: 'inline',
+    },
+    {
+        render: renderStructuralBlock,
+    },
+)();
+
+const blockImport = createBlockSpec(
+    {
+        type: 'blockImport',
+        propSchema: {
+            fileId: { default: '' },
+        },
+        content: 'inline',
+    },
+    {
+        render: renderStructuralBlock,
+    },
+)();
+
+export const publicationSchema = BlockNoteSchema.create({
+    blockSpecs: {
+        // Paragraphs are the editor's input lines; they are never stored.
+        paragraph: restrictBlockSpec(defaultBlockSpecs.paragraph),
+        publicationHeading,
+        blockImport,
+    },
+    styleSpecs: {},
+    // Typed as the defaults; at runtime only text exists.
+    inlineContentSpecs: {
+        text: defaultInlineContentSpecs.text,
+    } as unknown as typeof defaultInlineContentSpecs,
+});

@@ -13,6 +13,9 @@ export interface FileTypeConfig {
     icon: string;
     editor: string | null;
     hideExtension: boolean;
+    // Content is owned by a collaboration room: content writes must carry the
+    // room's document generation, and renames cannot change this type.
+    collaborative?: boolean;
     export?: FileExportConfig;
 }
 
@@ -51,6 +54,17 @@ const registry: Readonly<Record<string, FileTypeConfig>> = {
         icon: 'file-text',
         editor: config.BLOCK_EDITOR_URL,
         hideExtension: true,
+        collaborative: true,
+    },
+    // Publications reuse the block editor service and its collaboration
+    // backend. The editor selects its publication mode from the extension.
+    'publication': {
+        template: 'initial.publication',
+        label: 'Publication',
+        icon: 'library',
+        editor: config.BLOCK_EDITOR_URL,
+        hideExtension: true,
+        collaborative: true,
     },
 };
 
@@ -92,6 +106,20 @@ export function getFileType(
     return Object.hasOwn(registry, extension)
         ? registry[extension]
         : undefined;
+}
+
+// A rename or copy must not turn a file into or out of a collaborative type:
+// the editor and its room interpret the content by type. Other renames,
+// including extension changes between non-collaborative types, stay allowed.
+export function changesCollaborativeType(
+    previousName: string,
+    nextName: string,
+): boolean {
+    const previous = getFileType(previousName);
+    const next = getFileType(nextName);
+
+    return previous !== next &&
+        (previous?.collaborative === true || next?.collaborative === true);
 }
 
 export function getTemplateFilename(

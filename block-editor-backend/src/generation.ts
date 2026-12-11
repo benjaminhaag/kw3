@@ -3,6 +3,8 @@ import type { Doc } from 'yjs';
 import { decodeStateVector } from 'yjs';
 
 import type { FileMetadata } from './fileApi.ts';
+import { isDocumentType } from './publication.ts';
+import type { DocumentType } from './publication.ts';
 
 export const GENERATION_MISMATCH =
     'document-generation-mismatch';
@@ -10,12 +12,16 @@ export const GENERATION_MISMATCH =
 export const INVALID_GENERATION_HANDSHAKE =
     'invalid-generation-handshake';
 
+export const DOCUMENT_TYPE_MISMATCH =
+    'document-type-mismatch';
+
 const UUID_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export interface DocumentGeneration {
     readonly generation: string;
     readonly restoreEpoch: string;
+    readonly documentType: DocumentType;
     readonly initialMetadata: Readonly<FileMetadata & { initialContentHash: string }>;
 }
 
@@ -25,6 +31,7 @@ const generations =
 export interface AuthenticationMessage {
     accessToken: string;
     generation: string | null;
+    documentType: DocumentType;
 }
 
 export function parseAuthenticationMessage(
@@ -58,9 +65,19 @@ export function parseAuthenticationMessage(
         throw new Error('Invalid document generation');
     }
 
+    // Clients from before publication mode only open block documents.
+    const documentType = 'documentType' in message
+        ? message.documentType
+        : 'block';
+
+    if (!isDocumentType(documentType)) {
+        throw new Error('Invalid document type');
+    }
+
     return {
         accessToken: message.accessToken,
         generation: message.generation,
+        documentType,
     };
 }
 
@@ -68,6 +85,7 @@ export function registerGeneration(
     document: Doc,
     metadata: FileMetadata,
     initialContentHash: string,
+    documentType: DocumentType,
     restoreEpoch = 'none',
 ): DocumentGeneration {
     if (generations.has(document)) {
@@ -77,6 +95,7 @@ export function registerGeneration(
     const generation: DocumentGeneration = Object.freeze({
         generation: randomUUID(),
         restoreEpoch,
+        documentType,
 
         initialMetadata: Object.freeze({
             etag: metadata.etag,
@@ -105,10 +124,20 @@ export function getGeneration(
 export function verifyInitialSync(
     document: Doc,
     expectedGeneration: string | null,
+    expectedDocumentType: DocumentType,
     type: number,
     payload: Uint8Array,
 ): DocumentGeneration {
     const generation = getGeneration(document);
+
+    // An editor in the wrong mode would apply its own schema to the room and
+    // could drop content, so it never synchronizes.
+    if (expectedDocumentType !== generation.documentType) {
+        throw {
+            code: 4400,
+            reason: DOCUMENT_TYPE_MISMATCH,
+        };
+    }
 
     if (
         expectedGeneration !== null &&
@@ -146,6 +175,7 @@ export function createGenerationMessage(
     return JSON.stringify({
         type: 'document-generation',
         generation: generation.generation,
+        documentType: generation.documentType,
         initialMetadata: generation.initialMetadata,
     });
 }

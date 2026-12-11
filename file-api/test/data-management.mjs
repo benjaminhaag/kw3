@@ -253,6 +253,28 @@ async function checkLegacyMigration() {
     }
 }
 
+// Collaborative types keep their type and require a room generation to write.
+async function checkCollaborativeTypes(parentId) {
+    const block = await createFile("Chapter.block", parentId, Buffer.from("[]"));
+    const publication = await createFile("Book.publication", parentId, Buffer.from("[]"));
+    for (const file of [block, publication]) {
+        await assert.rejects(updateFile(file.descriptor.id, Buffer.from("[]"), file.descriptor.etag),
+            { message: "GENERATION_REQUIRED" });
+        const verified = await updateFile(file.descriptor.id, Buffer.from("[ ]"), file.descriptor.etag, async () => {});
+        assert.equal(verified.content.toString(), "[ ]");
+    }
+    for (const [file, name] of [[block, "Chapter.publication"], [publication, "Book.block"],
+        [block, "Chapter.txt"], [publication, "Book"]]) {
+        await assert.rejects(updateEntry(file.descriptor.id, { name }), { message: "FILE_TYPE_CHANGE" });
+        await assert.rejects(copyEntry(file.descriptor.id, parentId, name), { message: "FILE_TYPE_CHANGE" });
+    }
+    const note = await createFile("note.txt", parentId, Buffer.from("text"));
+    await assert.rejects(updateEntry(note.descriptor.id, { name: "note.publication" }), { message: "FILE_TYPE_CHANGE" });
+    assert.equal((await updateEntry(note.descriptor.id, { name: "note.md" })).name, "note.md");
+    assert.equal((await updateEntry(publication.descriptor.id, { name: "Renamed.PUBLICATION" })).name, "Renamed.PUBLICATION");
+    for (const id of [block.descriptor.id, publication.descriptor.id, note.descriptor.id]) await deleteEntry(id);
+}
+
 try {
     if (phase === "source") await checkLegacyMigration();
     else await migrate(db, { migrationsFolder: "./drizzle" });
@@ -263,6 +285,7 @@ try {
         const right = await createDirectory("right", null);
         const first = await createFile("custom.bin", deep.id, Buffer.from([0, 255, 4]));
         const source = await createFile("Knuth1984.cite", right.id, sourceDraft);
+        await checkCollaborativeTypes(right.id);
         const lock = await acquireLock(deep.id, "owner", "backup", 15);
         assert.ok(await acquireLock(right.id, "other", "backup", 15));
         assert.equal(await lockStatus(lock.id, "other"), undefined);

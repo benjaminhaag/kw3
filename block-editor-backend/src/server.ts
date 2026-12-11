@@ -3,6 +3,7 @@ import { Server } from '@hocuspocus/server';
 import type { Connection } from '@hocuspocus/server';
 import { authenticate, isIdentityProviderUnavailable } from './auth.ts';
 import type { AuthenticatedUser } from './auth.ts';
+import type { DocumentType } from './publication.ts';
 import { initializeDocument } from './document.ts';
 import { readRestoreEpoch } from './fileApi.ts';
 import {
@@ -17,6 +18,7 @@ interface ConnectionContext {
     user: AuthenticatedUser;
     accessToken: string;
     expectedGeneration: string | null;
+    expectedDocumentType: DocumentType;
     verifiedGeneration: string | null;
     expirationTimer?: ReturnType<typeof setTimeout>;
 }
@@ -94,6 +96,7 @@ const server = new Server<ConnectionContext>({
             user,
             accessToken: message.accessToken,
             expectedGeneration: message.generation,
+            expectedDocumentType: message.documentType,
             verifiedGeneration: null,
         };
     },
@@ -201,6 +204,7 @@ const server = new Server<ConnectionContext>({
         const generation = verifyInitialSync(
             document,
             context.expectedGeneration,
+            context.expectedDocumentType,
             type,
             payload,
         );
@@ -224,7 +228,8 @@ const server = new Server<ConnectionContext>({
 
             if (
                 user.id !== context.user.id ||
-                user.sessionId !== context.user.sessionId
+                user.sessionId !== context.user.sessionId ||
+                message.documentType !== context.expectedDocumentType
             ) {
                 throw new Error('Authentication identity changed');
             }

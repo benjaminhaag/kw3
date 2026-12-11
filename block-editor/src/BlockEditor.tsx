@@ -27,7 +27,6 @@ import {
 
 import { BlockNoteView } from '@blocknote/shadcn';
 
-import { schema } from './schema';
 import { restrictNesting } from './extensions/restrictNesting';
 import { syntaxHighlighting } from './extensions/syntaxHighlighting';
 import { inlineMathNavigation } from './extensions/inlineMathNavigation';
@@ -50,8 +49,14 @@ import type {
 
 import { useItemResolver } from './useItemResolver';
 import { useItemContext } from './ItemContext';
-import { isValidEditorLink } from './itemUrl';
-import { captureItemLinks, handleEditorLinkClick } from './itemLinks';
+import { captureItemLinks } from './itemLinks';
+import { blockContentOptions } from './blockRendering';
+import type { DocumentMode } from './documentMode';
+import { publicationDictionary, publicationSchema } from './publication/schema';
+import { publicationStructure } from './publication/publicationStructure';
+import { PublicationProvider } from './publication/PublicationProvider';
+import { PublicationView } from './publication/PublicationView';
+import { serializePublication } from './publication/structure';
 import { ItemLinkToolbar } from './ItemLinkToolbar';
 import { useAutosave } from './useAutosave';
 import { SaveStatus } from './saveStatus';
@@ -69,6 +74,7 @@ import type {
 
 interface BlockEditorProps {
     id: string;
+    mode: DocumentMode;
     accessToken: string;
     theme: EditorTheme;
     session: CollaborationSession;
@@ -125,6 +131,7 @@ function createCollaborationUser(
 
 export default function BlockEditor({
     id,
+    mode,
     accessToken,
     theme,
     session,
@@ -139,20 +146,30 @@ export default function BlockEditor({
 
     const { openItem } = useItemContext();
 
-    const editor = useCreateBlockNote(
-        withCollaboration({
-            schema,
-            resolveFileUrl,
-            links: {
-                isValidLink: isValidEditorLink,
-                onClick: event => handleEditorLinkClick(event, openItem),
-            },
-
+    // The mode is fixed for the session. Publication mode has its own schema
+    // and structural validation; block mode is unchanged.
+    const modeOptions = mode === 'publication'
+        ? {
+            schema: publicationSchema,
+            extensions: [publicationStructure],
+            dictionary: publicationDictionary,
+        }
+        : {
+            ...blockContentOptions(resolveFileUrl, openItem),
             extensions: [
                 restrictNesting,
                 syntaxHighlighting,
                 inlineMathNavigation,
             ],
+        };
+
+    const editor = useCreateBlockNote(
+        withCollaboration({
+            // Typed with the block schema; publication mode only uses the
+            // editor through untyped structural operations.
+            ...(modeOptions as ReturnType<typeof blockContentOptions> & {
+                extensions: typeof restrictNesting[];
+            }),
 
             collaboration: {
                 fragment: session.document.getXmlFragment(
@@ -184,14 +201,19 @@ export default function BlockEditor({
     const serializeDocument = useCallback((
         document: Doc,
     ): string => {
-        return JSON.stringify(
-            yDocToBlocks(
-                editor,
-                document,
-                DOCUMENT_FRAGMENT,
-            ),
+        const blocks = yDocToBlocks(
+            editor,
+            document,
+            DOCUMENT_FRAGMENT,
         );
-    }, [editor]);
+
+        // Input lines are editor state, not publication content.
+        return JSON.stringify(
+            mode === 'publication'
+                ? serializePublication(blocks)
+                : blocks,
+        );
+    }, [editor, mode]);
 
     const captureSnapshot = useCallback(
         (): CausalDocumentSnapshot => {
@@ -232,7 +254,7 @@ export default function BlockEditor({
             try {
                 const link = document.createElement('a');
                 link.href = url;
-                link.download = `${id}-recovered.block`;
+                link.download = `${id}-recovered.${mode}`;
                 link.click();
                 setDownloadError(false);
             } finally {
@@ -346,7 +368,7 @@ export default function BlockEditor({
                 (status === 'disconnected' && hasUnsavedChanges)) && (
                 <div className="flex items-center gap-3 px-4 py-2 text-sm">
                     <button type="button" className="underline" onClick={downloadDraft}>
-                        Download draft (.block)
+                        Download draft (.{mode})
                     </button>
                     {(status === 'recovery' || status === 'error' || saveStatus === 'restored') && (
                         <button type="button" className="underline" onClick={() => {
@@ -361,6 +383,18 @@ export default function BlockEditor({
                 </div>
             )}
 
+            {mode === 'publication' ? (
+                <PublicationProvider
+                    editor={editor}
+                    resolveFileUrl={resolveFileUrl}
+                >
+                    <PublicationView
+                        editor={editor}
+                        theme={theme}
+                        editable={editable}
+                    />
+                </PublicationProvider>
+            ) : (
             <BlockNoteView
                 editor={editor}
                 theme={theme}
@@ -381,6 +415,7 @@ export default function BlockEditor({
                     filePanel={EditorFilePanel}
                 />
             </BlockNoteView>
+            )}
         </div>
     );
 }

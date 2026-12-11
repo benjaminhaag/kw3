@@ -18,6 +18,8 @@ import type {
 
 import { ItemProvider } from './ItemContext';
 import BlockEditor from './BlockEditor';
+import { useDocumentMode } from './useDocumentMode';
+import type { DocumentMode } from './documentMode';
 
 const STATUS_LABELS: Record<CollaborationStatus, string> = {
     connecting: 'Connecting…',
@@ -80,10 +82,12 @@ function CollaborativeEditorSession({
     id,
     accessToken,
     theme,
-}: EditorSession) {
+    mode,
+}: EditorSession & { mode: DocumentMode }) {
     const collaboration = useCollaboration(
         id,
         accessToken,
+        mode,
     );
 
     const [editorSession, setEditorSession] =
@@ -150,6 +154,7 @@ function CollaborativeEditorSession({
                     >
                         <BlockEditor
                             id={id}
+                            mode={mode}
                             accessToken={accessToken}
                             theme={theme}
                             session={editorSession.session}
@@ -167,6 +172,42 @@ function CollaborativeEditorSession({
     );
 }
 
+function DocumentSession(session: EditorSession) {
+    const documentMode = useDocumentMode(
+        session.id,
+        session.accessToken,
+    );
+
+    useLayoutEffect(() => {
+        document.documentElement.classList.toggle(
+            'dark',
+            session.theme === 'dark',
+        );
+    }, [session.theme]);
+
+    if (documentMode.status === 'loading') {
+        return <div className="px-4 py-2 text-sm" role="status">Opening document…</div>;
+    }
+
+    if (documentMode.status === 'error') {
+        return (
+            <div className="px-4 py-2 text-sm" role="alert">
+                {documentMode.error}{' '}
+                <button type="button" className="underline" onClick={() => window.location.reload()}>
+                    Try again
+                </button>
+            </div>
+        );
+    }
+
+    return (
+        <CollaborativeEditorSession
+            {...session}
+            mode={documentMode.mode}
+        />
+    );
+}
+
 export default function App() {
     const session = useEditorHost();
 
@@ -175,7 +216,7 @@ export default function App() {
     }
 
     return (
-        <CollaborativeEditorSession
+        <DocumentSession
             key={session.id}
             {...session}
         />

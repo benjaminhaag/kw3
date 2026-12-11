@@ -50,7 +50,7 @@ export default function EditorPage() {
             key={id}
             id={id}
             url={fileType.editor}
-            guardChanges={/\.(block|drawio|cite)$/i.test(entry.name)}
+            guardChanges={/\.(block|publication|drawio|cite)$/i.test(entry.name)}
         />
     );
 }
