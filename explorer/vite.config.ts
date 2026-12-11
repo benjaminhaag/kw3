@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 import { fileURLToPath, URL } from 'node:url'
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
@@ -11,9 +11,13 @@ export default defineConfig({
     },
   },
   server: {
+    host: '0.0.0.0',
+    port: 5176,
+    strictPort: true,
     watch: {
       usePolling: true,
       interval: 300,
     },
   },
-})
+  base: command === 'build' ? './' : '/services/explorer/',
+}))

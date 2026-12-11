@@ -60,24 +60,29 @@ export class SaveReceipts {
     }
 
     public async publish(
-        metadata: FileMetadata,
         snapshot: CausalDocumentSnapshot,
+        canPublish: () => boolean,
+        verify: (snapshot: CausalDocumentSnapshot) => boolean,
     ): Promise<void> {
-        const contentHash = await hashContent(
-            snapshot.content,
-        );
+        const contentHash = await hashContent(snapshot.content);
+        if (!canPublish()) return;
+
+        // File API ETags are quoted SHA-256 digests of the exact PUT body.
+        const etag = `"${contentHash}"`;
+        const receipts = this.document.getMap<unknown>(SAVE_RECEIPTS_MAP);
+        const existing = receipts.get(etag);
+        if (isSaveReceipt(existing) && existing.etag === etag &&
+            existing.contentHash === contentHash &&
+            verify({ content: snapshot.content, update: existing.update })) {
+            return;
+        }
 
         const receipt: SaveReceipt = {
-            etag: metadata.etag,
-            modifiedDate: metadata.modifiedDate,
+            etag,
+            modifiedDate: Date.now(),
             contentHash,
             update: snapshot.update.slice(),
         };
-
-        const receipts =
-            this.document.getMap<unknown>(
-                SAVE_RECEIPTS_MAP,
-            );
 
         this.document.transact(() => {
             receipts.set(

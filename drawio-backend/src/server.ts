@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { createServer } from "node:http";
 import { WebSocketServer, WebSocket } from "ws";
 import { authenticate, type AuthenticatedUser } from "./auth.ts";
 
@@ -7,11 +8,30 @@ interface RealtimeClient {
     user: AuthenticatedUser;
 }
 
+const PORT = 3000;
+
 const rooms = new Map<string, Map<string, RealtimeClient>>();
 
+const server = createServer((request, response) => {
+    if (
+        request.method === "GET" &&
+        request.url === "/health"
+    ) {
+        response.writeHead(200, {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store"
+        }).end(JSON.stringify({
+            status: "ok"
+        }));
+
+        return;
+    }
+
+    response.writeHead(404).end();
+});
+
 const wss = new WebSocketServer({
-    host: "0.0.0.0",
-    port: 3000
+    server
 });
 
 function handleRealtimeConnection(
@@ -221,10 +241,6 @@ function handleRealtimeConnection(
     });
 }
 
-wss.on("listening", () => {
-    console.log("WebSocket server listening on port 3000");
-});
-
 wss.on("connection", (ws, request) => {
     console.log("Connection:", request.url);
 
@@ -252,6 +268,10 @@ wss.on("connection", (ws, request) => {
             ws.close(1008, "Unknown endpoint");
         }
     }
+});
+
+server.listen(PORT, "0.0.0.0", () => {
+    console.log(`HTTP and WebSocket server listening on port ${PORT}`);
 });
 
 console.log(

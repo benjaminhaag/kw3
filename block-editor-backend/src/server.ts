@@ -1,7 +1,7 @@
 import { setTimeout, clearTimeout } from 'node:timers';
 import { Server } from '@hocuspocus/server';
 import type { Connection } from '@hocuspocus/server';
-import { authenticate } from './auth.ts';
+import { authenticate, isIdentityProviderUnavailable } from './auth.ts';
 import type { AuthenticatedUser } from './auth.ts';
 import { initializeDocument } from './document.ts';
 import {
@@ -73,7 +73,10 @@ const server = new Server<ConnectionContext>({
         }
 
         const message = parseAuthenticationMessage(token);
-        const user = await authenticate(message.accessToken);
+        const user = await authenticate(message.accessToken).catch(error => {
+            if (isIdentityProviderUnavailable(error)) throw { reason: 'identity-provider-unavailable' };
+            throw error;
+        });
 
         return {
             user,
@@ -84,6 +87,20 @@ const server = new Server<ConnectionContext>({
     },
 
     async onRequest({ request, response, instance }) {
+        if (
+            request.method === 'GET' &&
+            request.url === '/health'
+        ) {
+            response.writeHead(200, {
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-store',
+            }).end(JSON.stringify({
+                status: 'ok',
+            }));
+
+            return Promise.reject();
+        }
+
         const match = /^\/rooms\/([a-f0-9-]+)\/write-permission$/.exec(request.url ?? '');
         if (request.method !== 'GET' || !match || !UUID_PATTERN.test(match[1])) {
             return;
@@ -107,8 +124,8 @@ const server = new Server<ConnectionContext>({
                     });
                     status = connected ? 204 : 503;
                 }
-            } catch {
-                status = 401;
+            } catch (error) {
+                status = isIdentityProviderUnavailable(error) ? 503 : 401;
             }
         }
         response.writeHead(status, { 'Cache-Control': 'no-store' }).end();

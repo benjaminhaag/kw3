@@ -1,9 +1,10 @@
 import Keycloak from "keycloak-js";
+import { config } from "./config";
 
 export const keycloak = new Keycloak({
-  url: "http://localhost:8081",
-  realm: "kw3",
-  clientId: "kw3-frontend",
+  url: config.OIDC_URL,
+  realm: config.OIDC_REALM,
+  clientId: config.OIDC_CLIENT_ID,
 });
 
 const TOKEN_REFRESH_FACTOR = 0.75;

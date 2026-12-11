@@ -136,6 +136,12 @@ function CollaborativeEditorSession({
                 }
             />
 
+            {editorSession === null && collaboration.status === 'error' && (
+                <button type="button" className="px-4 py-2 underline" onClick={() => window.location.reload()}>
+                    Reopen document from server
+                </button>
+            )}
+
             {editorSession !== null &&
                 editorSession.session === collaboration.session && (
                     <ItemProvider

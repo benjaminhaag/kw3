@@ -8,6 +8,11 @@ import type { EntryDescriptor, EntryMetadata } from "./types.ts";
 import { deleteEntry, getEntry, updateEntry } from "./entrystore.ts";
 import { getPublicFileTypes } from "./filetyperegistry.ts";
 import { exportFile, FileExportError } from "./fileexport.ts";
+import { db } from "./db/index.ts";
+import { sql } from "drizzle-orm";
+import { config } from "./config.ts";
+
+const BLOCK_EDITOR_BACKEND_URL = config.BLOCK_EDITOR_BACKEND_URL.replace(/\/+$/, '');
 
 const app = express();
 const port = 3000;
@@ -52,11 +57,26 @@ app.use((req, res, next) => {
     next();
 });
 
-app.get("/health", (_req, res) => {
-    res.json({ status: "ok" });
+app.get('/health', async (_req, res) => {
+    try {
+        await db.execute(sql`SELECT 1`);
+
+        res.status(200).json({
+            status: 'ok',
+        });
+    } catch {
+        res.status(503).json({
+            status: 'unavailable',
+        });
+    }
 });
 
 app.use(requireAuth);
+
+app.use((_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
+    next();
+});
 
 app.use(express.json({ limit: "50mb" }));
 
@@ -209,7 +229,7 @@ app.put(
 
         async function verifyGeneration(): Promise<void> {
             const response = await fetch(
-                `http://block-editor-backend:3000/rooms/${req.params.id}/write-permission`,
+                `${BLOCK_EDITOR_BACKEND_URL}/rooms/${req.params.id}/write-permission`,
                 {
                     headers: {
                         Authorization: req.get("Authorization")!,
@@ -219,11 +239,18 @@ app.put(
                     signal: AbortSignal.timeout(5000)
                 }
             );
-            await response.body?.cancel();
-            if (response.status === 409) throw new Error("GENERATION_CHANGED");
-            if (response.status !== 204) throw new Error("ROOM_UNAVAILABLE");
-        }
 
+            await response.body?.cancel();
+
+            if (response.status === 409) {
+                throw new Error("GENERATION_CHANGED");
+            }
+
+            if (response.status !== 204) {
+                throw new Error("ROOM_UNAVAILABLE");
+            }
+        }
+        
         try {
             const updated = await updateFile(
                 req.params.id,

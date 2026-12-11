@@ -4,6 +4,7 @@
   "description": "",
   "scripts": {
     "dev": "node --watch src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
     "start": "node src/server.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src",

@@ -8,22 +8,34 @@ import {
     DrawioExporter,
     ExportBusyError,
     ExportTimeoutError,
-} from './exporter.js';
+} from './exporter.ts';
 
-const port = Number(process.env.PORT ?? 3000);
-const drawioUrl = process.env.DRAWIO_URL;
+import { config } from './config.ts';
 
-if (!drawioUrl) {
-    throw new Error('DRAWIO_URL is required');
-}
+const port = 3000;
 
-const exporter = new DrawioExporter(drawioUrl);
+const exporter = new DrawioExporter(config.DRAWIO_URL);
 
 await exporter.start();
 
 const app = express();
 
 app.disable('x-powered-by');
+
+app.get('/health', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+
+    if (!exporter.isHealthy()) {
+        res.status(503).json({
+            status: 'unavailable',
+        });
+        return;
+    }
+
+    res.status(200).json({
+        status: 'ok',
+    });
+});
 
 app.post(
     '/export/:format',

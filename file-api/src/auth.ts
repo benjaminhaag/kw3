@@ -1,12 +1,30 @@
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { createRemoteJWKSet, customFetch, errors, jwtVerify } from "jose";
+import { config } from "./config.ts";
 
-const ISSUER = "http://localhost:8081/realms/kw3";
-const AUDIENCE = "kw3-file-api";
+const ISSUER = config.OIDC_ISSUER;
+const AUDIENCE = config.OIDC_AUDIENCE;
+
+export class IdentityProviderUnavailable extends Error {}
+
+export function isIdentityProviderUnavailable(error: unknown): boolean {
+    return error instanceof IdentityProviderUnavailable || error instanceof errors.JWKSTimeout;
+}
 
 const JWKS = createRemoteJWKSet(
-    new URL(
-        "http://keycloak:8080/realms/kw3/protocol/openid-connect/certs"
-    )
+    new URL(config.OIDC_JWKS_URL),
+    {
+        async [customFetch](url, options) {
+            const response = await fetch(url, options).catch(error => {
+                if (error instanceof TypeError) throw new IdentityProviderUnavailable();
+                throw error;
+            });
+            if (response.status >= 500 || response.status === 429) {
+                await response.body?.cancel();
+                throw new IdentityProviderUnavailable();
+            }
+            return response;
+        }
+    }
 );
 
 export interface AuthenticatedUser {
@@ -35,7 +53,7 @@ export async function authenticate(
         payload.preferred_username.trim()
             ? payload.preferred_username
             : payload.sub;
-    
+
     const displayName =
         typeof payload.name === "string" &&
         payload.name.trim()

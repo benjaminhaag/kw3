@@ -1,12 +1,11 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import { config } from "./config.ts";
 
-const ISSUER = "http://localhost:8081/realms/kw3";
-const AUDIENCE = "kw3-drawio-backend";
+const ISSUER = config.OIDC_ISSUER;
+const AUDIENCE = config.OIDC_AUDIENCE;
 
 const JWKS = createRemoteJWKSet(
-    new URL(
-        "http://keycloak:8080/realms/kw3/protocol/openid-connect/certs"
-    )
+    new URL(config.OIDC_JWKS_URL)
 );
 
 export interface AuthenticatedUser {
@@ -50,7 +49,7 @@ export async function authenticate(
         payload.preferred_username.trim()
             ? payload.preferred_username
             : payload.sub;
-    
+
     const displayName =
         typeof payload.name === "string" &&
         payload.name.trim()

@@ -1,4 +1,5 @@
 import { extname } from 'node:path';
+import { config } from './config.ts';
 
 export interface FileExportConfig {
     providerUrl: string;
@@ -29,10 +30,10 @@ const registry: Readonly<Record<string, FileTypeConfig>> = {
         template: 'initial.drawio',
         label: 'Diagram',
         icon: 'diagram-flow-horizontal',
-        editor: 'http://localhost:5175',
+        editor: config.DRAWIO_EDITOR_URL,
         hideExtension: true,
         export: {
-            providerUrl: 'http://drawio-export:3000',
+            providerUrl: config.DRAWIO_EXPORT_URL,
             formats: ['svg'],
             defaultFormat: 'svg',
         },
@@ -41,7 +42,7 @@ const registry: Readonly<Record<string, FileTypeConfig>> = {
         template: 'initial.block',
         label: 'Block',
         icon: 'file-text',
-        editor: 'http://localhost:5174',
+        editor: config.BLOCK_EDITOR_URL,
         hideExtension: true,
     },
 };

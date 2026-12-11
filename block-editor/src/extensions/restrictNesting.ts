@@ -1,6 +1,7 @@
 import { createExtension } from '@blocknote/core';
 import { Plugin } from 'prosemirror-state';
 import type { Node } from 'prosemirror-model';
+import { ySyncPluginKey } from 'y-prosemirror';
 
 const listTypes = new Set([
   'bulletListItem',
@@ -76,12 +77,15 @@ export const restrictNesting = createExtension({
   prosemirrorPlugins: [
     new Plugin({
         filterTransaction(transaction) {
-            if (!transaction.docChanged) {
+            if (
+                !transaction.docChanged ||
+                transaction.getMeta(ySyncPluginKey)?.isChangeOrigin === true
+            ) {
                 return true;
             }
 
-            const valid = hasValidNesting(transaction.doc);
-            return valid;
+            return hasValidNesting(transaction.doc) ||
+                !hasValidNesting(transaction.before);
         },
     }),
   ],

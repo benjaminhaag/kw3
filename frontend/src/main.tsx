@@ -3,9 +3,11 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App.tsx';
 import { initAuth } from './auth.ts';
-import { BrowserRouter } from 'react-router';
+import { createBrowserRouter, RouterProvider } from 'react-router';
 import { ThemeProvider } from './theme/ThemeProvider.tsx';
 import { initializeFileTypes } from './lib/fileTypes';
+
+const router = createBrowserRouter([{ path: "*", element: <App /> }]);
 
 const root = createRoot(document.getElementById('root')!);
 
@@ -20,9 +22,7 @@ initAuth()
         root.render(
             <StrictMode>
                 <ThemeProvider>
-                    <BrowserRouter>
-                        <App />
-                    </BrowserRouter>
+                    <RouterProvider router={router} />
                 </ThemeProvider>
             </StrictMode>,
         );

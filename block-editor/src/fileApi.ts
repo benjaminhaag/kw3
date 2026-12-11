@@ -1,6 +1,7 @@
+import { config } from './config';
 import type { EditorTheme } from './protocol';
 
-const FILE_API_URL = 'http://localhost:3001';
+const FILE_API_URL = config.FILE_API_URL.replace(/\/+$/, '');
 const FILE_API_TIMEOUT = 30_000;
 
 export const ROOT_ID = '00000000-0000-0000-0000-000000000000';

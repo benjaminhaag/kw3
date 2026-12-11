@@ -1,4 +1,6 @@
-const FILE_API_URL = 'http://localhost:3001';
+import { config } from "@/config";
+
+const FILE_API_URL = config.FILE_API_URL.replace(/\/+$/, '');
 
 let accessToken: string | null = null;
 

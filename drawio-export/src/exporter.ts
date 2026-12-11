@@ -38,6 +38,10 @@ export class DrawioExporter {
         this.exportTimeout = exportTimeout;
     }
 
+    isHealthy(): boolean {
+        return this.browser !== null && this.browser.isConnected();
+    }
+
     async start(): Promise<void> {
         if (this.browser !== null) {
             throw new Error('Exporter already started');

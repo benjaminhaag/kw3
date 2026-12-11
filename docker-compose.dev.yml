@@ -1,0 +1,162 @@
+services:
+  file-api:
+    user: root
+    environment:
+      NODE_ENV: development
+    volumes:
+      - ./file-api:/app
+      - /app/node_modules
+    command: >
+      sh -c "npm ci &&
+      node node_modules/drizzle-kit/bin.cjs migrate &&
+      exec node --watch src/server.ts"
+    restart: "no"
+
+  file-api-db:
+    restart: "no"
+
+  block-editor-backend:
+    user: root
+    environment:
+      NODE_ENV: development
+    volumes:
+      - ./block-editor-backend:/app
+      - /app/node_modules
+    command: >
+      sh -c "npm ci && exec npm run dev"
+    restart: "no"
+
+  block-editor:
+    image: kw3/block-editor:dev
+    build:
+      target: development
+    volumes:
+      - ./block-editor:/app
+      - /app/node_modules
+    command: >
+      sh -c "npm ci && exec npm run dev"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5173/services/block-editor/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+    restart: "no"
+
+  drawio:
+    volumes:
+      - ./drawio/config/PreConfig.js:/opt/kw3/config/PreConfig.js:ro
+      - ./drawio/config/PostConfig.js:/usr/share/nginx/html/js/PostConfig.js:ro
+      - ./drawio/plugins:/usr/share/nginx/html/plugins:ro
+    restart: "no"
+
+  drawio-backend:
+    user: root
+    environment:
+      NODE_ENV: development
+    volumes:
+      - ./drawio-backend:/app
+      - /app/node_modules
+    command: >
+      sh -c "npm ci && exec npm run dev"
+    restart: "no"
+
+  drawio-export:
+    image: kw3/drawio-export:dev
+    build:
+      target: development
+    user: root
+    environment:
+      NODE_ENV: development
+    volumes:
+      - ./drawio-export:/app
+      - /app/node_modules
+    command: >
+      sh -c "npm ci && exec npm run dev"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+    restart: "no"
+
+  drawio-adapter:
+    image: kw3/drawio-adapter:dev
+    build:
+      target: development
+    volumes:
+      - ./drawio-adapter:/app
+      - /app/node_modules
+    command: >
+      sh -c "npm ci && exec npm run dev"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5173/services/drawio-adapter/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 120s
+    restart: "no"
+
+  explorer:
+    image: kw3/explorer:dev
+    build:
+      target: development
+    volumes:
+      - ./explorer:/app
+      - /app/node_modules
+    command: >
+      sh -c "npm ci && exec npm run dev"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5176/services/explorer/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+    restart: "no"
+
+  frontend:
+    image: kw3/frontend:dev
+    build:
+      target: development
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: >
+      sh -c "npm ci && exec npm run dev"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5173/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+    restart: "no"
+
+  keycloak-db:
+    restart: "no"
+
+  keycloak:
+    command: start-dev --import-realm
+    volumes:
+      - ./keycloak/import/dev:/opt/keycloak/data/import:ro
+    restart: "no"
+
+  proxy:
+    environment:
+      FRONTEND_PORT: "5173"
+      EXPLORER_PORT: "5176"
+      BLOCK_EDITOR_PORT: "5173"
+      DRAWIO_ADAPTER_PORT: "5173"
+
+      EXPLORER_PROXY_SUFFIX: ""
+      BLOCK_EDITOR_PROXY_SUFFIX: ""
+      DRAWIO_ADAPTER_PROXY_SUFFIX: ""
+
+    volumes:
+      - ./proxy/templates:/etc/nginx/templates:ro
+
+    restart: "no"

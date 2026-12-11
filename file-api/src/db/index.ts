@@ -1,15 +1,10 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as schema from "./schema.ts";
-
-const connectionString = process.env.DATABASE_URL;
-
-if (!connectionString) {
-    throw new Error("DATABASE_URL is required");
-}
+import { config } from "../config.ts";
 
 export const pool = new Pool({
-    connectionString
+    connectionString: config.DATABASE_URL
 });
 
 export const db = drizzle(pool, { schema });
