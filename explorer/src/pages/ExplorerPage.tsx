@@ -256,7 +256,7 @@ export default function ExplorerPage({
     );
 
     return (
-        <div className="h-full overflow-auto p-4" onClick={event => {
+        <div className="h-full overflow-auto py-4" onClick={event => {
             if (event.target === event.currentTarget) select(null);
         }}>
             <div className="flex flex-wrap content-start gap-4" onClick={event => {

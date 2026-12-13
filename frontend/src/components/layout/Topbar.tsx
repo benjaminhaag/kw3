@@ -1,6 +1,5 @@
-import { ChevronDown, LogOut, PanelRight } from 'lucide-react'
-import { useProperties } from '@/properties/context'
-import { SIDEBAR_ID } from '@/properties/PropertiesSidebar'
+import { ChevronDown, LogOut, UserCog } from 'lucide-react'
+import { accountUrl } from '@/config'
 
 import { keycloak, logout } from '@/auth'
 import { Button } from '@/components/ui/button'
@@ -27,9 +26,6 @@ export function Topbar() {
   const displayName =
     keycloak.tokenParsed?.name || username
 
-  const properties = useProperties()
-  const unsaved = properties.view?.dirty === true
-
   return (
     <header className="h-14 w-full shrink-0 border-b bg-background">
       <div className="flex h-full items-center justify-between px-4">
@@ -40,21 +36,6 @@ export function Topbar() {
         </Link>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant={properties.open ? 'secondary' : 'ghost'}
-            aria-expanded={properties.open}
-            aria-controls={properties.open ? SIDEBAR_ID : undefined}
-            aria-label={unsaved ? 'Properties (unsaved changes)' : 'Properties'}
-            title={properties.open ? 'Hide properties' : 'Show properties'}
-            onClick={() => properties.setOpen(!properties.open)}
-            className="relative"
-          >
-            <PanelRight />
-            <span className="hidden sm:inline">Properties</span>
-            {unsaved && (
-              <span aria-hidden="true" className="absolute top-1 right-1 size-2 rounded-full bg-amber-500" />
-            )}
-          </Button>
           <ThemeSwitcher />
 
           <DropdownMenu>
@@ -79,6 +60,17 @@ export function Topbar() {
               </DropdownMenuGroup>
 
               <DropdownMenuSeparator />
+
+              {accountUrl && (
+                <DropdownMenuItem
+                  render={
+                    <a href={accountUrl} target="_blank" rel="noopener noreferrer" />
+                  }
+                >
+                  <UserCog />
+                  Account
+                </DropdownMenuItem>
+              )}
 
               <DropdownMenuItem
                 onClick={() => {

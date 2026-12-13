@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { PanelRightClose, RotateCcw, X } from 'lucide-react';
+import { PanelRightClose, PanelRightOpen, RotateCcw, X } from 'lucide-react';
 import { cn } from 'cn';
 import { ROOT_ID, type MetadataField, type MetadataValue } from '@/api/fileApi';
 import { Button } from '@/components/ui/button';
@@ -48,7 +48,32 @@ export function PropertiesSidebar() {
     const shown = Math.min(width, max);
     const drag = useRef<{ startX: number; startWidth: number } | null>(null);
 
-    if (!open) return null;
+    if (!open) {
+        // Collapsed to a narrow rail: no content, only the expand control.
+        const unsaved = view?.dirty === true;
+        return (
+            <aside
+                id={SIDEBAR_ID}
+                aria-label="Properties"
+                className="flex h-full w-10 shrink-0 flex-col items-center border-l bg-background pt-2"
+            >
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="relative"
+                    aria-expanded={false}
+                    aria-label={unsaved ? 'Show properties (unsaved changes)' : 'Show properties'}
+                    title="Show properties"
+                    onClick={() => setOpen(true)}
+                >
+                    <PanelRightOpen />
+                    {unsaved && (
+                        <span aria-hidden="true" className="absolute top-0.5 right-0.5 size-2 rounded-full bg-amber-500" />
+                    )}
+                </Button>
+            </aside>
+        );
+    }
 
     function onPointerDown(event: PointerEvent<HTMLDivElement>) {
         if (event.button !== 0) return;
@@ -105,6 +130,7 @@ export function PropertiesSidebar() {
                 <Button
                     variant="ghost"
                     size="icon-sm"
+                    aria-expanded={true}
                     aria-label="Hide properties"
                     title="Hide properties"
                     onClick={() => setOpen(false)}
@@ -132,7 +158,7 @@ function SessionPanel({ view }: { view: SessionView }) {
                 {session.load === 'loading' && !session.baseline && (
                     <p className="p-3 text-sm text-muted-foreground">Loading…</p>
                 )}
-                {session.draft && session.baseline && (
+                {session.draft && session.baseline && !session.readOnly && (
                     <form
                         id={formId}
                         aria-label="Entry properties"
@@ -159,7 +185,7 @@ function SessionPanel({ view }: { view: SessionView }) {
                 )}
                 <TechnicalInfo view={view} />
             </div>
-            <div className="shrink-0 space-y-2 border-t p-3">
+            {!session.readOnly && <div className="shrink-0 space-y-2 border-t p-3">
                 <p role="status" aria-live="polite" className={cn('text-xs text-muted-foreground', wrap)}>
                     {statusText(view)}
                 </p>
@@ -179,7 +205,7 @@ function SessionPanel({ view }: { view: SessionView }) {
                         </Button>
                     </div>
                 )}
-            </div>
+            </div>}
         </>
     );
 }
@@ -227,9 +253,6 @@ function Notices({ view }: { view: SessionView }) {
                     <p>These unsaved properties belong to “{name}”, which is no longer the current selection.
                         Save or discard them to continue.</p>
                 </Notice>
-            )}
-            {session.readOnly && (
-                <Notice><p>The workspace root has no editable properties.</p></Notice>
             )}
             {(session.load === 'missing' || session.load === 'forbidden') && (
                 <Notice tone="error">

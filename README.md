@@ -143,17 +143,17 @@ that the registry declares for the entry type (`metadataFields`), through the
 [metadata API](file-api/METADATA.md). Embedded editors never edit metadata.
 
 **Context.** In the Explorer the sidebar follows the selected entry, otherwise
-the current folder. In an editor it shows the opened entry. The workspace root
-is read-only. While the Explorer listing loads or after a temporary failure
+the current folder. In an editor it shows the opened entry. For the workspace
+root it shows only the technical information, without fields or Save. While the Explorer listing loads or after a temporary failure
 the context is unverified: the draft stays and Save is disabled. A technical
 section shows the name, type, UUID, modified date and, for files, the size.
 
 **Layout.** The sidebar is 280 px wide by default. Drag its left edge or focus
 the edge and use the arrow keys (Shift for larger steps, Home and End) to resize
 it from 220 to 560 px. The content area keeps at least 320 px; the sidebar
-shrinks first on narrow windows. **Properties** in the top bar and the hide
-button toggle it. A dot marks unsaved changes while it is hidden. Width and
-visibility are stored per browser (`localStorage`). Resizing, hiding and theme
+shrinks first on narrow windows. The hide button collapses it to a narrow
+rail with only an expand button, which shows a dot while changes are unsaved.
+Width and visibility are stored per browser (`localStorage`). Resizing, hiding and theme
 changes keep the draft and never save.
 
 **Fields.** Tags are trimmed, nonempty, case-sensitive, deduplicated and

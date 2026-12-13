@@ -185,8 +185,10 @@ try {
     await row('Pub').waitFor();
     await uuid(root).waitFor();
     await sidebar.getByText('Workspace root', { exact: true }).waitFor();
+    // The root shows technical information only: no fields, no Save/Discard.
     assert.equal(await save.count(), 0);
-    assert.equal(await title.isDisabled(), true);
+    assert.equal(await title.count(), 0);
+    assert.equal(await status.count(), 0);
 
     // Explorer selection: technical information and registry fields.
     await row('Pub').click();
@@ -204,7 +206,9 @@ try {
     await sidebar.getByLabel('Description', { exact: true }).click();
     await status.getByText('Unsaved changes.').waitFor();
     await sidebar.getByRole('button', { name: 'Hide properties' }).click();
-    await page.getByRole('button', { name: /^Properties/ }).click();
+    // Collapsed: a rail with the expand control and an unsaved marker, no content.
+    assert.equal(await title.count(), 0);
+    await sidebar.getByRole('button', { name: 'Show properties (unsaved changes)' }).click();
     await page.getByRole('separator', { name: 'Resize properties sidebar' }).press('ArrowLeft');
     await page.getByRole('button', { name: 'Change theme' }).click();
     await page.getByRole('menuitem', { name: 'Dark' }).click();
@@ -500,8 +504,10 @@ try {
     await sidebar.getByRole('button', { name: 'Hide properties' }).click();
     await page.reload();
     await row('Pub').waitFor();
-    assert.equal(await sidebar.count(), 0);
-    const toggle = page.getByRole('button', { name: /^Properties/ });
+    assert.equal(await title.count(), 0);
+    const railWidth = (await sidebar.boundingBox()).width;
+    assert.ok(railWidth < 60, String(railWidth));
+    const toggle = sidebar.getByRole('button', { name: 'Show properties' });
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
     await toggle.click();
     assert.equal(Number(await separator.getAttribute('aria-valuenow')), width + 16);

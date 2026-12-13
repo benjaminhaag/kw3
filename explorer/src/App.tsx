@@ -74,7 +74,7 @@ function ExplorerSessionView({
     }
 
     return (
-        <div className="mx-auto h-dvh w-full max-w-[1000px] overflow-hidden">
+        <div className="h-dvh w-full overflow-hidden">
             <ExplorerPage
                 key={session.directoryId}
                 clearRequest={clearRequest}

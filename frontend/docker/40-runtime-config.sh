@@ -14,12 +14,14 @@ CONFIG=$(jq -n \
     --arg oidcUrl "$OIDC_URL" \
     --arg oidcRealm "$OIDC_REALM" \
     --arg oidcClientId "$OIDC_CLIENT_ID" \
+    --arg accountUrl "${ACCOUNT_URL:-}" \
     '{
         FILE_API_URL: $fileApiUrl,
         EXPLORER_URL: $explorerUrl,
         OIDC_URL: $oidcUrl,
         OIDC_REALM: $oidcRealm,
-        OIDC_CLIENT_ID: $oidcClientId
+        OIDC_CLIENT_ID: $oidcClientId,
+        ACCOUNT_URL: $accountUrl
     }')
 
 printf 'window.KW3_CONFIG = %s;\n' "$CONFIG" \
