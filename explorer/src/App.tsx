@@ -4,10 +4,12 @@ import { useExplorerHost } from './useExplorerHost';
 import { initializeFileTypes } from './lib/fileTypes';
 import ExplorerPage from './pages/ExplorerPage';
 import type { ExplorerSession, ExplorerEvent } from './protocol';
+import type { SelectionRequest } from './useExplorerHost';
 
 interface ExplorerSessionViewProps {
     session: ExplorerSession;
     clearRequest: { directoryId: string; id: string } | null;
+    selectionRequest: SelectionRequest | null;
     refreshRevision: number;
     onNavigate: (id: string) => void;
     onEvent: (event: ExplorerEvent) => void;
@@ -16,6 +18,7 @@ interface ExplorerSessionViewProps {
 function ExplorerSessionView({
     session,
     clearRequest,
+    selectionRequest,
     refreshRevision,
     onNavigate,
     onEvent,
@@ -75,6 +78,7 @@ function ExplorerSessionView({
             <ExplorerPage
                 key={session.directoryId}
                 clearRequest={clearRequest}
+                selectionRequest={selectionRequest}
                 directoryId={session.directoryId}
                 readOnly={session.readOnly}
                 refreshRevision={refreshRevision}
@@ -97,6 +101,7 @@ export default function App() {
         session,
         sessionRevision,
         clearRequest,
+        selectionRequest,
         sendEvent,
         navigate,
         refreshRevision,
@@ -122,6 +127,7 @@ export default function App() {
         <ExplorerSessionView
             key={sessionRevision}
             clearRequest={clearRequest}
+            selectionRequest={selectionRequest}
             session={session}
             refreshRevision={refreshRevision}
             onNavigate={navigate}

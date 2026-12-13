@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { setAccessToken, clearAccessToken } from './api/fileApi';
 import type {
+    ExplorerEntry,
     ExplorerSession,
     ExplorerEvent,
     ExplorerFilter,
@@ -15,6 +16,19 @@ const UUID_PATTERN =
 function isDirectoryId(value: unknown): value is string {
     return typeof value === 'string'
         && UUID_PATTERN.test(value);
+}
+
+export interface SelectionRequest {
+    directoryId: string;
+    entry: ExplorerEntry | null;
+    revision: number;
+}
+
+function isEntry(value: unknown): value is ExplorerEntry {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const entry = value as Record<string, unknown>;
+    return isDirectoryId(entry.id) && typeof entry.type === 'string' &&
+        /^[a-z0-9]+$/.test(entry.type);
 }
 
 function isStringArray(value: unknown): value is string[] {
@@ -57,6 +71,8 @@ export function useExplorerHost() {
 
     const [sessionRevision, setSessionRevision] = useState(0);
     const [clearRequest, setClearRequest] = useState<{ directoryId: string; id: string } | null>(null);
+    const [selectionRequest, setSelectionRequest] = useState<SelectionRequest | null>(null);
+    const selectionRevision = useRef(0);
     const hostOriginRef = useRef<string | null>(null);
 
     useEffect(() => {
@@ -125,6 +141,7 @@ export function useExplorerHost() {
 
                     setSessionRevision(n => n + 1);
                     setClearRequest(null);
+                    setSelectionRequest(null);
                     setSession({
                         accessToken: message.accessToken,
                         theme: message.theme,
@@ -189,6 +206,9 @@ export function useExplorerHost() {
                         return;
                     }
 
+                    // A directory change starts without selection. Drop requests
+                    // that were addressed to the previous view.
+                    setSelectionRequest(null);
                     setSession(current => current
                         ? {
                             ...current,
@@ -200,6 +220,20 @@ export function useExplorerHost() {
                 case 'clearSelection':
                     if (isDirectoryId(message.directoryId) && isDirectoryId(message.id)) {
                         setClearRequest({ directoryId: message.directoryId, id: message.id });
+                    }
+                    break;
+                case 'setSelection':
+                    if (isDirectoryId(message.directoryId) &&
+                        (message.entry === null || isEntry(message.entry))) {
+                        const entry = message.entry === null
+                            ? null
+                            : { id: message.entry.id, type: message.entry.type };
+                        selectionRevision.current += 1;
+                        setSelectionRequest({
+                            directoryId: message.directoryId,
+                            entry,
+                            revision: selectionRevision.current,
+                        });
                     }
                     break;
                 case 'refresh':
@@ -255,6 +289,7 @@ export function useExplorerHost() {
         navigate,
         sessionRevision,
         clearRequest,
+        selectionRequest,
         refreshRevision
     };
 }

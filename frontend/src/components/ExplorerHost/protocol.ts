@@ -40,6 +40,12 @@ export type ExplorerAction =
         id: string;
     }
     | {
+        // Silent: the Explorer emits no select/open event when it applies this.
+        action: 'setSelection';
+        directoryId: string;
+        entry: ExplorerEntry | null;
+    }
+    | {
         action: 'refresh';
     };
 

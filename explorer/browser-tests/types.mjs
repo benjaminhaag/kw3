@@ -114,6 +114,26 @@ try {
     await expectEvents([select, open]);
     await action({ action: 'clearSelection', directoryId: root, id: entries[0].id });
     await expectEvents([clear]);
+    // setSelection is silent when valid, and clears with a select event when not.
+    const pressedRow = explorer.locator('button[aria-pressed="true"]');
+    await action({ action: 'setSelection', directoryId: root, entry: { id: entries[0].id, type: entries[0].type } });
+    await row.and(pressedRow).waitFor();
+    await action({ action: 'setSelection', directoryId: entries[2].id, entry: null });
+    await action({ action: 'setSelection', directoryId: root, entry: { id: 'bad', type: 'block' } });
+    await page.waitForTimeout(200);
+    assert.equal(await row.getAttribute('aria-pressed'), 'true');
+    assert.deepEqual(await events(), []);
+    await row.click();
+    await expectEvents([open]);
+    await action({ action: 'setSelection', directoryId: root, entry: null });
+    await pressedRow.waitFor({ state: 'detached' });
+    await action({ action: 'setSelection', directoryId: root, entry: { id: entries[0].id, type: 'cite' } });
+    await expectEvents([clear]);
+    await action({ action: 'setSelection', directoryId: root, entry: { id: entries[1].id, type: entries[1].type } });
+    await button('Source').and(pressedRow).waitFor();
+    await action({ action: 'setSelection', directoryId: root, entry: { id: randomUUID(), type: 'block' } });
+    await expectEvents([clear]);
+    assert.equal(await pressedRow.count(), 0);
     await row.evaluate(node => { node.click(); node.click(); });
     await expectEvents([select, open]);
     await action({ action: 'updateTheme', theme: 'dark' });

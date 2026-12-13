@@ -17,6 +17,7 @@ import { RenameEntryDialog } from '@/components/Explorer/RenameEntryDialog';
 import { toast } from 'sonner';
 import type { ExplorerEntry, ExplorerEvent, ExplorerFilter } from '@/protocol';
 import { matchesEntryFilter } from '@/lib/entryFilter';
+import type { SelectionRequest } from '@/useExplorerHost';
 
 interface ExplorerPageProps {
     directoryId: string;
@@ -26,6 +27,7 @@ interface ExplorerPageProps {
     onNavigate: (id: string) => void;
     onEvent: (event: ExplorerEvent) => void;
     clearRequest: { directoryId: string; id: string } | null;
+    selectionRequest?: SelectionRequest | null;
 }
 
 export default function ExplorerPage({
@@ -36,6 +38,7 @@ export default function ExplorerPage({
     onNavigate,
     onEvent,
     clearRequest,
+    selectionRequest = null,
 }: ExplorerPageProps) {
     const [listing, setListing] = useState<
         | { version: number; entries: EntryMetadata[]; parentId: string | null }
@@ -93,6 +96,12 @@ export default function ExplorerPage({
         setSelectedId(entry?.id ?? null);
         emit.current({ event: 'select', directoryId: id, entry });
     }, [id]);
+
+    // Host-requested selection: no select/open event.
+    const selectSilently = useCallback((entry: ExplorerEntry | null) => {
+        selected.current = entry;
+        setSelectedId(entry?.id ?? null);
+    }, []);
 
     useLayoutEffect(() => {
         if (clearRequest?.directoryId === id && clearRequest.id === selected.current?.id) {
@@ -201,6 +210,23 @@ export default function ExplorerPage({
             cancelled = true;
         };
     }, [id, version, select]);
+
+    // The host sets the selection silently, e.g. to restore its own context
+    // after a cancelled change. A request waits for a successful listing.
+    // An entry that is not (or no longer) visible here clears the selection
+    // and the host is told through the ordinary select event.
+    const appliedSelection = useRef(0);
+    useLayoutEffect(() => {
+        const request = selectionRequest;
+        if (!request || request.revision <= appliedSelection.current || request.directoryId !== id) return;
+        if (!currentListing || 'error' in currentListing) return;
+        appliedSelection.current = request.revision;
+        const target = request.entry;
+        const valid = !target || currentListing.entries.some(entry => entry.id === target.id &&
+            entry.type === target.type && matchesEntryFilter(entry, filter));
+        selectSilently(valid ? target : null);
+        if (!valid) emit.current({ event: 'select', directoryId: id, entry: null });
+    }, [selectionRequest, currentListing, filter, id, selectSilently]);
 
     useLayoutEffect(() => {
         if (!currentListing || 'error' in currentListing) return;

@@ -108,6 +108,12 @@ shape. Messages express intent only. File API permissions still apply.
   and ignore file open and tab preferences. After rejection the host sends
   `{ action: 'clearSelection', directoryId, id }` to reset only the matching
   selection. The same row can then be selected again.
+- `{ action: 'setSelection', directoryId, entry }` sets the selection of the
+  current directory to `{ id, type }` or clears it with null, **silently**: it
+  emits no select or open event. The request waits for a successful listing.
+  An entry that is not visible there (missing, filtered, other type) clears
+  the selection and emits `{ event: 'select', entry: null }`. Requests for
+  another directory are ignored. A directory change drops pending requests.
 
 ### Browser checks
 
@@ -117,6 +123,7 @@ For example, from the project root on a shell with input redirection
 ```sh
 docker exec -i kw3-drawio-export-1 node --input-type=module < explorer/browser-tests/types.mjs
 docker exec -i kw3-drawio-export-1 node --input-type=module < frontend/browser-tests/selection.mjs
+docker exec -i kw3-drawio-export-1 node --input-type=module < frontend/browser-tests/properties.mjs
 docker exec -i kw3-drawio-export-1 node --input-type=module < block-editor/browser-tests/pickers.mjs
 docker exec -i kw3-drawio-export-1 node --input-type=module < block-editor/browser-tests/citation.mjs
 docker exec -i kw3-drawio-export-1 node --input-type=module < block-editor/browser-tests/publication.mjs
@@ -127,6 +134,69 @@ simulates authentication. For an authenticated check, use a disposable
 development user with `file-api/test/browser-smoke.mjs` and set
 `KW3_TEST_BROWSER_PASSWORD` in the test process. Manually check the gestures
 above in both themes and verify Back/Forward after entering a folder.
+
+## Properties sidebar
+
+The frontend shows a **Properties** sidebar to the right of the Explorer or
+editor. It edits the generic title, description and tags and the typed fields
+that the registry declares for the entry type (`metadataFields`), through the
+[metadata API](file-api/METADATA.md). Embedded editors never edit metadata.
+
+**Context.** In the Explorer the sidebar follows the selected entry, otherwise
+the current folder. In an editor it shows the opened entry. The workspace root
+is read-only. While the Explorer listing loads or after a temporary failure
+the context is unverified: the draft stays and Save is disabled. A technical
+section shows the name, type, UUID, modified date and, for files, the size.
+
+**Layout.** The sidebar is 280 px wide by default. Drag its left edge or focus
+the edge and use the arrow keys (Shift for larger steps, Home and End) to resize
+it from 220 to 560 px. The content area keeps at least 320 px; the sidebar
+shrinks first on narrow windows. **Properties** in the top bar and the hide
+button toggle it. A dot marks unsaved changes while it is hidden. Width and
+visibility are stored per browser (`localStorage`). Resizing, hiding and theme
+changes keep the draft and never save.
+
+**Fields.** Tags are trimmed, nonempty, case-sensitive, deduplicated and
+ordered by UTF-8 bytes, like the server. Whitespace-only titles and
+descriptions are stored as null. A typed field is either explicit or uses its
+default, shown as such. Choosing a value equal to the default stores it
+explicitly. The reset button removes the explicit value (null in the PATCH),
+except for required fields without a default. Empty text in a free-form field
+means "no explicit value". Numbers keep invalid text locally and must be finite.
+Dates are calendar days without time zone. Unsupported field types and unknown
+stored keys are listed read-only and never sent.
+
+**Explicit saving.** Nothing is saved automatically: not on typing, blur,
+timers, hiding, unmount or navigation. **Save** sends one PATCH with only the
+changed fields and the exact metadata ETag in `If-Match`; the response and its
+ETag become the new baseline. **Discard** restores the baseline locally.
+Editing is disabled while saving, so a second submission cannot start.
+
+**Conflicts and errors.** A stale ETag (412) is never replayed. The sidebar
+loads the server state and shows original, local and server values of every
+locally changed field. **Keep my changes** applies only those fields (tags as a
+whole set) to the server state and its ETag; another explicit Save is needed.
+**Use server version** discards the draft. If the server changes while the
+draft is dirty (on Explorer refresh, focus or visibility), this is only
+indicated. A lock (423) uses the existing retry and then keeps the draft.
+Field errors (400/422) are shown at the field. A missing or forbidden entry
+keeps a dirty draft read-only with Discard. When a save response is lost, the
+sidebar reads the server: an unchanged ETag means "not saved", the expected
+state means "saved", anything else opens the conflict review.
+
+**Leaving.** The application has one central leave guard for router
+navigation, which runs the metadata guard before the existing editor guard
+(prepareLeave/saveAndLeave are unchanged). A selection change in the Explorer
+asks as well. Save continues only after a confirmed save, Discard continues and
+Cancel restores the previous Explorer selection with `setSelection`. Select
+followed by open (Shift) asks once. Ctrl/Cmd-click opens the new tab directly
+and keeps the current selection and draft. Opening the selected entry in the
+editor keeps its draft. Browser reload and close use the native `beforeunload`
+prompt. After a save, the Explorer listing refreshes.
+
+Tests: `docker exec kw3-frontend-1 node --test` (draft model) and the
+[properties browser test](frontend/browser-tests/properties.mjs) (see
+[browser checks](#browser-checks)). Deploy Explorer and frontend together.
 
 ## Source files and citations
 

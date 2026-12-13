@@ -15,6 +15,16 @@ body {
   width: 100%;
 }
 
+/* While the properties sidebar is resized, iframes must not capture the pointer. */
+body.kw3-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+body.kw3-resizing iframe {
+  pointer-events: none;
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: 'Geist Variable', sans-serif;

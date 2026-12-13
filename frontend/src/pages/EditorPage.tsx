@@ -4,6 +4,7 @@ import { useParams } from 'react-router';
 import { getEntry, type EntryMetadata } from '@/api/fileApi';
 import { getFileType } from '@/lib/fileTypes';
 import { EditorHost } from '@/components/Editors/EditorHost';
+import { useReportEntryContext } from '@/properties/context';
 
 export default function EditorPage() {
     const { id } = useParams();
@@ -31,6 +32,10 @@ export default function EditorPage() {
             cancelled = true;
         };
     }, [id]);
+
+    useReportEntryContext(id && entry && entry.id === id && !error ? {
+        entry: { id: entry.id.toLowerCase(), type: entry.type }, verified: true, readOnly: false,
+    } : null);
 
     if (!id) return <div>Missing document ID</div>;
     if (error) return <div>{error}</div>;

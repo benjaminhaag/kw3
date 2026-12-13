@@ -22,6 +22,8 @@ interface ExplorerHostProps {
     readOnly: boolean;
     filter?: ExplorerFilter;
     refreshRevision: number;
+    /** Silently sets the Explorer selection, e.g. after a cancelled change. */
+    selectionSync?: { revision: number; directoryId: string; entry: ExplorerEntry | null } | null;
     onDirectoryChanged: (id: string) => void;
     onSelect: (entry: ExplorerEntry | null) => void;
     onStatus: (status: ListingStatus) => void;
@@ -86,8 +88,9 @@ export function ExplorerHost(props: ExplorerHostProps) {
 
             if (message.event === 'ready') {
                 verified.current = false;
-                current.onSelect(null);
+                // A new session starts unverified and without selection.
                 current.onStatus('loading');
+                current.onSelect(null);
                 const accessToken = keycloak.token;
 
                 if (!accessToken) {
@@ -119,9 +122,7 @@ export function ExplorerHost(props: ExplorerHostProps) {
                 if (message.previousDirectoryId !== current.directoryId ||
                     message.directoryId === current.directoryId) return;
                 // The host commits navigation and sends the new directory back.
-                verified.current = false;
-                current.onSelect(null);
-                current.onStatus('loading');
+                // Until then (or if a leave guard cancels it) the context stays.
                 current.onDirectoryChanged(message.directoryId);
                 return;
             }
@@ -137,7 +138,6 @@ export function ExplorerHost(props: ExplorerHostProps) {
             if (message.event === 'select') {
                 current.onSelect(entry);
             } else if (message.entry.type === 'directory') {
-                verified.current = false;
                 current.onDirectoryChanged(message.entry.id);
             } else {
                 current.onOpenFile(message.entry.id, message.newTab === true);
@@ -225,6 +225,20 @@ export function ExplorerHost(props: ExplorerHostProps) {
             action: 'refresh',
         });
     }, [props.refreshRevision]);
+
+    const selectionSync = props.selectionSync;
+    useEffect(() => {
+        if (!initializedRef.current || !selectionSync ||
+            selectionSync.directoryId !== directoryIdRef.current) {
+            return;
+        }
+
+        sendMessage({
+            action: 'setSelection',
+            directoryId: selectionSync.directoryId,
+            entry: selectionSync.entry,
+        });
+    }, [selectionSync]);
 
     return (
         <iframe

@@ -1,5 +1,6 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { useBlocker, useNavigate } from 'react-router';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useLeaveGuard } from '@/navigation/leaveGuards';
 import { authEvents, keycloak } from '@/auth';
 import { useTheme } from '@/theme/ThemeContext';
 import type { EditorAction, EditorEvent } from './protocol';
@@ -152,7 +153,32 @@ export function EditorHost({ id, url, guardChanges }: EditorHostProps) {
         };
     }, [id, origin, navigate]);
 
-    const blocker = useBlocker(guardChanges);
+    // The content guard is one of the application's leave guards. It runs
+    // after the metadata guard and keeps the existing dialog and the
+    // prepareLeave/saveAndLeave protocol with the editor.
+    const guardChangesRef = useRef(guardChanges);
+    useLayoutEffect(() => {
+        guardChangesRef.current = guardChanges;
+    });
+    const [leave, setLeave] = useState<{ resolve: (proceed: boolean) => void } | null>(null);
+    const leaveRef = useRef(leave);
+    useLayoutEffect(() => {
+        leaveRef.current = leave;
+    });
+    useLayoutEffect(() => () => leaveRef.current?.resolve(false), []);
+    useLeaveGuard(useMemo(() => ({
+        order: 100,
+        shouldBlock: () => guardChangesRef.current,
+        confirm: () => new Promise<boolean>(resolve => setLeave({ resolve })),
+    }), []));
+    const finishLeave = useCallback((proceed: boolean) => {
+        const current = leaveRef.current;
+        if (!current) return;
+        leaveRef.current = null;
+        setLeave(null);
+        current.resolve(proceed);
+    }, []);
+
     const [leaveStatus, setLeaveStatus] = useState('checking');
     const requestId = useRef<string | null>(null);
     const timeout = useRef<number | undefined>(undefined);
@@ -164,7 +190,7 @@ export function EditorHost({ id, url, guardChanges }: EditorHostProps) {
     }, [origin]);
 
     useLayoutEffect(() => {
-        if (blocker.state !== 'blocked') return;
+        if (!leave) return;
         const id = crypto.randomUUID();
         requestId.current = id;
         setLeaveStatus('checking');
@@ -173,7 +199,7 @@ export function EditorHost({ id, url, guardChanges }: EditorHostProps) {
                 event.data?.event !== 'leaveStatus' || event.data.requestId !== id) return;
             window.clearTimeout(timeout.current);
             if (event.data.status === 'saved') {
-                blocker.proceed();
+                finishLeave(true);
             } else {
                 setLeaveStatus(event.data.status);
             }
@@ -186,11 +212,11 @@ export function EditorHost({ id, url, guardChanges }: EditorHostProps) {
             window.clearTimeout(timeout.current);
             requestId.current = null;
         };
-    }, [blocker, origin, sendLeave]);
+    }, [leave, origin, sendLeave, finishLeave]);
 
     return (
         <div className="relative h-full">
-        {blocker.state === 'blocked' && (
+        {leave && (
             <div className="absolute inset-0 z-10 grid place-items-center bg-background/80">
                 <div role="dialog" aria-label="Leave document" className="space-y-3 rounded border bg-background p-4">
                     <p>{leaveStatus === 'checking' ? 'Checking for unsaved changes?' :
@@ -201,10 +227,10 @@ export function EditorHost({ id, url, guardChanges }: EditorHostProps) {
                     <div className="flex gap-4">
                         <button type="button" onClick={() => {
                             sendLeave('cancelLeave');
-                            blocker.reset();
+                            finishLeave(false);
                         }}>Cancel</button>
                         {leaveStatus !== 'checking' && (
-                            <button type="button" onClick={() => blocker.proceed()}>Discard changes</button>
+                            <button type="button" onClick={() => finishLeave(true)}>Discard changes</button>
                         )}
                         <button type="button" disabled={!['dirty', 'paused', 'error'].includes(leaveStatus)} onClick={() => {
                             setLeaveStatus('saving');

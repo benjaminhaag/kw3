@@ -40,6 +40,12 @@ export type ExplorerAction =
         id: string;
     }
     | {
+        // Programmatic, silent: emits no select or open event when applied.
+        action: 'setSelection';
+        directoryId: string;
+        entry: ExplorerEntry | null;
+    }
+    | {
         action: 'refresh';
     };
 

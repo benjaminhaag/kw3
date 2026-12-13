@@ -7,6 +7,9 @@ import DashboardPage from './pages/DashboardPage'
 import ExplorerPage from './pages/ExplorerPage'
 import EditorPage from './pages/EditorPage'
 import { Toaster } from './components/ui/sonner'
+import { LeaveGuardProvider } from './navigation/LeaveGuardProvider'
+import { PropertiesProvider } from './properties/PropertiesProvider'
+import { PropertiesSidebar } from './properties/PropertiesSidebar'
 
 function App() {
   const [authenticationLost, setAuthenticationLost] =
@@ -41,20 +44,27 @@ function App() {
   }
 
   return (
-    <div className="flex h-dvh w-full flex-col overflow-hidden">
-      <Topbar />
+    <LeaveGuardProvider>
+      <PropertiesProvider>
+        <div className="flex h-dvh w-full flex-col overflow-hidden">
+          <Topbar />
 
-      <Toaster position="bottom-right" richColors />
+          <Toaster position="bottom-right" richColors />
 
-      <main className="min-h-0 flex-1">
-        <Routes>
-          <Route path="/" element={<DashboardPage />} />
-          <Route path="/files" element={<ExplorerPage />} />
-          <Route path="/files/:id" element={<ExplorerPage />} />
-          <Route path="/editor/:id" element={<EditorPage />} />
-        </Routes>
-      </main>
-    </div>
+          <div className="flex min-h-0 flex-1">
+            <main className="min-h-0 min-w-0 flex-1">
+              <Routes>
+                <Route path="/" element={<DashboardPage />} />
+                <Route path="/files" element={<ExplorerPage />} />
+                <Route path="/files/:id" element={<ExplorerPage />} />
+                <Route path="/editor/:id" element={<EditorPage />} />
+              </Routes>
+            </main>
+            <PropertiesSidebar />
+          </div>
+        </div>
+      </PropertiesProvider>
+    </LeaveGuardProvider>
   )
 }
 

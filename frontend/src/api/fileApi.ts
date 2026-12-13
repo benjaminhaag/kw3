@@ -11,6 +11,8 @@ export interface EntryMetadata {
   title: string | null;
   parentId: string;
   type: string;
+  modifiedDate?: string | null;
+  size?: number;
 }
 
 const WRITE_RETRY_BUDGET = 15_000;
@@ -85,7 +87,7 @@ async function request<T>(
   });
 
   if (!response.ok) {
-    throw new Error(`File API: HTTP ${response.status}`);
+    throw Object.assign(new Error(`File API: HTTP ${response.status}`), { status: response.status });
   }
 
   if (response.status === 204) {
@@ -121,8 +123,8 @@ export function createEntry(
   });
 }
 
-export function getEntry(id: string): Promise<EntryMetadata> {
-  return request<EntryMetadata>(`/files/${id}`);
+export function getEntry(id: string, signal?: AbortSignal): Promise<EntryMetadata> {
+  return request<EntryMetadata>(`/files/${id}`, { signal, cache: 'no-store' });
 }
 
 export function moveEntry(
@@ -179,4 +181,99 @@ export type FileTypeRegistry = Record<string, PublicFileTypeConfig>;
 
 export function getFileTypes(): Promise<FileTypeRegistry> {
     return request<FileTypeRegistry>('/file-types');
+}
+
+export type MetadataValue = string | number | boolean;
+
+export interface MetadataDocument {
+    title: string | null;
+    description: string | null;
+    tags: string[];
+    metadata: Record<string, MetadataValue>;
+    effectiveMetadata: Record<string, MetadataValue>;
+}
+
+export interface MetadataPatch {
+    title?: string | null;
+    description?: string | null;
+    tags?: string[];
+    metadata?: Record<string, MetadataValue | null>;
+}
+
+/** A response from the metadata endpoints. `etag` is null when the strong validator is missing. */
+export interface MetadataResult {
+    data: MetadataDocument;
+    etag: string | null;
+}
+
+/** status 0: no response (network failure). `code` and `field` come from the error body. */
+export class MetadataRequestError extends Error {
+    readonly status: number;
+    readonly code?: string;
+    readonly field?: string;
+    constructor(status: number, code?: string, field?: string) {
+        super(status ? `File API: HTTP ${status}` : 'File API: no response');
+        this.status = status;
+        this.code = code;
+        this.field = field;
+    }
+}
+
+function metadataValues(value: unknown): value is Record<string, MetadataValue> {
+    return !!value && typeof value === 'object' && !Array.isArray(value) &&
+        Object.values(value).every(item => ['string', 'number', 'boolean'].includes(typeof item));
+}
+
+function isMetadataDocument(value: unknown): value is MetadataDocument {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const data = value as Record<string, unknown>;
+    return (data.title === null || typeof data.title === 'string') &&
+        (data.description === null || typeof data.description === 'string') &&
+        Array.isArray(data.tags) && data.tags.every(tag => typeof tag === 'string') &&
+        metadataValues(data.metadata) && metadataValues(data.effectiveMetadata);
+}
+
+function strongValidator(response: Response): string | null {
+    const etag = response.headers.get('ETag');
+    return etag && /^"[^"]+"$/.test(etag) ? etag : null;
+}
+
+async function metadataRequest(id: string, options: RequestInit): Promise<MetadataResult> {
+    if (!keycloak.token) throw new MetadataRequestError(401);
+    const headers = new Headers(options.headers);
+    headers.set('Authorization', `Bearer ${keycloak.token}`);
+    let response: Response;
+    try {
+        response = await fetchWithWriteRetry(`${FILE_API_URL}/files/${id}/metadata`, {
+            ...options, headers, cache: 'no-store',
+        });
+    } catch (error) {
+        if (error instanceof WriteLockedError || options.signal?.aborted) throw error;
+        throw new MetadataRequestError(0);
+    }
+    if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new MetadataRequestError(response.status,
+            typeof body?.code === 'string' ? body.code : undefined,
+            typeof body?.field === 'string' ? body.field : undefined);
+    }
+    const data: unknown = await response.json().catch(() => undefined);
+    // A 2xx without a readable representation leaves the outcome open.
+    if (!isMetadataDocument(data)) throw new MetadataRequestError(0, 'INVALID_RESPONSE');
+    return { data, etag: strongValidator(response) };
+}
+
+export function getEntryMetadata(id: string, signal?: AbortSignal): Promise<MetadataResult> {
+    return metadataRequest(id, { signal });
+}
+
+export function patchEntryMetadata(
+    id: string, etag: string, patch: MetadataPatch, signal?: AbortSignal,
+): Promise<MetadataResult> {
+    return metadataRequest(id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'If-Match': etag },
+        body: JSON.stringify(patch),
+        signal,
+    });
 }
