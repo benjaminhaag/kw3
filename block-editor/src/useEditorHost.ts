@@ -4,7 +4,7 @@ import { config } from './config';
 
 const HOST_ORIGINS = config.HOST_ORIGINS;
 
-function getHostOrigin(): string | null {
+export function getHostOrigin(): string | null {
     const origin = new URLSearchParams(window.location.search).get('hostOrigin');
     return origin && HOST_ORIGINS.includes(origin) ? origin : null;
 }

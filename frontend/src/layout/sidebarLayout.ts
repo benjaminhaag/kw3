@@ -69,3 +69,13 @@ export function computeLayout(viewport: number, sidebars: readonly SidebarPrefer
     for (const sidebar of sidebars) widths[sidebar.id] ??= Math.min(clampWidth(sidebar.width), SIDEBAR_MAX_WIDTH);
     return { mode: 'docked', widths, maxWidths };
 }
+
+/**
+ * Whether opening a sidebar needs overlays: the layout with it open does not
+ * fit docked. The sidebar then opens as the overlay rather than as a rail.
+ */
+export function opensAsOverlay(viewport: number, sidebars: readonly SidebarPreference[], id: string): boolean {
+    if (!sidebars.some(sidebar => sidebar.id === id)) return false;
+    return computeLayout(viewport, sidebars.map(sidebar => sidebar.id === id ? { ...sidebar, open: true } : sidebar))
+        .mode === 'overlay';
+}

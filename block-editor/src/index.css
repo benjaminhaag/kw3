@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Geist for the editor's sidebar chrome, bundled locally (like the host). */
+@import "@fontsource-variable/geist";
 /* Path to your installed `@blocknote/shadcn` package. */
 @source "../node_modules/@blocknote/shadcn";
 @custom-variant dark (&:is(.dark *));
@@ -122,6 +124,23 @@
   body {
     @apply bg-background text-foreground;
     padding: 50px 30px
+  }
+  /* With the outline, the sidebar spans the frame's full height; the document
+     column keeps the page padding. */
+  body:has(.kw-outline-layout) {
+    padding: 0;
+  }
+  /* Sidebar surface: the host's background (the editor page is grey in light mode). */
+  /* The host's sidebar typography: Geist; the document keeps its own fonts. */
+  .kw-sidebar-surface {
+    background-color: oklch(1 0 0);
+    font-family: 'Geist Variable', sans-serif;
+  }
+  .kw-sidebar-surface button {
+    font-family: inherit;
+  }
+  .dark .kw-sidebar-surface {
+    background-color: var(--background);
   }
 }
 

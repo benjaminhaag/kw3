@@ -1,5 +1,6 @@
 import {
     useLayoutEffect,
+    useRef,
     useState,
 } from 'react';
 
@@ -41,13 +42,35 @@ interface MountedEditorSession {
     initialMetadata: InitialMetadata;
 }
 
+// Publishes the status bar's height as --kw-chrome-top: sticky content below
+// it (the outline) starts there.
+function useChromeHeight() {
+    const ref = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const element = ref.current;
+        if (!element) return;
+        const root = document.documentElement;
+        const observer = new ResizeObserver(() => {
+            root.style.setProperty('--kw-chrome-top', `${element.offsetHeight}px`);
+        });
+        observer.observe(element);
+        return () => {
+            observer.disconnect();
+            root.style.removeProperty('--kw-chrome-top');
+        };
+    }, []);
+    return ref;
+}
+
 function ConnectionStatus({
     status,
     error,
     hasUnsyncedChanges,
 }: CollaborationStatusProps) {
+    const ref = useChromeHeight();
     return (
         <div
+            ref={ref}
             className="sticky top-0 z-10 border-b bg-background px-4 py-2 text-sm"
             role="status"
         >
@@ -130,15 +153,22 @@ function CollaborativeEditorSession({
         collaboration.initialMetadata,
     ]);
 
+    const connectionStatus = (
+        <ConnectionStatus
+            status={collaboration.status}
+            error={collaboration.error}
+            hasUnsyncedChanges={
+                collaboration.hasUnsyncedChanges
+            }
+        />
+    );
+    const editorReady = editorSession !== null &&
+        editorSession.session === collaboration.session;
+
     return (
         <div>
-            <ConnectionStatus
-                status={collaboration.status}
-                error={collaboration.error}
-                hasUnsyncedChanges={
-                    collaboration.hasUnsyncedChanges
-                }
-            />
+            {/* With an editor, the status bar sits in the document column beside the outline. */}
+            {!editorReady && connectionStatus}
 
             {editorSession === null && collaboration.status === 'error' && (
                 <button type="button" className="px-4 py-2 underline" onClick={() => window.location.reload()}>
@@ -146,8 +176,7 @@ function CollaborativeEditorSession({
                 </button>
             )}
 
-            {editorSession !== null &&
-                editorSession.session === collaboration.session && (
+            {editorReady && (
                     <ItemProvider
                         accessToken={accessToken}
                         theme={theme}
@@ -165,6 +194,7 @@ function CollaborativeEditorSession({
                             hasUnsyncedChanges={
                                 collaboration.hasUnsyncedChanges
                             }
+                            header={connectionStatus}
                         />
                     </ItemProvider>
                 )}

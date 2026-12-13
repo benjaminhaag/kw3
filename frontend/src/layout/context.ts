@@ -8,6 +8,11 @@ export interface SidebarLayoutValue {
     setOverlay: (id: string | null) => void;
     register: (preference: SidebarPreference) => void;
     unregister: (id: string) => void;
+    /**
+     * A sidebar is being opened by the user: if the layout with it open needs
+     * overlays, it opens as the overlay instead of staying a rail.
+     */
+    openSidebar: (id: string) => void;
 }
 
 export const SidebarLayoutContext = createContext<SidebarLayoutValue | null>(null);
@@ -36,7 +41,14 @@ export function useSidebarLayout(preference: SidebarPreference & { setOpen: (ope
         overlayMode,
         width: context.layout.widths[id] ?? width,
         maxWidth: context.layout.maxWidths[id] ?? width,
-        open: () => overlayMode ? context.setOverlay(id) : setOpen(true),
+        open: () => {
+            if (overlayMode) {
+                context.setOverlay(id);
+            } else {
+                setOpen(true);
+                context.openSidebar(id);
+            }
+        },
         close: () => overlayMode ? context.setOverlay(null) : setOpen(false),
     };
 }

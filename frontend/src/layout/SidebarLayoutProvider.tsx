@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SidebarLayoutContext } from './context';
-import { computeLayout, type SidebarPreference } from './sidebarLayout';
+import { computeLayout, opensAsOverlay, type SidebarPreference } from './sidebarLayout';
 
 function useViewportWidth(): number {
     const [width, setWidth] = useState(() => window.innerWidth);
@@ -39,6 +39,19 @@ export function SidebarLayoutProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const layout = useMemo(() => computeLayout(viewport, sidebars), [viewport, sidebars]);
+
+    // Opening a collapsed sidebar can need overlays (too little room for it
+    // docked): it then opens as the overlay, so the click is never lost. The
+    // overlay survives the switch to overlay mode; the stored preference is
+    // the user's own choice and stays.
+    const current = useRef({ viewport, sidebars });
+    useLayoutEffect(() => {
+        current.current = { viewport, sidebars };
+    }, [viewport, sidebars]);
+    const openSidebar = useCallback((id: string) => {
+        const { viewport, sidebars } = current.current;
+        if (opensAsOverlay(viewport, sidebars, id)) setOverlay(id);
+    }, []);
     // Back to docked: overlays close, the stored layout applies again
     // (adjusted while rendering, as React recommends for derived state).
     const [mode, setMode] = useState(layout.mode);
@@ -48,7 +61,7 @@ export function SidebarLayoutProvider({ children }: { children: ReactNode }) {
     }
 
     const value = useMemo(() => ({
-        layout, overlay: layout.mode === 'overlay' ? overlay : null, setOverlay, register, unregister,
-    }), [layout, overlay, register, unregister]);
+        layout, overlay: layout.mode === 'overlay' ? overlay : null, setOverlay, register, unregister, openSidebar,
+    }), [layout, overlay, register, unregister, openSidebar]);
     return <SidebarLayoutContext value={value}>{children}</SidebarLayoutContext>;
 }

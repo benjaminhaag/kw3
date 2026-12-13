@@ -10,6 +10,7 @@ import {
     useRef,
     useState,
 } from 'react';
+import type { ReactNode } from 'react';
 
 import type { Doc } from 'yjs';
 
@@ -34,6 +35,7 @@ import { inlineMathNavigation } from './extensions/inlineMathNavigation';
 import { EditorFormattingToolbar } from './EditorFormattingToolbar';
 import { EditorSlashMenu } from './EditorSlashMenu';
 import { EditorFilePanel } from './components/EditorFilePanel';
+import { BlockOutline, OutlineLayout, PublicationOutline } from './outline/Outline';
 
 import type { EditorTheme } from './protocol';
 
@@ -81,6 +83,8 @@ interface BlockEditorProps {
     status: CollaborationStatus;
     initialMetadata: InitialMetadata;
     hasUnsyncedChanges: boolean;
+    /** The frame's status bar, at the top of the document column beside the outline. */
+    header?: ReactNode;
 }
 
 function getUsername(accessToken: string): string | undefined {
@@ -138,6 +142,7 @@ export default function BlockEditor({
     status,
     initialMetadata,
     hasUnsyncedChanges,
+    header,
 }: BlockEditorProps) {
     const resolveFileUrl = useItemResolver(
         accessToken,
@@ -353,8 +358,8 @@ export default function BlockEditor({
         };
     }, [session, scheduleSave]);
 
-    return (
-        <div className="mx-auto w-full max-w-[1500px]">
+    const notices = (
+        <>
             <SaveStatus
                 status={saveStatus}
                 lastSavedAt={lastSavedAt}
@@ -382,40 +387,57 @@ export default function BlockEditor({
                     {downloadError && <span role="alert">Draft download failed. Try again.</span>}
                 </div>
             )}
+        </>
+    );
 
-            {mode === 'publication' ? (
-                <PublicationProvider
-                    editor={editor}
-                    resolveFileUrl={resolveFileUrl}
-                >
-                    <PublicationView
-                        editor={editor}
-                        theme={theme}
-                        editable={editable}
-                    />
-                </PublicationProvider>
-            ) : (
-            <BlockNoteView
+    // The outline is derived from the rendered document; it never writes to it.
+    if (mode === 'publication') {
+        return (
+            <PublicationProvider
                 editor={editor}
-                theme={theme}
-                editable={editable}
-                formattingToolbar={false}
-                slashMenu={false}
-                filePanel={false}
-                linkToolbar={false}
+                resolveFileUrl={resolveFileUrl}
             >
-                <FormattingToolbarController
-                    formattingToolbar={EditorFormattingToolbar}
-                />
+                <OutlineLayout outline={<PublicationOutline editor={editor} />}>
+                    {header}
+                    <div className="mx-auto w-full max-w-[1500px]">
+                        {notices}
+                        <PublicationView
+                            editor={editor}
+                            theme={theme}
+                            editable={editable}
+                        />
+                    </div>
+                </OutlineLayout>
+            </PublicationProvider>
+        );
+    }
 
-                <EditorSlashMenu />
-                <LinkToolbarController linkToolbar={ItemLinkToolbar} />
+    return (
+        <OutlineLayout outline={<BlockOutline editor={editor} />}>
+            {header}
+            <div className="mx-auto w-full max-w-[1500px]">
+                {notices}
+                <BlockNoteView
+                    editor={editor}
+                    theme={theme}
+                    editable={editable}
+                    formattingToolbar={false}
+                    slashMenu={false}
+                    filePanel={false}
+                    linkToolbar={false}
+                >
+                    <FormattingToolbarController
+                        formattingToolbar={EditorFormattingToolbar}
+                    />
 
-                <FilePanelController
-                    filePanel={EditorFilePanel}
-                />
-            </BlockNoteView>
-            )}
-        </div>
+                    <EditorSlashMenu />
+                    <LinkToolbarController linkToolbar={ItemLinkToolbar} />
+
+                    <FilePanelController
+                        filePanel={EditorFilePanel}
+                    />
+                </BlockNoteView>
+            </div>
+        </OutlineLayout>
     );
 }

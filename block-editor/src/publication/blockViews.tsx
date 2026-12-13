@@ -11,6 +11,7 @@ import { ReadOnlyBlocks } from './ReadOnlyBlocks';
 import type { SourceState } from './sources';
 import { effectiveImportTitle, inlineText } from './structure';
 import { toggledState } from './toggledState';
+import { fallbackTitle, SECTION_FALLBACK } from './titles';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyEditor = any;
@@ -135,7 +136,7 @@ export function SectionTitle({ block, editor, contentRef }: {
             depth={useDepth(editor, block.id)}
             number={useHeadingNumber(block.id)}
             text={inlineText(block.content)}
-            fallback="Untitled section"
+            fallback={SECTION_FALLBACK}
             contentRef={contentRef}
         />
     );
@@ -169,19 +170,6 @@ export function SectionFrame({ block, editor, slotRef }: {
             )}
         </ToggleFrame>
     );
-}
-
-function fallbackTitle(source: SourceState): string {
-    switch (source.status) {
-        case 'loading':
-            return 'Loading…';
-        case 'invalid':
-            return 'Unavailable block';
-        case 'wrongType':
-            return source.title ?? 'Unsupported item';
-        default:
-            return source.title ?? 'Unavailable block';
-    }
 }
 
 const PROBLEMS: Partial<Record<SourceState['status'], string>> = {

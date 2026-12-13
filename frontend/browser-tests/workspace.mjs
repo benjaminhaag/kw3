@@ -191,6 +191,8 @@ try {
     await draft.click();
     await page.waitForURL(origin + '/editor/' + file.id);
     await page.locator('#properties-sidebar').waitFor();
+    // The URL changes before the editor page renders: wait for the editor frame.
+    await page.locator('iframe[title="Document editor"]').waitFor();
     assert.equal(await page.getByRole('complementary', { name: 'Workspace' }).count(), 0);
     await page.goBack();
     await page.waitForURL(origin + '/files');

@@ -1,12 +1,24 @@
 // Run: docker exec kw3-frontend-1 node --test
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { computeLayout, RAIL_WIDTH } from '../src/layout/sidebarLayout.ts';
+import { computeLayout, opensAsOverlay, RAIL_WIDTH } from '../src/layout/sidebarLayout.ts';
 import { endpointStatus, workspaceView } from '../src/workspace/workspaceModel.ts';
 import type { DiscoveredEndpoint, HealthSnapshot } from '../src/health/discovery.ts';
 
 const left = (open = true, width = 280) => ({ id: 'workspace', side: 'left' as const, open, width });
 const right = (open = true, width = 280) => ({ id: 'properties', side: 'right' as const, open, width });
+
+test('layout: opening a collapsed sidebar that needs overlays opens it as the overlay', () => {
+    // 700 px: docked with one rail; both open would need 760 px.
+    assert.equal(computeLayout(700, [left(false), right()]).mode, 'docked');
+    assert.equal(opensAsOverlay(700, [left(false), right()], 'workspace'), true);
+    assert.equal(opensAsOverlay(800, [left(false), right()], 'workspace'), false);
+    // Already in overlay mode, or unknown sidebars: decided elsewhere.
+    assert.equal(opensAsOverlay(700, [left(false), right()], 'missing'), false);
+    // The same rule for any sidebar ID, e.g. an editor's.
+    const editor = { id: 'editor-sidebar-left', side: 'left' as const, open: false, width: 280 };
+    assert.equal(opensAsOverlay(700, [editor, right()], 'editor-sidebar-left'), true);
+});
 
 test('layout: preferred widths when space allows', () => {
     const layout = computeLayout(1280, [left(), right(true, 300)]);

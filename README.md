@@ -434,6 +434,56 @@ temporary: stored widths and visibility are not changed, and the docked
 layout returns when the window is wide enough again. Drafts, the Explorer
 selection and editors are unaffected.
 
+Opening a collapsed sidebar always opens it. If the docked layout fits with it
+collapsed but not with it open (for example at 700 px with the other sidebar
+docked), clicking its rail stores it as open and shows it as the overlay; the
+other sidebar becomes a rail until the window is wide enough for both.
+
+An editor can take part with a sidebar of its own (see
+[Editor sidebars](#editor-sidebars)): the host lays it out with the same
+calculation, so the editor view behaves like the Explorer.
+
+### Editor sidebars
+
+An editor in the host's frame may have a left sidebar (the block editor's
+[outline](#editor-outline)). The editor owns its content, rendering and stored
+preferences; the host owns the layout: it computes the editor's sidebar with
+its own sidebars in the shared layout (`frontend/src/layout/sidebarLayout.ts`)
+and keeps only one overlay open. Three additive, layout-only messages of the
+editor protocol (`frontend/src/components/Editors/protocol.ts`) carry this; no
+document data and nothing editor-specific reaches the host:
+
+- `{ event: 'sidebar', sidebar: { side: 'left', open, width } | null }`
+  (editor → host): the sidebar and its stored preferences, sent after init and
+  whenever they change; `null` when it has none (any more).
+- `{ event: 'sidebarOverlay', open }` (editor → host): the user clicked the
+  rail (`true`) or closed the overlay (`false`). The host decides: in overlay
+  mode, or when opening needs overlays, the sidebar becomes the overlay and the
+  host's own overlay closes.
+- `{ action: 'sidebarLayout', presentation, mode, width, maxWidth }`
+  (host → editor): render as `docked`, `rail` or `overlay` at `width` px,
+  resizable up to `maxWidth`; `mode` (`docked` or `overlay`) tells whether
+  opening means an overlay. Sent only when it changes.
+
+Flow: the editor sends `ready`, the host `init`; the editor declares its
+sidebar and renders its stored preferences until the first `sidebarLayout`.
+Resizing changes the editor's preference (coalesced per frame), which it
+declares again; the host answers with the new layout. A rail click while
+docked stores "open" and asks for the overlay, so the host can show it as one
+if it does not fit docked. Responsive layouts never change stored preferences.
+
+The host accepts these messages only from the initialized editor frame and
+origin, and only complete ones (`side: 'left'`, boolean `open`, a finite
+`width` from 220 to 560 px); the editor accepts layouts only from its host
+(origin and parent frame) with a known `presentation` and `mode` and finite
+widths up to 560 px. `ready` (a reload) and leaving the editor clear the
+declared sidebar, and the editor ignores layouts after it declared none.
+Closing never answers, so there are no loops. Focus moves into an overlay;
+when the editor closes it, focus returns to its rail; when the host closes it
+by opening its own, focus stays in the host's overlay. Editors without a
+sidebar (Source Editor, draw.io) send nothing and get nothing. Without a host
+(the editor opened directly) the outline is docked or a rail by preference.
+
 ## Source files and citations
 
 Create a **Source** in Explorer to open a `cite` file in the [Source Editor](source-editor/README.md).
@@ -540,3 +590,79 @@ Tests: `docker compose exec -T block-editor node --test`,
 [numbering browser test](block-editor/browser-tests/numbering.mjs) and the
 [publication browser test](block-editor/browser-tests/publication.mjs), which
 runs like the citation browser test (see [Source Editor](source-editor/README.md)).
+
+## Editor outline
+
+The block and publication editors show a read-only outline on the left of the
+document: a navigation aid, not an editing interface. It belongs to the block
+editor (`block-editor/src/outline/`); the host knows nothing of the document's
+structure, and no headings, numbers or targets cross the iframe boundary. Other
+editors, embedded pickers and the host have no outline.
+
+**Content.** Block documents list every heading in document order, also nested
+ones, without numbers. A heading's parent is the nearest preceding heading with
+a smaller level; missing levels are skipped (H1 then H3 is one step deeper).
+Publications list the result of `numberPublication` (see "Heading numbering")
+with its numbers, hierarchy, order, levels and keys: sections, imports and the
+headings of each import's rendered source. Repeated imports are separate rows
+with separate targets. An unavailable source lists only its import, with the
+import's title or fallback; no headings are invented. Titles are read from the
+current document and sources, so a title edit shows at once without
+renumbering. Empty titles show the editor's fallback in italics ("Heading",
+"Untitled section", the source name for imports). Collapsed content is listed.
+An empty document shows "No headings". The outline follows local and remote
+edits, undo and redo, moves and source updates through the editor's state and
+the existing source subscriptions: it makes no requests, is never stored or
+synchronized, and causes no transactions or saves.
+
+**Navigation.** Clicking a row, or Enter/Space on it, scrolls the editor to that
+exact heading, in the right import instance for repeated imports. Collapsed
+sections, imports and other toggles that hide it are opened first with their
+own toggle buttons (local view state, as by hand); the scroll happens once the
+heading is rendered. Neither the caret nor the selection changes, nothing is
+edited, and the source editor does not open. A newer click, or the row
+disappearing, cancels a pending navigation; a target that does not appear
+within 3 s (e.g. a source that stays unavailable) is not scrolled to. Near the
+end of a document the heading is scrolled as far as the document allows.
+
+**Active row.** The row of the last visible heading whose top is at or above
+24 px below the editor's status bar is marked (`aria-current="location"`);
+above the first heading, the first visible one. Headings hidden by a collapsed
+ancestor are skipped. After a navigation the target stays marked until the
+reader scrolls. The outline list scrolls to keep the marked row visible; the
+document is never scrolled by the outline updating.
+
+**Layout.** Like the host's sidebars: it spans the editor frame's full height
+(the editor's status bar sits in the document column beside it), uses the
+host's surface color, the host's Geist font (bundled in the block editor,
+`@fontsource-variable/geist`; document content keeps its own fonts) and the host's sizes (in em of the host's 17 px base), a
+left-hand rail with "Show outline" when collapsed, "Hide outline" in the header, resizable from 220 to 560 px
+(pointer or arrow keys, Shift for larger steps, Home/End), 280 px and open by
+default. Rows are indented by depth up to six levels; deeper rows keep that
+indentation and show their depth in the number. Long titles are truncated,
+the full title is the row's tooltip and accessible name. Arrow keys, Home and
+End move between rows; the list has one tab stop. Width and visibility are
+local preferences of this browser (`kw3.outline.open`, `kw3.outline.width` in
+the editor's origin), shared by both editor modes and independent of the
+host's sidebars. Docked, rail or overlay and the effective width are the
+host's decision ([Editor sidebars](#editor-sidebars)): in the editor the
+outline and the Properties sidebar behave exactly like the Workspace and
+Properties sidebars in the Explorer, shrinking together and switching to
+overlays at the same widths. As an overlay it is closed with Hide, Escape or a
+click beside it, and navigating from it closes it; focus moves into it and back
+to the rail.
+
+Tests: `test/outline.test.ts` (model), the
+[outline browser test](block-editor/browser-tests/outline.mjs) (both modes,
+navigation, active row, preferences, the editor's side of the sidebar contract
+against a scripted host, standalone use; a fixture with a synchronized second
+editor and a mocked File API) and the
+[editor sidebar layout test](frontend/browser-tests/outline-overlay.mjs) (the
+real host and Explorer with the outline fixture and a plain editor: the same
+layout as the Explorer at every width, opening into overlays, both overlay
+directions, reloads, editors without a sidebar, drafts and document changes). Both run like the other
+browser tests. They use simulated authentication and local Yjs documents; real
+Keycloak and Hocuspocus sessions are not covered.
+
+Limitations: block documents have no collapsible blocks, so only publication
+navigation opens collapsed ancestors.

@@ -1,11 +1,26 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useLeaveGuard } from '@/navigation/leaveGuards';
 import { authEvents, keycloak } from '@/auth';
 import { useTheme } from '@/theme/ThemeContext';
-import type { EditorAction, EditorEvent } from './protocol';
+import { SidebarLayoutContext } from '@/layout/context';
+import { SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH } from '@/layout/sidebarLayout';
+import type { EditorAction, EditorEvent, EditorSidebarLayoutAction, EditorSidebarPreference } from './protocol';
 
 const ITEM_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** The editor's sidebar in the host's layout: generic, whatever the editor shows in it. */
+export const EDITOR_SIDEBAR_ID = 'editor-sidebar-left';
+
+/** A complete, valid sidebar declaration, null for "none", undefined if invalid. */
+function parseSidebar(value: unknown): EditorSidebarPreference | null | undefined {
+    if (value === null) return null;
+    if (!value || typeof value !== 'object') return undefined;
+    const { side, open, width } = value as Record<string, unknown>;
+    if (side !== 'left' || typeof open !== 'boolean' || typeof width !== 'number' || !Number.isFinite(width) ||
+        width < SIDEBAR_MIN_WIDTH || width > SIDEBAR_MAX_WIDTH) return undefined;
+    return { side, open, width };
+}
 
 interface EditorHostProps {
     id: string;
@@ -39,6 +54,50 @@ export function EditorHost({ id, url, guardChanges }: EditorHostProps) {
     });
 
     const origin = new URL(iframeUrl).origin;
+
+    // The editor's sidebar (README "Editor sidebars"): the editor declares it,
+    // the host lays it out with its own sidebars and sends the result. Layout
+    // only; the host never sees what the sidebar shows.
+    const layout = useContext(SidebarLayoutContext);
+    const [editorSidebar, setEditorSidebar] = useState<EditorSidebarPreference | null>(null);
+    const layoutRef = useRef(layout);
+    useLayoutEffect(() => {
+        layoutRef.current = layout;
+    });
+    const register = layout?.register;
+    const unregister = layout?.unregister;
+    useLayoutEffect(() => {
+        if (!register || !editorSidebar) return;
+        register({ id: EDITOR_SIDEBAR_ID, side: editorSidebar.side, open: editorSidebar.open, width: editorSidebar.width });
+    }, [register, editorSidebar]);
+    const declared = editorSidebar !== null;
+    useLayoutEffect(() => {
+        if (!unregister || !declared) return;
+        return () => unregister(EDITOR_SIDEBAR_ID);
+    }, [unregister, declared]);
+
+    const sidebarLayout = useMemo((): EditorSidebarLayoutAction | null => {
+        if (!layout || !editorSidebar || layout.layout.widths[EDITOR_SIDEBAR_ID] === undefined) return null;
+        const mode = layout.layout.mode;
+        return {
+            action: 'sidebarLayout',
+            presentation: mode === 'overlay'
+                ? layout.overlay === EDITOR_SIDEBAR_ID ? 'overlay' : 'rail'
+                : editorSidebar.open ? 'docked' : 'rail',
+            mode,
+            width: layout.layout.widths[EDITOR_SIDEBAR_ID],
+            maxWidth: layout.layout.maxWidths[EDITOR_SIDEBAR_ID] ?? layout.layout.widths[EDITOR_SIDEBAR_ID],
+        };
+    }, [layout, editorSidebar]);
+    // Only changes are sent: no redundant messages, nothing to answer.
+    const sentLayout = useRef<string | null>(null);
+    useLayoutEffect(() => {
+        if (!sidebarLayout || !initializedRef.current) return;
+        const serialized = JSON.stringify(sidebarLayout);
+        if (serialized === sentLayout.current) return;
+        sentLayout.current = serialized;
+        iframeRef.current?.contentWindow?.postMessage(sidebarLayout, origin);
+    }, [sidebarLayout, origin]);
 
     useLayoutEffect(() => {
         themeRef.current = resolvedTheme;
@@ -87,9 +146,34 @@ export function EditorHost({ id, url, guardChanges }: EditorHostProps) {
                 return;
             }
 
+            if (message?.event === 'sidebar') {
+                const sidebar = parseSidebar(message.sidebar);
+                if (!initializedRef.current || sidebar === undefined) return;
+                setEditorSidebar(current => current && sidebar && current.open === sidebar.open &&
+                    current.width === sidebar.width ? current : sidebar);
+                return;
+            }
+
+            if (message?.event === 'sidebarOverlay') {
+                const context = layoutRef.current;
+                if (!initializedRef.current || typeof message.open !== 'boolean' || !context) return;
+                if (message.open) {
+                    // Opens as the overlay in overlay mode, or when opening needs it.
+                    if (context.layout.mode === 'overlay') context.setOverlay(EDITOR_SIDEBAR_ID);
+                    else context.openSidebar(EDITOR_SIDEBAR_ID);
+                } else if (context.overlay === EDITOR_SIDEBAR_ID) {
+                    context.setOverlay(null);
+                }
+                return;
+            }
+
             if (message?.event !== 'ready') {
                 return;
             }
+
+            // A new editor session (first load or reload): its sidebar is declared anew.
+            setEditorSidebar(null);
+            sentLayout.current = null;
 
             const accessToken = keycloak.token;
 
