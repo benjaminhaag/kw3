@@ -15,9 +15,7 @@ import {
 
 import { getRegisteredFileTypes } from '@/lib/fileTypes';
 
-export type CreateEntryType =
-  | { type: 'directory' }
-  | { type: 'file'; template: string };
+export type CreateEntryType = { type: string };
 
 interface NewEntryButtonProps {
   onCreate: (entry: CreateEntryType) => void;
@@ -46,10 +44,9 @@ export function NewEntryButton({
 
         {getRegisteredFileTypes().map(fileType => (
             <DropdownMenuItem
-                key={fileType.extension}
+                key={fileType.id}
                 onClick={() => onCreate({
-                    type: 'file',
-                    template: fileType.extension.slice(1),
+                    type: fileType.id,
                 })}
             >
                 <fileType.icon />

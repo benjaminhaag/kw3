@@ -18,7 +18,7 @@ export interface EntryMetadata {
   id: string;
   name: string;
   parentId: string;
-  type: 'file' | 'directory';
+  type: string;
 }
 
 const WRITE_RETRY_BUDGET = 15_000;
@@ -93,7 +93,7 @@ async function request<T>(
     });
 
     if (!response.ok) {
-        throw new Error(`File API: HTTP ${response.status}`);
+        throw Object.assign(new Error(`File API: HTTP ${response.status}`), { status: response.status });
     }
 
     if (response.status === 204) {
@@ -112,10 +112,8 @@ export function listDirectory(
 export type CreateEntryRequest = {
   name: string;
   parentId: string;
-} & (
-  | { type: 'directory' }
-  | { type: 'file'; template: string }
-);
+  type: string;
+};
 
 export function createEntry(
   entry: CreateEntryRequest,
@@ -174,7 +172,6 @@ export interface PublicFileTypeConfig {
     label: string;
     icon: string;
     editor: string | null;
-    hideExtension: boolean;
     exportFormats: readonly string[];
     defaultExportFormat: string;
 }

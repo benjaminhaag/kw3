@@ -1,15 +1,15 @@
 import { FileApiError, getEntry, type EntryMetadata } from './fileApi';
 import { parseItemUrl } from './itemUrl';
 
-export const CITATION_FILTER = { extensions: ['cite'] } as const;
+export const CITATION_FILTER = { types: ['cite'] } as const;
 
 export function citationId(id: string): string | undefined {
     return parseItemUrl('kw3-item:' + id);
 }
 
 export function citationLabel(entry: EntryMetadata): string | undefined {
-    if (entry.type === 'file' && /.+\.cite$/i.test(entry.name)) {
-        return entry.name.slice(0, -5);
+    if (entry.type === 'cite') {
+        return entry.name;
     }
 }
 

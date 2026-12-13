@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getEntry } from './fileApi';
-import { documentModeFromName } from './documentMode';
+import { documentModeFromType } from './documentMode';
 import type { DocumentMode } from './documentMode';
 
 export type DocumentModeState =
@@ -17,8 +17,8 @@ export function useDocumentMode(id: string, accessToken: string): DocumentModeSt
 
         getEntry(id, token, controller.signal, 'no-store').then(
             entry => {
-                const mode = entry.type === 'file' && entry.id === id
-                    ? documentModeFromName(entry.name)
+                const mode = entry.id === id
+                    ? documentModeFromType(entry.type)
                     : undefined;
 
                 setState(mode

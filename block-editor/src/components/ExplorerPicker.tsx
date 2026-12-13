@@ -4,12 +4,10 @@ import { useItemContext } from '../ItemContext';
 import { ExplorerHost } from './ExplorerHost/ExplorerHost';
 import type { ExplorerFilter } from './ExplorerHost/protocol';
 
-// Modal Explorer in selection mode. Directories stay navigable; the filter
-// decides which files can be opened, i.e. selected.
 export function ExplorerPicker({ title, filter, select, cancel, error }: {
     title: string;
     filter: ExplorerFilter;
-    select: (id: string) => void;
+    select: (id: string, signal: AbortSignal) => boolean | Promise<boolean>;
     cancel: () => void;
     error: string;
 }) {
@@ -35,7 +33,7 @@ export function ExplorerPicker({ title, filter, select, cancel, error }: {
             {error && <p role="alert" className="mb-2 text-sm">{error}</p>}
             <div className="h-[min(60vh,26rem)]">
                 <ExplorerHost accessToken={accessToken} theme={theme} directoryId={directoryId}
-                    readOnly filter={filter} onDirectoryChanged={setDirectoryId} onOpenEntry={select} />
+                    readOnly filter={filter} onDirectoryChanged={setDirectoryId} onSelectFile={(entry, signal) => select(entry.id, signal)} />
             </div>
         </dialog>
     );

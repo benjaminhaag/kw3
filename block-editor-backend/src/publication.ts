@@ -1,18 +1,9 @@
-// Document modes of the block editor. The mode follows the file extension,
-// which the File API reports; it never comes from a user preference.
 export type DocumentType = 'block' | 'publication';
 
 export const DOCUMENT_TYPES: readonly DocumentType[] = ['block', 'publication'];
 
 export function isDocumentType(value: unknown): value is DocumentType {
     return value === 'block' || value === 'publication';
-}
-
-export function documentTypeFromName(name: string): DocumentType | undefined {
-    const match = /\.([^.]+)$/.exec(name);
-    const extension = match?.[1].toLowerCase();
-
-    return isDocumentType(extension) ? extension : undefined;
 }
 
 // Keep in sync with block-editor/src/publication/structure.ts.

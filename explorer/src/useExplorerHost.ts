@@ -42,8 +42,8 @@ function isFilter(
     const filter = value as Record<string, unknown>;
 
     return (
-        filter.extensions === undefined ||
-        isStringArray(filter.extensions)
+        filter.types === undefined ||
+        isStringArray(filter.types)
     ) && (
         filter.exportFormats === undefined ||
         isStringArray(filter.exportFormats)
@@ -55,6 +55,8 @@ export function useExplorerHost() {
         useState<ExplorerSession | null>(null);
     const [refreshRevision, setRefreshRevision] = useState(0);
 
+    const [sessionRevision, setSessionRevision] = useState(0);
+    const [clearRequest, setClearRequest] = useState<{ directoryId: string; id: string } | null>(null);
     const hostOriginRef = useRef<string | null>(null);
 
     useEffect(() => {
@@ -121,6 +123,8 @@ export function useExplorerHost() {
 
                     setAccessToken(message.accessToken);
 
+                    setSessionRevision(n => n + 1);
+                    setClearRequest(null);
                     setSession({
                         accessToken: message.accessToken,
                         theme: message.theme,
@@ -193,6 +197,11 @@ export function useExplorerHost() {
                         : null
                     );
                     break;
+                case 'clearSelection':
+                    if (isDirectoryId(message.directoryId) && isDirectoryId(message.id)) {
+                        setClearRequest({ directoryId: message.directoryId, id: message.id });
+                    }
+                    break;
                 case 'refresh':
                     setRefreshRevision(previous => previous + 1);
                     break;
@@ -228,21 +237,14 @@ export function useExplorerHost() {
         if (
             !hostOriginRef.current ||
             !isDirectoryId(directoryId) ||
-            directoryId === session?.directoryId
+            !session || directoryId === session.directoryId
         ) {
             return;
         }
 
-        setSession(current => current
-            ? {
-                ...current,
-                directoryId,
-            }
-            : null
-        );
-
         sendEvent({
             event: 'directoryChanged',
+            previousDirectoryId: session.directoryId,
             directoryId,
         });
     }
@@ -251,6 +253,8 @@ export function useExplorerHost() {
         session,
         sendEvent,
         navigate,
+        sessionRevision,
+        clearRequest,
         refreshRevision
     };
 }

@@ -1,3 +1,5 @@
+import type { EntryType } from "./types.ts";
+import { getFileType } from "./filetyperegistry.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { link, stat } from "node:fs/promises";
@@ -32,7 +34,8 @@ export function zipName(name: string): string {
     return name;
 }
 
-export type Cursor = { v: 1; sourceId: string; scope: string; revision: string };
+export const BACKUP_VERSION = 2;
+export type Cursor = { v: typeof BACKUP_VERSION; sourceId: string; scope: string; revision: string };
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 export function encodeCursor(cursor: Cursor): string {
@@ -43,7 +46,7 @@ export function decodeCursor(value: string, scope: string): Cursor {
     try {
         if (value.length > 512 || !/^[\w-]+$/.test(value)) throw new Error();
         const cursor = JSON.parse(Buffer.from(value, "base64url").toString("utf8")) as Cursor;
-        if (cursor.v !== 1 || cursor.scope !== scope || typeof cursor.sourceId !== "string" ||
+        if (cursor.v !== BACKUP_VERSION || cursor.scope !== scope || typeof cursor.sourceId !== "string" ||
             !uuid.test(cursor.sourceId) || typeof cursor.revision !== "string" ||
             !/^(?:0|[1-9]\d{0,18})$/.test(cursor.revision) ||
             BigInt(cursor.revision) > 9223372036854775807n) throw new Error();
@@ -57,7 +60,7 @@ type SnapshotEntry = {
     id: string;
     name: string;
     parentId: string | null;
-    type: "directory" | "file";
+    type: EntryType;
     modifiedDate: string;
     storageKey: string | null;
 };
@@ -143,7 +146,8 @@ export async function buildSnapshot(
     const snapshot = await withBlobLease(signal, active => capture(scope, since, async entries => {
         for (const entry of entries) {
             active.throwIfAborted();
-            if (entry.type === "file") {
+            if (entry.type !== "directory") {
+                if (!getFileType(entry.type)) throw new ArchiveError(500, "INVALID_ENTRY_TYPE");
                 await link(getFilePath(entry.storageKey ?? entry.id), join(directory, entry.id));
             }
         }
@@ -174,9 +178,9 @@ export async function buildSnapshot(
     }
     const { sourceId, revision } = snapshot;
     zip.addBuffer(Buffer.from(JSON.stringify({
-        formatVersion: 1, backupId: randomUUID(), sourceId, scope,
+        formatVersion: BACKUP_VERSION, backupId: randomUUID(), sourceId, scope,
         type: since === undefined ? "full" : "delta",
-        fromCursor: since ?? null, toCursor: encodeCursor({ v: 1, sourceId, scope, revision }),
+        fromCursor: since ?? null, toCursor: encodeCursor({ v: BACKUP_VERSION, sourceId, scope, revision }),
         createdAt: new Date().toISOString(),
     })), "manifest.json");
     const metadata = Buffer.from(JSON.stringify(manifestEntries));

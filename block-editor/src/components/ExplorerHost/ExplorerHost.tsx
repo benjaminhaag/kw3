@@ -1,3 +1,4 @@
+import { isExplorerEvent, type ExplorerEntry } from './protocol';
 import {
     useLayoutEffect,
     useRef,
@@ -21,7 +22,7 @@ interface ExplorerHostProps {
     readOnly: boolean;
     filter?: ExplorerFilter;
     onDirectoryChanged: (id: string) => void;
-    onOpenEntry: (id: string) => void;
+    onSelectFile: (entry: ExplorerEntry, signal: AbortSignal) => boolean | Promise<boolean>;
 }
 
 export function ExplorerHost(props: ExplorerHostProps) {
@@ -43,6 +44,13 @@ export function ExplorerHost(props: ExplorerHostProps) {
 
         return initialUrl.toString();
     });
+
+    const verified = useRef(false);
+    const pending = useRef<{ id: string; controller: AbortController } | null>(null);
+    function cancelSelection() {
+        pending.current?.controller.abort();
+        pending.current = null;
+    }
 
     const initializedRef = useRef(false);
     const directoryIdRef = useRef<string | null>(null);
@@ -69,13 +77,15 @@ export function ExplorerHost(props: ExplorerHostProps) {
 
             const message = event.data;
 
-            if (!message || typeof message !== 'object') {
+            if (!isExplorerEvent(message)) {
                 return;
             }
 
             const current = propsRef.current;
 
             if (message.event === 'ready') {
+                verified.current = false;
+                cancelSelection();
                 sendMessage({
                     action: 'init',
                     accessToken: current.accessToken,
@@ -95,24 +105,60 @@ export function ExplorerHost(props: ExplorerHostProps) {
                 return;
             }
 
-            switch (message.event) {
-                case 'directoryChanged':
-                    if (typeof message.directoryId !== 'string') {
-                        return;
-                    }
-
-                    directoryIdRef.current = message.directoryId;
-                    current.onDirectoryChanged(message.directoryId);
-                    break;
-
-                case 'openEntry':
-                    if (typeof message.id !== 'string') {
-                        return;
-                    }
-
-                    current.onOpenEntry(message.id);
-                    break;
+            if (directoryIdRef.current !== current.directoryId) return;
+            if (message.event === 'directoryChanged') {
+                if (message.previousDirectoryId !== current.directoryId ||
+                    message.directoryId === current.directoryId) return;
+                // The host commits navigation and sends the new directory back.
+                verified.current = false;
+                cancelSelection();
+                current.onDirectoryChanged(message.directoryId);
+                return;
             }
+            if (message.directoryId !== current.directoryId) return;
+            if (message.event === 'listingStatus') {
+                verified.current = message.status === 'ready';
+
+                return;
+            }
+            const entry = message.entry;
+            if (entry && !verified.current) return;
+            if (message.event === 'open') {
+                if (message.entry.type === 'directory') {
+                    verified.current = false;
+                    cancelSelection();
+                    current.onDirectoryChanged(message.entry.id);
+                }
+                return;
+            }
+            if (!entry || entry.type === 'directory') {
+                cancelSelection();
+                return;
+            }
+
+            const reject = () => sendMessage({
+                action: 'clearSelection', directoryId: current.directoryId, id: entry.id,
+            });
+            if (current.filter?.types && !current.filter.types.includes(entry.type)) {
+                reject();
+                return;
+            }
+            if (pending.current?.id === entry.id) return;
+            cancelSelection();
+            const controller = new AbortController();
+            pending.current = { id: entry.id, controller };
+            async function complete(file: ExplorerEntry) {
+                try {
+                    const accepted = await current.onSelectFile(file, controller.signal);
+                    if (accepted || controller.signal.aborted) return;
+                } catch (error) {
+                    if (controller.signal.aborted) return;
+                    console.error('File selection failed', error);
+                }
+                pending.current = null;
+                reject();
+            }
+            void complete(entry);
         }
 
         window.addEventListener('message', handleMessage);
@@ -120,6 +166,7 @@ export function ExplorerHost(props: ExplorerHostProps) {
         return () => {
             window.removeEventListener('message', handleMessage);
 
+            cancelSelection();
             initializedRef.current = false;
             directoryIdRef.current = null;
         };
@@ -147,7 +194,7 @@ export function ExplorerHost(props: ExplorerHostProps) {
         });
     }, [props.theme]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (
             !initializedRef.current ||
             directoryIdRef.current === props.directoryId
@@ -155,6 +202,8 @@ export function ExplorerHost(props: ExplorerHostProps) {
             return;
         }
 
+        verified.current = false;
+        cancelSelection();
         directoryIdRef.current = props.directoryId;
 
         sendMessage({

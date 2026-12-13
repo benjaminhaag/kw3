@@ -155,7 +155,11 @@ async function checkHttp(fileId) {
         assert.equal((await call(`/files/${ROOT_ID}/backup`)).status, 401);
         assert.equal((await call(`/files/${ROOT_ID}/backup`, "invalid-token")).status, 401);
         const registry = await call("/file-types", user);
-        assert.equal((await registry.json()).cite.editor, process.env.SOURCE_EDITOR_URL);
+        const types = await registry.json();
+        assert.equal(types.cite.editor, process.env.SOURCE_EDITOR_URL);
+        assert.equal(types.unknown.editor, null);
+        assert.deepEqual(types.drawio.exportFormats, ["svg"]);
+        assert.doesNotMatch(JSON.stringify(types), /hideExtension|template|providerUrl/);
         const full = await call(`/files/${ROOT_ID}/backup`, user);
         assert.equal(full.status, 200);
         const since = await cursor(Buffer.from(await full.arrayBuffer()));
@@ -194,18 +198,41 @@ async function checkHttp(fileId) {
         const created = await call("/files", user, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name: "Template.cite", type: "file", template: "cite", parentId: ROOT_ID })
+            body: JSON.stringify({ name: "Template.cite", type: "cite", parentId: ROOT_ID })
         });
         assert.equal(created.status, 201);
-        const sourceId = (await created.json()).id;
+        const { id: sourceId, name, type } = await created.json();
+        assert.equal(name, "Template.cite");
+        assert.equal(type, "cite");
+        assert.equal(created.headers.get("location"), "/files/" + sourceId);
+        const send = (path, body, method = "POST") => call(path, user, {
+            method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+        });
+        for (const fields of [{}, { type: "file" }, { type: "unknown" }, { type: "constructor" },
+            { type: "cite", template: "cite" }, { type: "directory", fileType: "block" }]) {
+            assert.equal((await send("/files", { parentId: ROOT_ID, name: "bad", ...fields })).status, 400);
+        }
+        const path = "/files/" + sourceId;
+        assert.equal((await send(path, { name: "bad", type: "drawio" }, "PATCH")).status, 400);
+        assert.equal((await send(path + "/copy", { parentId: ROOT_ID, type: "block" })).status, 400);
         const initial = await call(`/files/${sourceId}/content`, user);
+        const descriptor = JSON.parse(decodeURIComponent(initial.headers.get("X-File-Descriptor")));
+        assert.equal(descriptor.type, "cite");
+        assert.equal(descriptor.name, name);
         assert.equal((await initial.json()).formatVersion, 1);
+        assert.equal((await send(path, { name: "Template.drawio" }, "PATCH")).status, 200);
+        const renamed = await (await call(path, user)).json();
+        assert.equal(renamed.type, "cite");
+        assert.equal(renamed.name, "Template.drawio");
+        assert.equal(renamed.etag, descriptor.etag);
         const update = {
             method: "PUT",
             headers: { "Content-Type": "application/octet-stream", "If-Match": initial.headers.get("ETag") },
             body: sourceEdited
         };
-        assert.equal((await call(`/files/${sourceId}/content`, user, update)).status, 200);
+        const saved = await call(`/files/${sourceId}/content`, user, update);
+        assert.equal(saved.status, 200);
+        assert.equal((await saved.json()).type, "cite");
         assert.equal((await call(`/files/${sourceId}/content`, user, { ...update, body: sourceDraft })).status, 412);
         assert.deepEqual(Buffer.from(await (await call(`/files/${sourceId}/content`, user)).arrayBuffer()), sourceEdited);
         console.log("HTTP: authenticated backup and restore, lease ownership and exact 423 contract passed");
@@ -244,7 +271,27 @@ async function checkLegacyMigration() {
         const id = randomUUID();
         await writeFile(join(process.env.FILE_STORAGE_PATH, id), "legacy");
         await db.execute(sql`INSERT INTO entries (id, name, type) VALUES (${id}, 'legacy.bin', 'file')`);
+        const folder = randomUUID(), known = randomUUID();
+        await db.execute(sql`INSERT INTO entries (id, name, type, parent_id) VALUES
+            (${folder}, 'Docs.block', 'directory', NULL),
+            (${known}, 'A.v2.BLoCK', 'file', ${folder}),
+            (gen_random_uuid(), 'A.v2.block', 'file', ${folder}),
+            (gen_random_uuid(), '.cite', 'file', ${folder})`);
+        await assert.rejects(migrate(db, { migrationsFolder: "./drizzle" }),
+            error => error.cause.message.includes("Duplicate migrated name"));
+        assert.equal((await db.execute(sql`SELECT type FROM entries WHERE id = ${known}`)).rows[0].type, "file");
+        await db.execute(sql`UPDATE entries SET name = '  .cite' WHERE name = 'A.v2.block'`);
+        await assert.rejects(migrate(db, { migrationsFolder: "./drizzle" }),
+            error => error.cause.message.includes("Empty migrated name"));
+        await db.execute(sql`UPDATE entries SET name = 'A.v2.CITE' WHERE name = '  .cite'`);
         await migrate(db, { migrationsFolder: "./drizzle" });
+        const children = await listDirectory(folder);
+        assert.equal((await listDirectory(null)).find(e => e.id === folder).name, "Docs.block");
+        assert.ok(children.some(e => e.id === known && e.type === "block" && e.name === "A.v2"));
+        assert.ok(children.some(e => e.type === "cite" && e.name === "A.v2"));
+        assert.ok(children.some(e => e.type === "unknown" && e.name === ".cite"));
+        assert.equal((await getFile(id)).descriptor.type, "unknown");
+        await deleteEntry(folder, true);
         await migrate(db, { migrationsFolder: "./drizzle" });
         assert.equal((await getFile(id)).content.toString(), "legacy");
         await deleteEntry(id);
@@ -253,10 +300,65 @@ async function checkLegacyMigration() {
     }
 }
 
+async function checkBackupTypes() {
+    const { ZipFile } = await import("yazl");
+    const file = await createFile("cite", "Source.block", null, sourceDraft);
+    const archive = await snapshot(ROOT_ID);
+    const manifest = JSON.parse(await zipMember(archive, "manifest.json"));
+    const [entry] = JSON.parse(await zipMember(archive, "entries.json"));
+    assert.equal(manifest.formatVersion, 2);
+    assert.equal(entry.name, "Source.block");
+    assert.equal(entry.type, "cite");
+    const old = JSON.parse(Buffer.from(manifest.toCursor, "base64url"));
+    assert.equal(old.v, 2);
+    old.v = 1;
+    await assert.rejects(snapshot(ROOT_ID, Buffer.from(JSON.stringify(old)).toString("base64url")),
+        { message: "INVALID_BACKUP_CURSOR" });
+    const state = async () => (await db.execute(sql`
+        SELECT current_revision, (SELECT count(*) FROM restore_state) AS restores,
+            (SELECT count(*) FROM write_locks) AS locks FROM change_state
+    `)).rows;
+    const before = await state();
+    for (const [formatVersion, type, status] of [[1, "file", 400], [3, "cite", 400], [2, "file", 400],
+        [2, "bogus", 400], [2, "directory", 400], [2, "drawio", 409]]) {
+        const zip = new ZipFile();
+        zip.addBuffer(Buffer.from(JSON.stringify({ ...manifest, formatVersion })), "manifest.json");
+        zip.addBuffer(Buffer.from(JSON.stringify([{ ...entry, type }])), "entries.json");
+        zip.addBuffer(sourceDraft, entry.contentPath);
+        const output = buffer(zip.outputStream);
+        zip.end();
+        await assert.rejects(restoreZip(Readable.from(await output), ROOT_ID, true, signal), { status });
+        assert.deepEqual(await state(), before);
+        assert.deepEqual((await getFile(entry.id)).descriptor, { ...file.descriptor, restoreEpoch: "none" });
+    }
+    await deleteEntry(entry.id);
+}
+
+async function checkTypeConflicts() {
+    const make = async (name, parent = null, type = "cite") =>
+        (await createFile(type, name, parent, Buffer.from("data"))).descriptor;
+    async function race(a, b) {
+        const results = await Promise.allSettled([a, b]);
+        assert.equal(results.filter(r => r.status === "fulfilled").length, 1);
+        assert.equal(results.find(r => r.status === "rejected").reason.message, "ENTRY_ALREADY_EXISTS");
+    }
+    const folder = await createDirectory("Same", null);
+    await race(make("Same"), make("Same"));
+    const diagram = await make("Same", null, "drawio");
+    await assert.rejects(db.execute(sql`UPDATE entries SET type = 'block' WHERE id = ${diagram.id}`));
+    const a = await make("one"), b = await make("two");
+    await race(updateEntry(a.id, { name: "renamed" }), updateEntry(b.id, { name: "renamed" }));
+    const sub = await createDirectory("sub", folder.id);
+    const x = await make("moving", folder.id), y = await make("moving", sub.id);
+    await race(updateEntry(x.id, { parentId: null }), updateEntry(y.id, { parentId: null }));
+    await race(copyEntry(a.id, null, "copied"), copyEntry(b.id, null, "copied"));
+    for (const item of await listDirectory(null)) await deleteEntry(item.id, true);
+}
+
 // Collaborative types keep their type and require a room generation to write.
 async function checkCollaborativeTypes(parentId) {
-    const block = await createFile("Chapter.block", parentId, Buffer.from("[]"));
-    const publication = await createFile("Book.publication", parentId, Buffer.from("[]"));
+    const block = await createFile("block", "Chapter.block", parentId, Buffer.from("[]"));
+    const publication = await createFile("publication", "Book.publication", parentId, Buffer.from("[]"));
     for (const file of [block, publication]) {
         await assert.rejects(updateFile(file.descriptor.id, Buffer.from("[]"), file.descriptor.etag),
             { message: "GENERATION_REQUIRED" });
@@ -265,11 +367,13 @@ async function checkCollaborativeTypes(parentId) {
     }
     for (const [file, name] of [[block, "Chapter.publication"], [publication, "Book.block"],
         [block, "Chapter.txt"], [publication, "Book"]]) {
-        await assert.rejects(updateEntry(file.descriptor.id, { name }), { message: "FILE_TYPE_CHANGE" });
-        await assert.rejects(copyEntry(file.descriptor.id, parentId, name), { message: "FILE_TYPE_CHANGE" });
+        assert.equal((await updateEntry(file.descriptor.id, { name })).type, file.descriptor.type);
+        const copy = await copyEntry(file.descriptor.id, parentId, "Copy " + name);
+        assert.equal(copy.type, file.descriptor.type);
+        await deleteEntry(copy.id);
     }
-    const note = await createFile("note.txt", parentId, Buffer.from("text"));
-    await assert.rejects(updateEntry(note.descriptor.id, { name: "note.publication" }), { message: "FILE_TYPE_CHANGE" });
+    const note = await createFile("cite", "note.txt", parentId, Buffer.from("text"));
+    assert.equal((await updateEntry(note.descriptor.id, { name: "note.publication" })).type, "cite");
     assert.equal((await updateEntry(note.descriptor.id, { name: "note.md" })).name, "note.md");
     assert.equal((await updateEntry(publication.descriptor.id, { name: "Renamed.PUBLICATION" })).name, "Renamed.PUBLICATION");
     for (const id of [block.descriptor.id, publication.descriptor.id, note.descriptor.id]) await deleteEntry(id);
@@ -279,12 +383,14 @@ try {
     if (phase === "source") await checkLegacyMigration();
     else await migrate(db, { migrationsFolder: "./drizzle" });
     if (phase === "source") {
+        await checkBackupTypes();
+        await checkTypeConflicts();
         const left = await createDirectory("left", null);
         const deep = await createDirectory("deep", left.id);
         const empty = await createDirectory("empty", deep.id);
         const right = await createDirectory("right", null);
-        const first = await createFile("custom.bin", deep.id, Buffer.from([0, 255, 4]));
-        const source = await createFile("Knuth1984.cite", right.id, sourceDraft);
+        const first = await createFile("cite", "custom.bin", deep.id, Buffer.from([0, 255, 4]));
+        const source = await createFile("cite", "Knuth1984.cite", right.id, sourceDraft);
         await checkCollaborativeTypes(right.id);
         const lock = await acquireLock(deep.id, "owner", "backup", 15);
         assert.ok(await acquireLock(right.id, "other", "backup", 15));
@@ -302,6 +408,7 @@ try {
         await assert.rejects(copyEntry(first.descriptor.id, deep.id, "copy.bin"), WriteLocked);
         const copy = await copyEntry(deep.id, left.id, "copy");
         assert.equal((await listDirectory(copy.id)).length, 2);
+        assert.ok((await listDirectory(copy.id)).some(e => e.name === "custom.bin" && e.type === "cite"));
         await deleteEntry(copy.id, true);
         assert.equal((await getFile(first.descriptor.id)).descriptor.etag, first.descriptor.etag);
         const sibling = await createDirectory("sibling", left.id);
@@ -377,7 +484,7 @@ try {
         const overBudgetCursor = await cursor(await snapshot(ROOT_ID));
         await copyEntry(large.id, null, "large-copy");
         await assert.rejects(snapshot(ROOT_ID, overBudgetCursor), { status: 410 });
-        const crashTest = await createFile("crash.bin", null, Buffer.from("before-crash"));
+        const crashTest = await createFile("cite", "crash.bin", null, Buffer.from("before-crash"));
         const privateDirectory = await crash("before-fsync", crashTest.descriptor.id);
         await collectUnusedStorage();
         await assert.rejects(readFile(join(process.env.FILE_STORAGE_PATH, privateDirectory, "content")), { code: "ENOENT" });

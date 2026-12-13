@@ -6,7 +6,7 @@ import { loadTemplate } from "./templates.ts";
 import { createDirectory, listDirectory } from "./dirstore.ts";
 import type { EntryDescriptor, EntryMetadata } from "./types.ts";
 import { copyEntry, deleteEntry, getEntry, updateEntry } from "./entrystore.ts";
-import { getPublicFileTypes } from "./filetyperegistry.ts";
+import { getFileType, getPublicFileTypes } from "./filetyperegistry.ts";
 import { exportFile, FileExportError } from "./fileexport.ts";
 import { db } from "./db/index.ts";
 import { sql } from "drizzle-orm";
@@ -271,7 +271,7 @@ app.get("/files/:id/content", async (req, res) => {
         return;
     }
 
-    res.type(file.descriptor.name);
+    res.type("application/octet-stream");
 
     res.set({
         "ETag": `"${file.descriptor.etag}"`,
@@ -310,7 +310,7 @@ app.get("/files/:id/export/:format", async (req, res) => {
 
     try {
         const result = await exportFile(
-            file.descriptor.name,
+            file.descriptor.type,
             file.content,
             format,
             theme
@@ -453,15 +453,15 @@ app.put(
 );
 
 app.post("/files", async (req, res) => {
-    const { name, parentId, type, template } = req.body ?? {};
+    const { name, parentId, type } = req.body ?? {};
 
     if (
         typeof name !== "string" ||
         name.trim().length === 0 ||
         typeof parentId !== "string" ||
         !isValidUuid(parentId) ||
-        (type !== "file" && type !== "directory") ||
-        (type === "file" && typeof template !== "string")
+        (type !== "directory" && !getFileType(type)?.template) ||
+        Object.hasOwn(req.body, "template") || Object.hasOwn(req.body, "fileType")
     ) {
         res.sendStatus(400);
         return;
@@ -478,14 +478,11 @@ app.post("/files", async (req, res) => {
                 internalParentId
             );
         } else {
-            const content = await loadTemplate(template);
-
-            const extension = `.${template}`;
-
-            const filename = name.toLocaleLowerCase().endsWith(extension) ? name : `${name}${extension}`;
+            const content = await loadTemplate(type);
 
             const file = await createFile(
-                filename,
+                type,
+                name,
                 internalParentId,
                 content
             );
@@ -547,6 +544,10 @@ app.get("/files/:id/children", async (req, res) => {
 app.patch("/files/:id", async (req, res) => {
     const { id } = req.params;
     const { name, parentId } = req.body ?? {};
+    if (["type", "fileType", "template"].some(key => Object.hasOwn(req.body ?? {}, key))) {
+        res.sendStatus(400);
+        return;
+    }
 
     if (!isValidUuid(id) || id === ROOT_ID) {
         res.sendStatus(400);
@@ -598,10 +599,6 @@ app.patch("/files/:id", async (req, res) => {
                 case "CYCLIC_DIRECTORY_STRUCTURE":
                     res.sendStatus(409);
                     return;
-
-                case "FILE_TYPE_CHANGE":
-                    res.status(409).json({ code: "FILE_TYPE_CHANGE" });
-                    return;
             }
         }
 
@@ -613,6 +610,10 @@ app.patch("/files/:id", async (req, res) => {
 app.post("/files/:id/copy", async (req, res) => {
     const { id } = req.params;
     const { parentId, name } = req.body ?? {};
+    if (["type", "fileType", "template"].some(key => Object.hasOwn(req.body ?? {}, key))) {
+        res.sendStatus(400);
+        return;
+    }
     if (!isValidUuid(id) || id === ROOT_ID || typeof parentId !== "string" || !isValidUuid(parentId) ||
         (name !== undefined && (typeof name !== "string" || !name.trim()))) {
         res.sendStatus(400);
@@ -628,10 +629,6 @@ app.post("/files/:id/copy", async (req, res) => {
             }
             if (error.message === "ENTRY_ALREADY_EXISTS") {
                 res.sendStatus(409);
-                return;
-            }
-            if (error.message === "FILE_TYPE_CHANGE") {
-                res.status(409).json({ code: "FILE_TYPE_CHANGE" });
                 return;
             }
         }

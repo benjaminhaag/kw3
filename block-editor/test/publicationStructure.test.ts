@@ -16,7 +16,7 @@ import {
     shiftHeadings,
     sourceTitle,
 } from '../src/publication/structure.ts';
-import { documentModeFromName } from '../src/documentMode.ts';
+import { documentModeFromType } from '../src/documentMode.ts';
 
 const schema = new Schema({
     nodes: {
@@ -127,8 +127,8 @@ test('serialization stores titles as props and drops input lines', () => {
 });
 
 test('title overrides fall back to the current source name', () => {
-    assert.equal(sourceTitle('Architecture.block'), 'Architecture');
-    assert.equal(sourceTitle('Notes.block.block'), 'Notes.block');
+    assert.equal(sourceTitle('Architecture.block'), 'Architecture.block');
+    assert.equal(sourceTitle('Notes.block.block'), 'Notes.block.block');
     assert.equal(sourceTitle('Readme.md'), 'Readme.md');
     assert.equal(effectiveImportTitle('', 'Architecture'), 'Architecture');
     assert.equal(effectiveImportTitle('  \t', 'Architecture'), 'Architecture');
@@ -161,8 +161,8 @@ test('source headings are offset by the import level without changing the source
     assert.deepEqual(source, snapshot);
 });
 
-test('the editor mode follows the final file extension', () => {
-    assert.equal(documentModeFromName('Book.publication'), 'publication');
-    assert.equal(documentModeFromName('Notes.Block'), 'block');
-    assert.equal(documentModeFromName('Book.publication.drawio'), undefined);
+test('the editor mode follows the stored type', () => {
+    assert.equal(documentModeFromType('publication'), 'publication');
+    assert.equal(documentModeFromType('block'), 'block');
+    assert.equal(documentModeFromType('Book.publication.drawio'), undefined);
 });

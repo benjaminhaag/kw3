@@ -1,7 +1,7 @@
 import type { DragEvent } from 'react';
 import { Folder, Pencil, Trash2 } from 'lucide-react';
 import type { EntryMetadata } from '@/api/fileApi';
-import { getDisplayName, getFileType } from '@/lib/fileTypes';
+import { getFileType } from '@/lib/fileTypes';
 import {
     ContextMenu,
     ContextMenuContent,
@@ -14,7 +14,8 @@ interface FileExplorerEntryProps {
     entry: EntryMetadata;
     readOnly: boolean;
     isDropTarget: boolean;
-    onActivate: (entry: EntryMetadata, newTab: boolean) => void;
+    selected: boolean;
+    onActivate: (entry: EntryMetadata, immediate: boolean, newTab: boolean) => void;
     onDragStart: (event: DragEvent, id: string) => void;
     onDragEnd: () => void;
     onDragOver: (event: DragEvent, id: string) => void;
@@ -28,6 +29,7 @@ export function FileExplorerEntry({
     entry,
     readOnly,
     isDropTarget,
+    selected,
     onActivate,
     onDragStart,
     onDragEnd,
@@ -41,19 +43,19 @@ export function FileExplorerEntry({
 
     const Icon = isDirectory
         ? Folder
-        : getFileType(entry.name).icon;
+        : getFileType(entry.type).icon;
 
-    const displayName = isDirectory
-        ? entry.name
-        : getDisplayName(entry.name);
+    const displayName = entry.name;
 
     const content = (
         <button
             type="button"
+            aria-pressed={selected}
             draggable={!readOnly}
             onClick={event => onActivate(
                 entry,
                 event.shiftKey || event.ctrlKey || event.metaKey,
+                event.ctrlKey || event.metaKey,
             )}
             onDragStart={readOnly
                 ? undefined
@@ -76,14 +78,17 @@ export function FileExplorerEntry({
                 : undefined
             }
             className={`flex w-28 flex-col items-center gap-2
-                rounded-lg p-3 hover:bg-gray-500/10 cursor-pointer
+                rounded-lg p-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4
+                ${selected
+                    ? 'bg-blue-100 ring-2 ring-blue-600 dark:bg-blue-950 dark:ring-blue-400'
+                    : 'hover:bg-gray-500/10'}
                 ${!readOnly && isDropTarget
                     ? 'bg-accent ring-2 ring-primary'
                     : ''
                 }
             `}
         >
-            <Icon size={64} strokeWidth={1.2} />
+            <Icon aria-label={isDirectory ? "Folder" : getFileType(entry.type).label} size={64} strokeWidth={1.2} />
 
             <span className="w-full break-all text-center text-sm">
                 {displayName}

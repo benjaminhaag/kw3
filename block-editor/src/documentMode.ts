@@ -3,11 +3,6 @@
 // determines the same type independently and refuses mismatching editors.
 export type DocumentMode = 'block' | 'publication';
 
-export function documentModeFromName(name: string): DocumentMode | undefined {
-    const extension = /\.([^.]+)$/.exec(name)?.[1].toLowerCase();
-
-    return extension === 'block' || extension === 'publication'
-        ? extension
-        : undefined;
+export function documentModeFromType(type: string): DocumentMode | undefined {
+    return type === 'block' || type === 'publication' ? type : undefined;
 }
-

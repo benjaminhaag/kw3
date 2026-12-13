@@ -36,6 +36,13 @@
       "when": 1796985193274,
       "tag": "0004_restore_state",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797163251545,
+      "tag": "0005_explicit_types",
+      "breakpoints": true
     }
   ]
 }

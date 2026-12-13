@@ -18,7 +18,8 @@ def main():
     api.location.mkdir(parents=True, exist_ok=True)
     previous = archives(api) if args.incremental else []
     route = "/backup"
-    if previous:
+    if any(info["type"] == "full" and info["sourceId"] == previous[-1][2]["sourceId"]
+           for _, _, info in previous):
         route += "?" + urlencode({"since": previous[-1][2]["toCursor"]})
     try:
         response = api.request(route)

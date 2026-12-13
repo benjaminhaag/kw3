@@ -1,5 +1,5 @@
 import { config } from './config.ts';
-import { documentTypeFromName } from './publication.ts';
+import { isDocumentType } from './publication.ts';
 import type { DocumentType } from './publication.ts';
 
 const FILE_API_URL = config.FILE_API_URL.replace(/\/+$/, '');
@@ -73,15 +73,13 @@ export async function loadFile(
     );
 
     const entry = await entryResponse.json();
-    const documentType = typeof entry?.name === 'string'
-        ? documentTypeFromName(entry.name)
-        : undefined;
+    const documentType = entry?.type;
 
     if (
         !entry ||
         entry.id !== id ||
-        entry.type !== 'file' ||
-        documentType === undefined
+        typeof entry.name !== 'string' ||
+        !isDocumentType(documentType)
     ) {
         throw new Error('Invalid block document');
     }

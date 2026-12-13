@@ -6,7 +6,7 @@ import { useItemContext } from '../ItemContext';
 import type { ResolveFileUrl } from '../blockRendering';
 import { PublicationContext } from './PublicationContext';
 import { PublicationSources } from './sources';
-import { BLOCK_IMPORT, SOURCE_FILTER, isInputLine, isSourceName } from './structure';
+import { BLOCK_IMPORT, SOURCE_FILTER, isInputLine } from './structure';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyEditor = any;
@@ -56,20 +56,21 @@ export function PublicationProvider({
         setImportTarget(null);
     }
 
-    async function importSource(id: string): Promise<void> {
+    async function importSource(id: string, signal: AbortSignal): Promise<boolean> {
         const target = importTarget;
 
         if (!target || !editor.isEditable) {
-            return;
+            return false;
         }
 
         try {
-            const entry = await getEntry(id, accessTokenRef.current, undefined, 'no-store');
+            const entry = await getEntry(id, accessTokenRef.current, signal, 'no-store');
+            if (signal.aborted || !editor.isEditable) return false;
 
             // The Explorer filter is only a convenience; the editor decides.
-            if (entry.type !== 'file' || !isSourceName(entry.name)) {
+            if (entry.id !== id || entry.type !== 'block') {
                 setPickerError('Only block documents can be imported.');
-                return;
+                return false;
             }
 
             // Like a slash menu item: the import replaces its input line, or
@@ -90,10 +91,13 @@ export function PublicationProvider({
             editor.setTextCursorPosition(inserted, 'end');
             editor.focus();
             closePicker();
+            return true;
         } catch (error) {
+            if (signal.aborted) return false;
             setPickerError(error instanceof Error && error.message.includes('not available')
                 ? error.message
                 : 'The selected block document is not available.');
+            return false;
         }
     }
 
@@ -112,7 +116,7 @@ export function PublicationProvider({
                 <ExplorerPicker
                     title="Import a block document"
                     filter={SOURCE_FILTER}
-                    select={id => void importSource(id)}
+                    select={importSource}
                     cancel={closePicker}
                     error={pickerError}
                 />

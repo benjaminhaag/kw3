@@ -47,7 +47,7 @@ export function ReferenceTab({
 }: ReferenceTabProps) {
     const Components = useComponentsContext()!;
     const dict = useDictionary();
-    const { accessToken, theme, registry } = useItemContext();
+    const { accessToken, theme } = useItemContext();
 
     const currentId = parseItemUrl(url);
 
@@ -58,7 +58,6 @@ export function ReferenceTab({
     const [error, setError] = useState<string | null>(null);
 
     const accessTokenRef = useRef(accessToken);
-    const selection = useRef<AbortController | null>(null);
 
     useLayoutEffect(() => {
         accessTokenRef.current = accessToken;
@@ -87,35 +86,23 @@ export function ReferenceTab({
         return () => controller.abort();
     }, [currentId]);
 
-    useEffect(() => () => selection.current?.abort(), []);
-
-    function handleOpenEntry(id: string): void {
-        selection.current?.abort();
-
-        const controller = new AbortController();
-        selection.current = controller;
+    async function selectFile(id: string, signal: AbortSignal): Promise<boolean> {
         setError(null);
-
-        getEntry(id, accessTokenRef.current, controller.signal).then(
-            entry => {
-                if (!isReferenceTarget(entry)) {
-                    setError('Only block documents can be referenced.');
-                    return;
-                }
-
-                onSubmit(
-                    createReferenceUrl(entry),
-                    getReferenceText(text, getReferenceName(entry, registry)),
-                );
-            },
-            error => {
-                if (!controller.signal.aborted) {
-                    setError(describeReferenceTargetProblem(
-                        getReferenceTargetProblem(error),
-                    ));
-                }
-            },
-        );
+        try {
+            const entry = await getEntry(id, accessTokenRef.current, signal);
+            if (signal.aborted) return false;
+            if (entry.id !== id || !isReferenceTarget(entry)) {
+                setError('Only block documents can be referenced.');
+                return false;
+            }
+            onSubmit(createReferenceUrl(entry), getReferenceText(text, getReferenceName(entry)));
+            return true;
+        } catch (error) {
+            if (!signal.aborted) {
+                setError(describeReferenceTargetProblem(getReferenceTargetProblem(error)));
+            }
+            return false;
+        }
     }
 
     // Enter in the text field renames an existing reference in place.
@@ -125,7 +112,7 @@ export function ReferenceTab({
         }
 
         const name = current.state === 'available'
-            ? getReferenceName(current.entry, registry)
+            ? getReferenceName(current.entry)
             : '';
         const linkText = getReferenceText(text, name);
 
@@ -155,7 +142,7 @@ export function ReferenceTab({
             {current.state === 'available' && (
                 <p className="text-sm">
                     Linked to{' '}
-                    <strong>{getReferenceName(current.entry, registry)}</strong>
+                    <strong>{getReferenceName(current.entry)}</strong>
                 </p>
             )}
 
@@ -181,7 +168,7 @@ export function ReferenceTab({
                         readOnly={true}
                         filter={REFERENCE_FILTER}
                         onDirectoryChanged={setDirectoryId}
-                        onOpenEntry={handleOpenEntry}
+                        onSelectFile={(entry, signal) => selectFile(entry.id, signal)}
                     />
                 )}
             </div>

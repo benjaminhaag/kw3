@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import {
     useBlockNoteEditor,
@@ -6,10 +5,11 @@ import {
 } from '@blocknote/react';
 import type { FilePanelProps } from '@blocknote/react';
 import { useItemContext } from '../ItemContext';
-import { ROOT_ID } from '../fileApi';
+import { ROOT_ID, getEntry } from '../fileApi';
 import { createItemUrl } from '../itemUrl';
 import { ExplorerHost } from './ExplorerHost/ExplorerHost';
-import type { ExplorerFilter } from './ExplorerHost/protocol';
+import { getFileType, isImportableItemType } from '../itemTypes';
+import type { ExplorerEntry, ExplorerFilter } from './ExplorerHost/protocol';
 
 const ITEM_FILTER: ExplorerFilter = {
     exportFormats: ['svg'],
@@ -19,15 +19,30 @@ export function ItemTab({ blockId }: FilePanelProps) {
     const Components = useComponentsContext()!;
     const editor = useBlockNoteEditor();
 
-    const { accessToken, theme } = useItemContext();
+    const { accessToken, theme, registry } = useItemContext();
 
     const [directoryId, setDirectoryId] = useState(ROOT_ID);
 
-    function handleOpenEntry(id: string): void {
+    const [error, setError] = useState(false);
+
+    async function selectFile({ id, type: selectedType }: ExplorerEntry, signal: AbortSignal): Promise<boolean> {
+        setError(false);
+        try {
+            const entry = await getEntry(id, accessToken, signal, 'no-store');
+            if (signal.aborted) return false;
+            const type = registry && getFileType(entry.type, registry);
+            if (entry.id !== id || entry.type !== selectedType || !type || !isImportableItemType(type)) {
+                setError(true);
+                return false;
+            }
+        } catch {
+            if (!signal.aborted) setError(true);
+            return false;
+        }
         const block = editor.getBlock(blockId);
 
-        if (!block || block.type !== 'image') {
-            return;
+        if (!editor.isEditable || !block || block.type !== 'image') {
+            return false;
         }
 
         editor.updateBlock(block, {
@@ -35,11 +50,13 @@ export function ItemTab({ blockId }: FilePanelProps) {
                 url: createItemUrl(id),
             },
         });
+        return true;
     }
 
     return (
         <Components.FilePanel.TabPanel>
             <div className="h-80 w-full min-w-0">
+                {error && <p role="alert">The selected image is not available.</p>}
                 <ExplorerHost
                     accessToken={accessToken}
                     theme={theme}
@@ -47,7 +64,7 @@ export function ItemTab({ blockId }: FilePanelProps) {
                     readOnly={true}
                     filter={ITEM_FILTER}
                     onDirectoryChanged={setDirectoryId}
-                    onOpenEntry={handleOpenEntry}
+                    onSelectFile={selectFile}
                 />
             </div>
         </Components.FilePanel.TabPanel>

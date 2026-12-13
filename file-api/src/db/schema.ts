@@ -1,6 +1,6 @@
+import type { EntryType } from "../types.ts";
 import {
     pgTable,
-    pgEnum,
     uuid,
     text,
     timestamp,
@@ -16,11 +16,6 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
-export const entryType = pgEnum("entry_type", [
-    "file",
-    "directory"
-]);
-
 export const entries = pgTable("entries", {
     id: uuid("id")
         .primaryKey()
@@ -32,7 +27,7 @@ export const entries = pgTable("entries", {
     parentId: uuid("parent_id")
         .references((): AnyPgColumn => entries.id),
 
-    type: entryType("type")
+    type: text("type").$type<EntryType>()
         .notNull(),
 
     storageKey: uuid("storage_key"),
@@ -47,8 +42,9 @@ export const entries = pgTable("entries", {
         .defaultNow()
 }, (table) => [
     unique("entries_parent_name_unique")
-        .on(table.parentId, table.name)
+        .on(table.parentId, table.name, table.type)
         .nullsNotDistinct(),
+    check("entries_type_valid", sql`${table.type} ~ '^[a-z0-9]+$' AND ${table.type} <> 'file' AND ((${table.type} = 'directory') = (${table.storageKey} IS NULL))`),
     index("entries_modified_date_idx")
         .on(table.modifiedDate)
 ]);

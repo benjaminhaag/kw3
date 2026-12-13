@@ -95,10 +95,10 @@ try {
     await page.unroute(createPath);
     console.log("browser: Explorer cancellation and one toast after the retry budget passed");
 
-    async function createFile(template) {
+    async function createFile(type) {
         const response = await page.request.post(api, {
             headers: { Authorization: authorization },
-            data: { name: `test-${id}`, parentId: directory, type: "file", template }
+            data: { name: `test-${id}`, parentId: directory, type }
         });
         assert.equal(response.status(), 201);
         return (await response.json()).id;

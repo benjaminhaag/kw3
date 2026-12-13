@@ -20,11 +20,12 @@ try {
     const page = await browser.newPage({ permissions: ['clipboard-read', 'clipboard-write'] });
     page.setDefaultTimeout(10_000);
     page.on('pageerror', error => console.error(error));
-    let name = 'Knuth1984.cite';
+    let name = 'Knuth1984';
+    let type = 'cite';
     let parentId = folder;
     let metadataRequests = 0;
     let metadataStatus = 200;
-    const source = () => ({ id: fileId, type: 'file', name, parentId });
+    const source = () => ({ id: fileId, type, name, parentId });
     await page.route(origin + '/test-host', route => route.fulfill({
         contentType: 'text/html',
         body: `<script>window.addEventListener('message', ({data}) => {
@@ -48,13 +49,13 @@ try {
         const path = new URL(route.request().url()).pathname;
         if (path.endsWith('/file-types')) {
             return route.fulfill({ json: {
-                cite: { label: 'Source', icon: 'book-open', hideExtension: true, exportFormats: [] },
+                cite: { label: 'Source', icon: 'book-open', exportFormats: [] },
             } });
         }
         if (path.endsWith(root + '/children')) {
             return route.fulfill({ json: [
                 { id: folder, name: 'Books', type: 'directory', parentId: root },
-                { id: 'plain', name: 'Other.txt', type: 'file', parentId: root },
+                { id: 'plain', name: 'Other.txt', type: 'unknown', parentId: root },
             ] });
         }
         if (path.endsWith(folder + '/children')) return route.fulfill({ json: [source()] });
@@ -88,10 +89,10 @@ try {
     const explorer = host.frameLocator('iframe[title="File explorer"]');
     await explorer.getByText('Books', { exact: true }).waitFor();
     assert.equal(await explorer.getByText('Other.txt').count(), 0);
-    await explorer.getByText('Books', { exact: true }).click();
-    await explorer.getByText('Knuth1984', { exact: true }).click();
+    await explorer.getByText('Books', { exact: true }).dblclick();
+    await explorer.getByText('Knuth1984', { exact: true }).click({ modifiers: ['Control'] });
     await second.getByRole('link', { name: 'Knuth1984' }).waitFor();
-    assert.equal(metadataRequests, 1);
+    assert.equal(metadataRequests, 2);
 
     const serialized = async () => JSON.parse(await frame.evaluate(() => JSON.stringify(
         window.first.document.flatMap(block => block.content ?? []),
@@ -117,12 +118,12 @@ try {
     assert.deepEqual((await serialized()).filter(item => item.type === 'citation'), [citation, citation]);
 
     const beforeRename = await serialized();
-    name = 'Renamed.cite';
+    name = 'Renamed.block';
     parentId = root;
     const refresh = () => page.frames()[1].evaluate(() => window.dispatchEvent(new Event('focus')));
     const requestsBeforeRefresh = metadataRequests;
     await refresh();
-    await first.getByRole('link', { name: 'Renamed' }).nth(1).waitFor();
+    await first.getByRole('link', { name: 'Renamed.block' }).nth(1).waitFor();
     assert.equal(metadataRequests, requestsBeforeRefresh + 1);
     assert.deepEqual(await serialized(), beforeRename);
     metadataStatus = 503;
@@ -133,8 +134,8 @@ try {
     await second.getByText('[Unresolved citation]', { exact: true }).first().waitFor();
     metadataStatus = 200;
     await refresh();
-    await first.getByRole('link', { name: 'Renamed' }).nth(1).waitFor();
-    name = 'Renamed.block';
+    await first.getByRole('link', { name: 'Renamed.block' }).nth(1).waitFor();
+    type = 'block';
     await refresh();
     await first.getByText('[Unresolved citation]', { exact: true }).nth(1).waitFor();
     assert.deepEqual(await serialized(), beforeRename);

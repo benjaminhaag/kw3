@@ -8,8 +8,8 @@ export const PUBLICATION_HEADING = 'publicationHeading';
 export const BLOCK_IMPORT = 'blockImport';
 const INPUT_LINE = 'paragraph';
 
-export const SOURCE_EXTENSION = 'block';
-export const SOURCE_FILTER = { extensions: [SOURCE_EXTENSION] } as const;
+export const SOURCE_TYPE = 'block';
+export const SOURCE_FILTER = { types: [SOURCE_TYPE] } as const;
 
 export interface SerializedBlock {
     type?: unknown;
@@ -166,13 +166,8 @@ export function effectiveImportTitle(
     return override.trim() ? override : sourceTitle;
 }
 
-// Only the final .block extension is hidden.
 export function sourceTitle(name: string): string {
-    return name.replace(/\.block$/i, '');
-}
-
-export function isSourceName(name: string): boolean {
-    return /.+\.block$/i.test(name);
+    return name;
 }
 
 interface SourceBlock {

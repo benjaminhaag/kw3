@@ -35,6 +35,13 @@ export async function requestContent(
         void response.body?.cancel().catch(() => undefined);
         throw new FileError(response.status, Number.isFinite(delay) ? Math.max(0, delay) : 0);
     }
+    if (!write) {
+        const header = response.headers.get('X-File-Descriptor');
+        const descriptor = header && JSON.parse(decodeURIComponent(header));
+        if (descriptor?.id !== id || descriptor.type !== 'cite') {
+            throw new Error('Invalid source descriptor.');
+        }
+    }
     return response;
 }
 

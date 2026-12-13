@@ -21,7 +21,7 @@ const screenshots = process.env.SCREENSHOTS;
 const text = value => [{ type: 'text', text: value, styles: {} }];
 const files = {
     [intro]: {
-        entry: { id: intro, name: 'Intro.block', type: 'file', parentId: folder },
+        entry: { id: intro, name: 'Intro', type: 'block', parentId: folder },
         etag: 1,
         blocks: [
             { id: 'i-h1', type: 'heading', props: { level: 1 }, content: text('Intro heading one'), children: [] },
@@ -36,12 +36,12 @@ const files = {
         ],
     },
     [details]: {
-        entry: { id: details, name: 'Details.block', type: 'file', parentId: root },
+        entry: { id: details, name: 'Details', type: 'block', parentId: root },
         etag: 1,
         blocks: [{ id: 'd-p', type: 'paragraph', props: {}, content: text('Details body'), children: [] }],
     },
     [deep]: {
-        entry: { id: deep, name: 'Deep.block', type: 'file', parentId: folder },
+        entry: { id: deep, name: 'Deep', type: 'block', parentId: folder },
         etag: 1,
         blocks: [
             { id: 'x-h1', type: 'heading', props: { level: 1 }, content: text('Deep one'), children: [] },
@@ -99,10 +99,10 @@ try {
         }
         if (path.endsWith('/file-types')) {
             return route.fulfill({ json: {
-                block: { label: 'Block', icon: 'file-text', hideExtension: true, exportFormats: [] },
-                publication: { label: 'Publication', icon: 'library', hideExtension: true, exportFormats: [] },
-                drawio: { label: 'Diagram', icon: 'diagram-flow-horizontal', hideExtension: true, exportFormats: ['svg'] },
-                cite: { label: 'Source', icon: 'book-open', hideExtension: true, exportFormats: [] },
+                block: { label: 'Block', icon: 'file-text', exportFormats: [] },
+                publication: { label: 'Publication', icon: 'library', exportFormats: [] },
+                drawio: { label: 'Diagram', icon: 'diagram-flow-horizontal', exportFormats: ['svg'] },
+                cite: { label: 'Source', icon: 'book-open', exportFormats: [] },
             } });
         }
         if (status[id]) return route.fulfill({ status: status[id], json: {} });
@@ -110,8 +110,8 @@ try {
             return route.fulfill({ json: [
                 { id: folder, name: 'Chapters', type: 'directory', parentId: root },
                 files[details].entry,
-                { id: nestedPublication, name: 'Nested.publication', type: 'file', parentId: root },
-                { id: diagram, name: 'Figure.drawio', type: 'file', parentId: root },
+                { id: nestedPublication, name: 'Nested', type: 'publication', parentId: root },
+                { id: diagram, name: 'Figure', type: 'drawio', parentId: root },
             ] });
         }
         if (path.endsWith(folder + '/children')) {
@@ -124,10 +124,10 @@ try {
             return route.fulfill({ contentType: 'image/svg+xml',
                 body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="red"/></svg>' });
         }
-        if (id === diagram) return route.fulfill({ json: { id: diagram, name: 'Figure.drawio', type: 'file', parentId: root } });
-        if (id === cite) return route.fulfill({ json: { id: cite, name: 'Knuth1984.cite', type: 'file', parentId: root } });
+        if (id === diagram) return route.fulfill({ json: { id: diagram, name: 'Figure', type: 'drawio', parentId: root } });
+        if (id === cite) return route.fulfill({ json: { id: cite, name: 'Knuth1984', type: 'cite', parentId: root } });
         if (id === nestedPublication) {
-            return route.fulfill({ json: { id, name: 'Nested.publication', type: 'file', parentId: root, etag: 'n' } });
+            return route.fulfill({ json: { id, name: 'Nested', type: 'publication', parentId: root, etag: 'n' } });
         }
         const file = files[id];
         if (!file) return route.fulfill({ status: 404, json: {} });
@@ -172,7 +172,7 @@ try {
         await dialog.waitFor();
         const explorer = host.frameLocator('iframe[title="File explorer"]');
         for (const item of path) {
-            await explorer.getByText(item, { exact: true }).click();
+            await explorer.getByText(item, { exact: true }).click({ modifiers: ['Shift'] });
         }
         return dialog;
     }
@@ -200,7 +200,7 @@ try {
         await explorer.getByText('Intro', { exact: true }).waitFor();
         // Directories stay navigable; only block documents are listed.
         assert.equal(await explorer.getByText('Deep', { exact: true }).count(), 1);
-        await explorer.getByText('Intro', { exact: true }).click();
+        await explorer.getByText('Intro', { exact: true }).click({ modifiers: ['Control'] });
         await dialog.waitFor({ state: 'detached' });
     }
     await first.getByRole('heading', { level: 2, name: 'Intro' }).waitFor();
@@ -242,10 +242,10 @@ try {
         assert.equal(await explorer.getByText('Nested', { exact: true }).count(), 0);
         assert.equal(await explorer.getByText('Figure', { exact: true }).count(), 0);
         // The editor checks the type itself, not only the Explorer filter.
-        files[details].entry.name = 'Details.publication';
+        files[details].entry.type = 'publication';
         await explorer.getByText('Details', { exact: true }).click();
         await dialog.getByText('Only block documents can be imported.').waitFor();
-        files[details].entry.name = 'Details.block';
+        files[details].entry.type = 'block';
         await explorer.getByText('Details', { exact: true }).click();
         await dialog.waitFor({ state: 'detached' });
     }
@@ -329,7 +329,7 @@ try {
     const refresh = () => frame().evaluate(() => window.dispatchEvent(new Event('focus')));
     const stable = JSON.stringify(await serialized('first'));
     const stableUpdates = await updates();
-    files[deep].entry.name = 'Deeper.block';
+    files[deep].entry.name = 'Deeper';
     files[deep].entry.parentId = root;
     files[intro].etag = 2;
     files[intro].blocks[0].content = text('Intro heading updated');

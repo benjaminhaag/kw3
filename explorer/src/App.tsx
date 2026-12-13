@@ -7,6 +7,7 @@ import type { ExplorerSession, ExplorerEvent } from './protocol';
 
 interface ExplorerSessionViewProps {
     session: ExplorerSession;
+    clearRequest: { directoryId: string; id: string } | null;
     refreshRevision: number;
     onNavigate: (id: string) => void;
     onEvent: (event: ExplorerEvent) => void;
@@ -14,6 +15,7 @@ interface ExplorerSessionViewProps {
 
 function ExplorerSessionView({
     session,
+    clearRequest,
     refreshRevision,
     onNavigate,
     onEvent,
@@ -71,18 +73,14 @@ function ExplorerSessionView({
     return (
         <div className="mx-auto h-dvh w-full max-w-[1000px] overflow-hidden">
             <ExplorerPage
+                key={session.directoryId}
+                clearRequest={clearRequest}
                 directoryId={session.directoryId}
                 readOnly={session.readOnly}
                 refreshRevision={refreshRevision}
                 filter={session.filter}
                 onNavigate={onNavigate}
-                onOpenEntry={(id, newTab) => {
-                    onEvent({
-                        event: 'openEntry',
-                        id,
-                        newTab,
-                    });
-                }}
+                onEvent={onEvent}
             />
 
             <Toaster
@@ -97,6 +95,8 @@ function ExplorerSessionView({
 export default function App() {
     const {
         session,
+        sessionRevision,
+        clearRequest,
         sendEvent,
         navigate,
         refreshRevision,
@@ -120,6 +120,8 @@ export default function App() {
 
     return (
         <ExplorerSessionView
+            key={sessionRevision}
+            clearRequest={clearRequest}
             session={session}
             refreshRevision={refreshRevision}
             onNavigate={navigate}

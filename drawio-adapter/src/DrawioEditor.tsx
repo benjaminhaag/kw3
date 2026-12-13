@@ -145,6 +145,10 @@ export function DrawioEditor({
                         decodeURIComponent(header)
                     );
 
+                    if (descriptor.id !== id || descriptor.type !== 'drawio') {
+                        throw new Error('Invalid diagram descriptor');
+                    }
+
                     const xml = await res.text();
 
                     const response = {

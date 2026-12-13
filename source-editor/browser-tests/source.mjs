@@ -37,7 +37,7 @@ try {
         <iframe src="/services/source-editor/?hostOrigin=${encodeURIComponent(origin)}"></iframe>`,
     }));
     await page.route(origin + '/api/files/files/' + fileId + '/content', async route => {
-        const headers = { ETag: '"' + version + '"' };
+        const headers = { 'X-File-Descriptor': encodeURIComponent(JSON.stringify({ id: fileId, type: 'cite' })), ETag: '"' + version + '"' };
         assert.equal(route.request().headers().authorization, 'Bearer test-token');
         if (route.request().method() === 'GET') return route.fulfill({ status: 200, headers, body });
         writes++;

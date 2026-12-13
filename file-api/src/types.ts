@@ -1,13 +1,17 @@
+import type { FileTypeId } from "./filetyperegistry.ts";
+
+export type EntryType = "directory" | FileTypeId;
+
 export interface EntryMetadata {
     id: string;
     name: string;
     parentId: string | null;
-    type: "file" | "directory";
+    readonly type: EntryType;
 }
 
 export interface FileDescriptor extends EntryMetadata {
+    readonly type: FileTypeId;
     restoreEpoch?: string;
-    type: "file";
     size: number;
     etag: string;
     modifiedDate: string;
@@ -20,7 +24,7 @@ export interface StoredFile {
 }
 
 export interface DirectoryDescriptor extends EntryMetadata {
-    type: "directory";
+    readonly type: "directory";
     modifiedDate: string;
 }
 

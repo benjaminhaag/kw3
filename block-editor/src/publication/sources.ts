@@ -1,6 +1,6 @@
 import { FileApiError, getEntry, loadFile } from '../fileApi';
 import { parseItemUrl } from '../itemUrl';
-import { isSourceName, sourceTitle } from './structure';
+import { sourceTitle } from './structure';
 
 export type SourceState =
     | { status: 'loading' }
@@ -167,10 +167,10 @@ export class PublicationSources {
             'no-store',
         ) as EntryWithRevision;
 
-        if (entry.type !== 'file' || !isSourceName(entry.name)) {
+        if (entry.type !== 'block') {
             return {
                 status: 'wrongType',
-                title: entry.type === 'file' ? entry.name : undefined,
+                title: entry.type !== 'directory' ? entry.name : undefined,
             };
         }
 

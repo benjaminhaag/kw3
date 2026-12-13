@@ -1,3 +1,5 @@
+import { EntryContext, directoryContext } from '@/entryContext';
+import type { ExplorerEntry, ListingStatus } from '@/components/ExplorerHost/protocol';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import {
@@ -16,6 +18,14 @@ import { toast } from 'sonner';
 export default function ExplorerPage() {
     const { id = ROOT_ID } = useParams();
     const navigate = useNavigate();
+    const [selected, setSelected] = useState<ExplorerEntry | null>(null);
+    const [status, setStatus] = useState<ListingStatus>('loading');
+    const [directory, setDirectory] = useState(id);
+    if (directory !== id) {
+        setDirectory(id);
+        setSelected(null);
+        setStatus('loading');
+    }
 
     const [createEntry, setCreateEntry] =
         useState<CreateEntryType | null>(null);
@@ -58,7 +68,7 @@ export default function ExplorerPage() {
         );
     }
 
-    function handleOpenEntry(entryId: string, newTab: boolean): void {
+    function handleOpenFile(entryId: string, newTab: boolean): void {
         if (newTab) {
             window.open(`/editor/${entryId}`, '_blank', 'noopener');
         } else {
@@ -67,48 +77,52 @@ export default function ExplorerPage() {
     }
 
     return (
-        <div className="flex h-full flex-col overflow-hidden">
-            <div className="mx-auto flex w-full max-w-[1000px] shrink-0 items-center gap-2 px-4 pt-4">
-                <NewEntryButton onCreate={entry => {
-                    if (!action.current) setCreateEntry(entry);
-                }} />
+        <EntryContext.Provider value={directoryContext(id, selected, status === 'ready')}>
+            <div className="flex h-full flex-col overflow-hidden">
+                <div className="mx-auto flex w-full max-w-[1000px] shrink-0 items-center gap-2 px-4 pt-4">
+                    <NewEntryButton onCreate={entry => {
+                        if (!action.current) setCreateEntry(entry);
+                    }} />
+                </div>
+
+                <div className="min-h-0 flex-1">
+                    <ExplorerHost
+                        directoryId={id}
+                        readOnly={false}
+                        refreshRevision={refreshRevision}
+                        onDirectoryChanged={handleDirectoryChanged}
+                        onSelect={setSelected}
+                        onStatus={setStatus}
+                        onOpenFile={handleOpenFile}
+                    />
+                </div>
+
+                {createEntry && (
+                    <CreateEntryDialog
+                        open={true}
+                        onOpenChange={open => {
+                            if (!open) {
+                                action.current?.abort();
+                                setCreateEntry(null);
+                            }
+                        }}
+                        pending={busy}
+                        onCreate={name => {
+                            void runAction(async signal => {
+                                await createEntryRequest({
+                                    ...createEntry,
+                                    name,
+                                    parentId: id,
+                                }, signal);
+
+                                signal.throwIfAborted();
+                                setCreateEntry(null);
+                                setRefreshRevision(previous => previous + 1);
+                            }, 'Failed to create entry');
+                        }}
+                    />
+                )}
             </div>
-
-            <div className="min-h-0 flex-1">
-                <ExplorerHost
-                    directoryId={id}
-                    readOnly={false}
-                    refreshRevision={refreshRevision}
-                    onDirectoryChanged={handleDirectoryChanged}
-                    onOpenEntry={handleOpenEntry}
-                />
-            </div>
-
-            {createEntry && (
-                <CreateEntryDialog
-                    open={true}
-                    onOpenChange={open => {
-                        if (!open) {
-                            action.current?.abort();
-                            setCreateEntry(null);
-                        }
-                    }}
-                    pending={busy}
-                    onCreate={name => {
-                        void runAction(async signal => {
-                            await createEntryRequest({
-                                ...createEntry,
-                                name,
-                                parentId: id,
-                            }, signal);
-
-                            signal.throwIfAborted();
-                            setCreateEntry(null);
-                            setRefreshRevision(previous => previous + 1);
-                        }, 'Failed to create entry');
-                    }}
-                />
-            )}
-        </div>
+        </EntryContext.Provider>
     );
 }

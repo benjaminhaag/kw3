@@ -100,7 +100,7 @@ export async function collectUnusedStorage(): Promise<void> {
             if (!lock.rows[0].locked) return undefined;
             const linked = await tx.execute<{ key: string }>(sql`
                 SELECT COALESCE(storage_key, id)::text AS key
-                FROM entries WHERE type = 'file' AND COALESCE(storage_key, id)::text IN (
+                FROM entries WHERE type <> 'directory' AND COALESCE(storage_key, id)::text IN (
                     SELECT value FROM jsonb_array_elements_text(${JSON.stringify(batch)}::jsonb)
                 )
             `);

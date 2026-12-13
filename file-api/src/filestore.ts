@@ -10,7 +10,7 @@ import { assertWritable, coordinated } from "./writeLocks.ts";
 import { captureMembership, recordChange } from "./changeJournal.ts";
 import { protectPublishedBlobs } from "./storageCoordination.ts";
 import { isUniqueViolation } from "./db/errors.ts";
-import { getFileType } from "./filetyperegistry.ts";
+import { getFileType, type FileTypeId } from "./filetyperegistry.ts";
 
 function createEtag(content: Buffer, epoch: string | null = null): string {
     const hash = createHash("sha256")
@@ -28,7 +28,7 @@ export function getFile(id: string): Promise<StoredFile | undefined> {
             .where(eq(entries.id, id))
             .limit(1);
         
-            if (!entry || entry.type !== "file") {
+            if (!entry || entry.type === "directory") {
                 return undefined;
             }
 
@@ -39,7 +39,7 @@ export function getFile(id: string): Promise<StoredFile | undefined> {
                     id: entry.id,
                     name: entry.name,
                     parentId: entry.parentId,
-                    type: "file",
+                    type: entry.type,
                     size: stored.length,
                     restoreEpoch: entry.restoreEpoch ?? "none",
                     etag: createEtag(stored, entry.restoreEpoch),
@@ -54,14 +54,16 @@ export function getFile(id: string): Promise<StoredFile | undefined> {
 export async function getFileRestoreEpoch(id: string) {
     const [file] = await db.select({ type: entries.type, epoch: entries.restoreEpoch })
         .from(entries).where(eq(entries.id, id));
-    return file?.type === "file" ? file.epoch : undefined;
+    return file && file.type !== "directory" ? file.epoch : undefined;
 }
 
 export async function createFile(
+    type: FileTypeId,
     name: string,
     parentId: string | null,
     content: Buffer
 ): Promise<StoredFile> {
+    if (!getFileType(type)?.template) throw new Error("INVALID_FILE_TYPE");
     const id = randomUUID();
 
     return withStagedContent(content, path => coordinated("structure", async tx => {
@@ -90,7 +92,7 @@ export async function createFile(
                     name,
                     parentId,
                     storageKey,
-                    type: "file"
+                    type
                 })
                 .returning();
 
@@ -100,7 +102,7 @@ export async function createFile(
                     id: entry.id,
                     name: entry.name,
                     parentId: entry.parentId,
-                    type: "file",
+                    type,
                     size: content.length,
                     etag,
                     modifiedDate: entry.modifiedDate.toISOString()
@@ -132,11 +134,11 @@ export async function updateFile(
             .where(eq(entries.id, id))
             .limit(1).for("update");
 
-        if (!entry || entry.type !== "file") {
+        if (!entry || entry.type === "directory") {
             throw new Error("FILE_NOT_FOUND");
         }
 
-        if (getFileType(entry.name)?.collaborative && !verifyWritePermission) {
+        if (getFileType(entry.type)?.collaborative && !verifyWritePermission) {
             throw new Error("GENERATION_REQUIRED");
         }
 
@@ -175,7 +177,7 @@ export async function updateFile(
                 id: updated.id,
                 name: updated.name,
                 parentId: updated.parentId,
-                type: "file",
+                type: entry.type,
                 size: content.length,
                 restoreEpoch: entry.restoreEpoch ?? "none",
                 etag,

@@ -19,12 +19,12 @@ export class FileExportError extends Error {
 }
 
 export async function exportFile(
-    filename: string,
+    type: string,
     content: Buffer,
     format: string,
     theme: ExportTheme
 ): Promise<FileExportResult> {
-    const fileType = getFileType(filename);
+    const fileType = getFileType(type);
 
     if (!fileType) {
         throw new FileExportError(

@@ -8,20 +8,10 @@ export const SUPPORTED_IMAGE_FORMATS: readonly string[] = [
 ];
 
 export function getFileType(
-    filename: string,
+    id: string,
     registry: FileTypeRegistry,
 ): PublicFileTypeConfig | undefined {
-    const index = filename.lastIndexOf('.');
-
-    if (index <= 0) {
-        return undefined;
-    }
-
-    const extension = filename.slice(index + 1).toLowerCase();
-
-    return Object.hasOwn(registry, extension)
-        ? registry[extension]
-        : undefined;
+    return Object.hasOwn(registry, id) ? registry[id] : undefined;
 }
 
 export function getImageExportFormat(

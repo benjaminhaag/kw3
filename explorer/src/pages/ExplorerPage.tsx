@@ -10,13 +10,12 @@ import {
     WriteLockedError,
 } from '@/api/fileApi';
 import { FolderUp } from 'lucide-react';
-import { useEffect, useRef, useState, type DragEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DragEvent } from 'react';
 import { FileExplorerEntry } from '@/components/Explorer/FileExplorerEntry';
 import { DeleteEntryDialog } from '@/components/Explorer/DeleteEntryDialog';
 import { RenameEntryDialog } from '@/components/Explorer/RenameEntryDialog';
-import { getDisplayName, getFileType } from '@/lib/fileTypes';
 import { toast } from 'sonner';
-import type { ExplorerFilter } from '@/protocol';
+import type { ExplorerEntry, ExplorerEvent, ExplorerFilter } from '@/protocol';
 import { matchesEntryFilter } from '@/lib/entryFilter';
 
 interface ExplorerPageProps {
@@ -25,7 +24,8 @@ interface ExplorerPageProps {
     refreshRevision: number;
     filter?: ExplorerFilter;
     onNavigate: (id: string) => void;
-    onOpenEntry: (id: string, newTab: boolean) => void;
+    onEvent: (event: ExplorerEvent) => void;
+    clearRequest: { directoryId: string; id: string } | null;
 }
 
 export default function ExplorerPage({
@@ -34,13 +34,13 @@ export default function ExplorerPage({
     refreshRevision,
     filter,
     onNavigate,
-    onOpenEntry,
+    onEvent,
+    clearRequest,
 }: ExplorerPageProps) {
-    const [entries, setEntries] = useState<EntryMetadata[]>([]);
-    const [parentId, setParentId] = useState<string | null>(null);
-
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const [listing, setListing] = useState<
+        | { version: number; entries: EntryMetadata[]; parentId: string | null }
+        | { version: number; error: string }
+    >();
 
     const [deleteEntry, setDeleteEntry] =
         useState<EntryMetadata | null>(null);
@@ -49,6 +49,9 @@ export default function ExplorerPage({
         useState<EntryMetadata | null>(null);
 
     const [revision, setRevision] = useState(0);
+    // Both counters only increase for the lifetime of this directory view.
+    const version = revision + refreshRevision;
+    const currentListing = listing?.version === version ? listing : undefined;
     const [mutating, setMutating] = useState(false);
     const mutation = useRef<AbortController | null>(null);
 
@@ -78,12 +81,35 @@ export default function ExplorerPage({
     const [dropTarget, setDropTarget] =
         useState<string | null>(null);
 
-    function handleActivate(entry: EntryMetadata, newTab: boolean): void {
-        if (entry.type === 'directory') {
-            onNavigate(entry.id);
-        } else {
-            onOpenEntry(entry.id, newTab);
+    const selected = useRef<ExplorerEntry | null>(null);
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const emit = useRef(onEvent);
+    useLayoutEffect(() => { emit.current = onEvent; });
+
+    const select = useCallback((entry: ExplorerEntry | null) => {
+        if (!entry && !selected.current) return;
+        // React may batch successive activations. The second must see the first.
+        selected.current = entry;
+        setSelectedId(entry?.id ?? null);
+        emit.current({ event: 'select', directoryId: id, entry });
+    }, [id]);
+
+    useLayoutEffect(() => {
+        if (clearRequest?.directoryId === id && clearRequest.id === selected.current?.id) {
+            select(null);
         }
+    }, [clearRequest, id, select]);
+
+    function handleActivate(row: EntryMetadata, immediate: boolean, newTab: boolean): void {
+        const entry = { id: row.id, type: row.type };
+        if (immediate || selected.current?.id !== entry.id) {
+            select(entry);
+            if (!immediate) return;
+        }
+        onEvent({
+            event: 'open', directoryId: id, entry,
+            ...(newTab && entry.type !== 'directory' ? { newTab: true } : {}),
+        });
     }
 
     function handleDragStart(
@@ -145,13 +171,9 @@ export default function ExplorerPage({
         await mutate(async signal => { await moveEntry(entryId, targetId, signal); }, 'Failed to move entry');
     }
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         let cancelled = false;
-
-        setLoading(true);
-        setError(null);
-        setEntries([]);
-        setParentId(null);
+        emit.current({ event: 'listingStatus', directoryId: id, status: 'loading' });
 
         Promise.all([
             listDirectory(id),
@@ -161,49 +183,59 @@ export default function ExplorerPage({
         ])
             .then(([entries, directory]) => {
                 if (!cancelled) {
-                    setEntries(entries);
-                    setParentId(directory?.parentId ?? null);
+                    setListing({ version, entries, parentId: directory?.parentId ?? null });
                 }
             })
             .catch(error => {
                 if (!cancelled) {
-                    setError(
-                        error instanceof Error
-                            ? error.message
-                            : 'Failed to load directory',
-                    );
-                }
-            })
-            .finally(() => {
-                if (!cancelled) {
-                    setLoading(false);
+                    if (error?.status === 403 || error?.status === 404) select(null);
+                    emit.current({ event: 'listingStatus', directoryId: id, status: 'error' });
+                    setListing({
+                        version,
+                        error: error instanceof Error ? error.message : 'Failed to load directory',
+                    });
                 }
             });
 
         return () => {
             cancelled = true;
         };
-    }, [id, revision, refreshRevision]);
+    }, [id, version, select]);
 
-    if (loading) {
+    useLayoutEffect(() => {
+        if (!currentListing || 'error' in currentListing) return;
+        const current = selected.current;
+        if (current && !currentListing.entries.some(entry => entry.id === current.id &&
+            entry.type === current.type && matchesEntryFilter(entry, filter))) {
+            select(null);
+        }
+        emit.current({ event: 'listingStatus', directoryId: id, status: 'ready' });
+    }, [currentListing, filter, id, select]);
+
+    if (!currentListing) {
         return <div className="p-4">Loading...</div>;
     }
 
-    if (error) {
+    if ('error' in currentListing) {
         return (
             <div className="p-4 text-red-500">
-                {error}
+                {currentListing.error}
             </div>
         );
     }
 
+    const { entries, parentId } = currentListing;
     const visibleEntries = entries.filter(
         entry => matchesEntryFilter(entry, filter),
     );
 
     return (
-        <div className="h-full overflow-auto p-4">
-            <div className="flex flex-wrap content-start gap-4">
+        <div className="h-full overflow-auto p-4" onClick={event => {
+            if (event.target === event.currentTarget) select(null);
+        }}>
+            <div className="flex flex-wrap content-start gap-4" onClick={event => {
+                if (event.target === event.currentTarget) select(null);
+            }}>
                 {id !== ROOT_ID && parentId && (
                     <button
                         type="button"
@@ -241,6 +273,7 @@ export default function ExplorerPage({
                     <FileExplorerEntry
                         key={entry.id}
                         entry={entry}
+                        selected={entry.id === selectedId}
                         readOnly={readOnly}
                         isDropTarget={dropTarget === entry.id}
                         onActivate={handleActivate}
@@ -284,10 +317,7 @@ export default function ExplorerPage({
                 <RenameEntryDialog
                     open={true}
                     pending={mutating}
-                    name={renameEntry.type === 'directory'
-                        ? renameEntry.name
-                        : getDisplayName(renameEntry.name)
-                    }
+                    name={renameEntry.name}
                     onOpenChange={open => {
                         if (!open) {
                             mutation.current?.abort();
@@ -297,19 +327,6 @@ export default function ExplorerPage({
                     onRename={async name => {
                         if (readOnly) {
                             return;
-                        }
-
-                        if (renameEntry.type === 'file') {
-                            const fileType = getFileType(renameEntry.name);
-
-                            if (
-                                fileType.hideExtension &&
-                                !name.toLowerCase().endsWith(
-                                    fileType.extension.toLowerCase(),
-                                )
-                            ) {
-                                name += fileType.extension;
-                            }
                         }
 
                         await mutate(async signal => {

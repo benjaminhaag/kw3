@@ -2,7 +2,7 @@
 export type ExplorerTheme = 'light' | 'dark';
 
 export interface ExplorerFilter {
-    extensions?: readonly string[];
+    types?: readonly string[];
     exportFormats?: readonly string[];
 }
 
@@ -35,19 +35,20 @@ export type ExplorerAction =
         directoryId: string;
     }
     | {
+        action: 'clearSelection';
+        directoryId: string;
+        id: string;
+    }
+    | {
         action: 'refresh';
     };
 
+export type ExplorerEntry = { id: string; type: string };
+export type ListingStatus = 'loading' | 'ready' | 'error';
+
 export type ExplorerEvent =
-    | {
-        event: 'ready';
-    }
-    | {
-        event: 'directoryChanged';
-        directoryId: string;
-    }
-    | {
-        event: 'openEntry';
-        id: string;
-        newTab?: boolean;
-    };
+    | { event: 'ready' }
+    | { event: 'directoryChanged'; directoryId: string; previousDirectoryId: string }
+    | { event: 'listingStatus'; directoryId: string; status: ListingStatus }
+    | { event: 'select'; directoryId: string; entry: ExplorerEntry | null }
+    | { event: 'open'; directoryId: string; entry: ExplorerEntry; newTab?: true };

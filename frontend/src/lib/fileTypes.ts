@@ -11,7 +11,7 @@ import {
 } from '@/api/fileApi';
 
 export interface FileType extends Omit<PublicFileTypeConfig, 'icon'> {
-    extension: string;
+    id: string;
     icon: LucideIcon;
 }
 
@@ -33,11 +33,10 @@ async function resolveIcon(name: string): Promise<LucideIcon> {
 let fileTypes: FileType[] = [];
 
 const defaultFileType: FileType = {
-    extension: '',
+    id: '',
     label: 'File',
     editor: null,
     icon: File,
-    hideExtension: false,
     exportFormats: [],
     defaultExportFormat: '',
 };
@@ -46,28 +45,18 @@ export async function initializeFileTypes(): Promise<void> {
     const registry = await getFileTypes();
 
     fileTypes = await Promise.all(
-      Object.entries(registry).map(async ([extension, config]) => ({
+      Object.entries(registry).map(async ([id, config]) => ({
         ...config,
-        extension: `.${extension}`,
+        id,
         icon: await resolveIcon(config.icon),
       })),
     );
 }
 
-export function getFileType(name: string): FileType {
-    return fileTypes.find(type =>
-        name.toLowerCase().endsWith(type.extension)
-    ) ?? defaultFileType;
-}
-
-export function getDisplayName(name: string): string {
-    const type = getFileType(name);
-
-    return type.hideExtension
-        ? name.slice(0, -type.extension.length)
-        : name;
+export function getFileType(id: string): FileType {
+    return fileTypes.find(type => type.id === id) ?? defaultFileType;
 }
 
 export function getRegisteredFileTypes(): readonly FileType[] {
-    return fileTypes;
+    return fileTypes.filter(type => type.id !== 'unknown');
 }

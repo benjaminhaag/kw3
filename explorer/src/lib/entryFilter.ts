@@ -11,22 +11,12 @@ export function matchesEntryFilter(
         return true;
     }
 
-    if (filter.extensions !== undefined) {
-        const name = entry.name.toLowerCase();
-
-        const matchesExtension = filter.extensions.some(
-            extension => name.endsWith(
-                `.${extension.toLowerCase()}`,
-            ),
-        );
-
-        if (!matchesExtension) {
-            return false;
-        }
+    if (filter.types && !filter.types.includes(entry.type)) {
+        return false;
     }
 
     if (filter.exportFormats !== undefined) {
-        const fileType = getFileType(entry.name);
+        const fileType = getFileType(entry.type);
 
         const matchesExportFormat = filter.exportFormats.some(
             format => fileType.exportFormats.includes(format),

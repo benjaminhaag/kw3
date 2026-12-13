@@ -10,7 +10,7 @@ export interface EntryMetadata {
     id: string;
     name: string;
     parentId: string;
-    type: 'file' | 'directory';
+    type: string;
 }
 
 export interface FileMetadata {
@@ -28,7 +28,6 @@ export interface PublicFileTypeConfig {
     label: string;
     icon: string;
     editor: string | null;
-    hideExtension: boolean;
     exportFormats: readonly string[];
     defaultExportFormat: string;
 }

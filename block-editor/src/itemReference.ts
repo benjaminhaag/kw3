@@ -2,8 +2,7 @@ import {
     DEFAULT_LINK_PROTOCOL,
     VALID_LINK_PROTOCOLS,
 } from '@blocknote/core/extensions';
-import type { EntryMetadata, FileTypeRegistry } from './fileApi';
-import { getFileType } from './itemTypes.ts';
+import type { EntryMetadata } from './fileApi';
 import { createItemUrl, parseItemUrl } from './itemUrl.ts';
 import type { ExplorerFilter } from './components/ExplorerHost/protocol';
 
@@ -12,7 +11,7 @@ export const REFERENCE_TAB = 'Reference';
 
 // Only block documents can be referenced; directories stay navigable.
 export const REFERENCE_FILTER: ExplorerFilter = {
-    extensions: ['block'],
+    types: ['block'],
 };
 
 export type ReferenceTargetProblem = 'missing' | 'unavailable';
@@ -37,10 +36,7 @@ export function normalizeLinkUrl(url: string): string {
 }
 
 export function isReferenceTarget(entry: EntryMetadata): boolean {
-    return entry.type === 'file' &&
-        REFERENCE_FILTER.extensions!.some(
-            extension => entry.name.toLowerCase().endsWith(`.${extension}`),
-        );
+    return entry.type === 'block';
 }
 
 // References point at the item ID, so renaming or moving the target keeps
@@ -51,14 +47,8 @@ export function createReferenceUrl(entry: EntryMetadata): string {
 
 export function getReferenceName(
     entry: EntryMetadata,
-    registry: FileTypeRegistry | null,
 ): string {
-    const index = entry.name.lastIndexOf('.');
-    const fileType = registry && getFileType(entry.name, registry);
-
-    return index > 0 && fileType?.hideExtension !== false
-        ? entry.name.slice(0, index)
-        : entry.name;
+    return entry.name;
 }
 
 // Text the user selected or typed wins; otherwise the link shows the name of

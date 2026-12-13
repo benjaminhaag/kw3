@@ -1,3 +1,5 @@
+import { getEntry } from './fileApi';
+import { useItemContext } from './ItemContext';
 import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from '@blocknote/core/extensions';
 import {
   getDefaultReactSlashMenuItems,
@@ -43,10 +45,23 @@ export function EditorSlashMenu() {
     requestAnimationFrame(() => editor.prosemirrorView?.focus());
   }
 
-  function insertCitation(selectedId: string) {
+  const { accessToken } = useItemContext();
+
+  async function insertCitation(selectedId: string, signal: AbortSignal): Promise<boolean> {
+    try {
+      const entry = await getEntry(selectedId, accessToken, signal, 'no-store');
+      if (signal.aborted) return false;
+      if (entry.id !== selectedId || entry.type !== 'cite') {
+        setPickerError('Only sources can be cited.');
+        return false;
+      }
+    } catch {
+      if (!signal.aborted) setPickerError('The selected source is not available.');
+      return false;
+    }
     const view = editor.prosemirrorView;
     const fileId = citationId(selectedId);
-    if (!view || !position || !fileId || !editor.isEditable) return;
+    if (!view || !position || !fileId || !editor.isEditable) return false;
     const sync = ySyncPluginKey.getState(view.state);
     const offset = sync?.binding && relativePositionToAbsolutePosition(
         sync.doc, sync.type, position, sync.binding.mapping,
@@ -54,13 +69,13 @@ export function EditorSlashMenu() {
     const nodeType = view.state.schema.nodes.citation;
     if (typeof offset !== 'number') {
         setPickerError('The insertion position is no longer available.');
-        return;
+        return false;
     }
     const target = view.state.doc.resolve(offset);
     const index = target.index();
     if (!target.parent.inlineContent || !target.parent.canReplaceWith(index, index, nodeType)) {
         setPickerError('This position cannot contain a citation.');
-        return;
+        return false;
     }
     const undoManager = yUndoPluginKey.getState(view.state)?.undoManager;
     undoManager?.stopCapturing();
@@ -70,6 +85,7 @@ export function EditorSlashMenu() {
         .scrollIntoView());
     undoManager?.stopCapturing();
     closePicker();
+    return true;
   }
 
   return (

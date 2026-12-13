@@ -8,7 +8,6 @@ import { eq, sql } from "drizzle-orm";
 import { assertWritable, coordinated } from "./writeLocks.ts";
 import { captureMembership, recordChange } from "./changeJournal.ts";
 import { ArchiveError, MAX_ARCHIVE_ENTRIES } from "./archiveSnapshot.ts";
-import { changesCollaborativeType } from "./filetyperegistry.ts";
 
 export async function getEntry(
     id: string
@@ -53,10 +52,6 @@ export function updateEntry(id: string, changes: EntryChanges): Promise<EntryMet
         const [entry] = await tx.select().from(entries).where(eq(entries.id, id));
         if (!entry) {
             throw new Error("ENTRY_NOT_FOUND");
-        }
-        if (entry.type === "file" && changes.name !== undefined &&
-            changesCollaborativeType(entry.name, changes.name)) {
-            throw new Error("FILE_TYPE_CHANGE");
         }
         const parentId = changes.parentId === undefined
             ? entry.parentId
@@ -124,9 +119,6 @@ export async function copyEntry(id: string, parentId: string | null, name?: stri
         return await coordinated("structure", async tx => {
             const [source] = await tx.select().from(entries).where(eq(entries.id, id));
             if (!source) throw new Error("ENTRY_NOT_FOUND");
-            if (source.type === "file" && name !== undefined && changesCollaborativeType(source.name, name)) {
-                throw new Error("FILE_TYPE_CHANGE");
-            }
             if (parentId !== null) {
                 const [parent] = await tx.select().from(entries).where(eq(entries.id, parentId));
                 if (parent?.type !== "directory") throw new Error("PARENT_NOT_FOUND");
@@ -152,7 +144,7 @@ export async function copyEntry(id: string, parentId: string | null, name?: stri
                     INSERT INTO entries (id, name, parent_id, type, storage_key)
                     SELECT t.new_id, CASE WHEN t.id = ${id} THEN ${name ?? source.name} ELSE t.name END,
                         CASE WHEN t.id = ${id} THEN ${parentId}::uuid ELSE p.new_id END,
-                        t.type, CASE WHEN t.type = 'file' THEN COALESCE(t.storage_key, t.id) ELSE NULL END
+                        t.type, CASE WHEN t.type <> 'directory' THEN COALESCE(t.storage_key, t.id) ELSE NULL END
                     FROM tree t LEFT JOIN tree p ON p.id = t.parent_id
                     RETURNING id, name, parent_id AS "parentId", type
                 )

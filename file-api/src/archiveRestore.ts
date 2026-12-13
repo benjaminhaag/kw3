@@ -1,10 +1,12 @@
+import type { EntryType } from "./types.ts";
+import { getFileType } from "./filetyperegistry.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readFile } from "node:fs/promises";
 import type { Readable } from "node:stream";
 import { eq, sql } from "drizzle-orm";
 import { withZipMembers } from "./archiveInput.ts";
-import { ArchiveError, decodeCursor, MAX_ARCHIVE_ENTRIES, ROOT_ID } from "./archiveSnapshot.ts";
+import { ArchiveError, BACKUP_VERSION, decodeCursor, MAX_ARCHIVE_ENTRIES, ROOT_ID } from "./archiveSnapshot.ts";
 import { captureMembership, recordChange } from "./changeJournal.ts";
 import { entries, restoreState } from "./db/schema.ts";
 import { db } from "./db/index.ts";
@@ -16,7 +18,7 @@ type Metadata = {
     id: string;
     parentId: string | null;
     name: string;
-    type: "file" | "directory";
+    type: EntryType;
     modifiedDate: string;
 };
 type StagedEntry = Metadata & { content: string | null };
@@ -47,7 +49,7 @@ function sortedTree(tree: Map<string, Metadata>, scope: string): Metadata[] {
         visiting.delete(entry.id);
         if (totalDepth > 128) throw invalid();
         depths.set(entry.id, totalDepth);
-        const key = JSON.stringify([entry.parentId, entry.name]);
+        const key = JSON.stringify([entry.parentId, entry.name, entry.type]);
         if (siblings.has(key)) throw conflict("RESTORE_NAME_CONFLICT");
         siblings.add(key);
         ordered.push(entry);
@@ -75,7 +77,7 @@ export async function restoreZip(
         }
 
         const manifest = await json("manifest.json");
-        if (!manifest || manifest.formatVersion !== 1 || manifest.scope !== scope ||
+        if (!manifest || manifest.formatVersion !== BACKUP_VERSION || manifest.scope !== scope ||
             !validId(manifest.sourceId) || !validId(manifest.backupId) ||
             typeof manifest.createdAt !== "string" || !Number.isFinite(Date.parse(manifest.createdAt)) ||
             !["full", "delta"].includes(manifest.type) || typeof manifest.toCursor !== "string") {
@@ -97,7 +99,7 @@ export async function restoreZip(
         for (const value of values) {
             if (!value || !validId(value.id) || incoming.has(value.id) ||
                 (value.parentId !== null && !validId(value.parentId)) ||
-                !["file", "directory"].includes(value.type) ||
+                (value.type !== "directory" && !getFileType(value.type)) ||
                 typeof value.name !== "string" || !value.name.trim() || value.name.includes("\0") ||
                 typeof value.modifiedDate !== "string" ||
                 !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3,6}Z$/.test(value.modifiedDate) ||
@@ -106,7 +108,7 @@ export async function restoreZip(
                 throw invalid();
             }
             let content = null;
-            if (value.type === "file") {
+            if (value.type !== "directory") {
                 const path = `content/${value.id}`;
                 const member = members.get(path);
                 if (value.contentPath !== path || !member || member.directory || member.size !== value.size ||
@@ -210,7 +212,12 @@ export async function restoreZip(
                 }
                 const final = new Map(full ? [] : existing);
                 for (const id of tombstones.keys()) final.delete(id);
-                for (const [id, entry] of incoming) final.set(id, entry);
+                for (const [id, entry] of incoming) {
+                    if (existing.has(id) && existing.get(id)!.type !== entry.type) {
+                        throw conflict("RESTORE_TYPE_CONFLICT");
+                    }
+                    final.set(id, entry);
+                }
                 if (final.size > MAX_ARCHIVE_ENTRIES) throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");
                 const ordered = sortedTree(final, scope);
                 const added = [...incoming.keys()].filter(id => !existing.has(id));

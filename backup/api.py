@@ -81,11 +81,18 @@ class Api:
         return send(Request(self.url + route, data=data, headers=headers))
 
 
+class UnsupportedFormat(ValueError):
+    pass
+
+
 def manifest(path):
     with ZipFile(path) as archive:
         if archive.getinfo("manifest.json").file_size > 1048576:
             raise ValueError("Backup manifest is too large.")
-        return json.loads(archive.read("manifest.json"))
+        info = json.loads(archive.read("manifest.json"))
+        if info.get("formatVersion") != 2:
+            raise UnsupportedFormat(f"Unsupported backup format in {path}. A new v2 Full is required.")
+        return info
 
 
 def archives(api):
@@ -97,7 +104,7 @@ def archives(api):
             continue
         try:
             info = manifest(path)
-        except (KeyError, BadZipFile):
+        except (KeyError, BadZipFile, UnsupportedFormat):
             continue
         if info.get("scope") == api.scope and info.get("type") in ("full", "delta"):
             result.append((info["createdAt"], path, info))

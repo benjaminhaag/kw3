@@ -2,7 +2,7 @@ import { type DragEvent } from 'react';
 import { Link } from 'react-router';
 import { Folder, Pencil, Trash2 } from 'lucide-react';
 import { type EntryMetadata } from '@/api/fileApi';
-import { getDisplayName, getFileType } from '@/lib/fileTypes';
+import { getFileType } from '@/lib/fileTypes';
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '../ui/context-menu';
 
 interface FileExplorerEntryProps {
@@ -33,11 +33,9 @@ export function FileExplorerEntry({
 
     const Icon = isDirectory
         ? Folder
-        : getFileType(entry.name).icon;
+        : getFileType(entry.type).icon;
 
-    const displayName = isDirectory
-        ? entry.name
-        : getDisplayName(entry.name);
+    const displayName = entry.name;
 
     return (
         <ContextMenu>
@@ -73,7 +71,7 @@ export function FileExplorerEntry({
                                 : undefined
                             }
                         >
-                            <Icon size={64} strokeWidth={1.2} />
+                            <Icon aria-label={isDirectory ? "Folder" : getFileType(entry.type).label} size={64} strokeWidth={1.2} />
 
                             <span className="w-full break-all text-center text-sm">
                                 {displayName}

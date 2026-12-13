@@ -35,11 +35,11 @@ export default function EditorPage() {
     if (error) return <div>{error}</div>;
     if (!entry || entry.id !== id) return <div>Loading...</div>;
 
-    if (entry.type !== 'file') {
+    if (entry.type === 'directory') {
         return <div>Not a file</div>;
     }
 
-    const fileType = getFileType(entry.name);
+    const fileType = getFileType(entry.type);
 
     if (!fileType.editor) {
         return <div>No editor available</div>;

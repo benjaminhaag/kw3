@@ -9,7 +9,7 @@ import {
     registerGeneration,
     verifyInitialSync,
 } from '../src/generation.ts';
-import { documentTypeFromName, serializePublication } from '../src/publication.ts';
+import { isDocumentType, serializePublication } from '../src/publication.ts';
 
 const source = (n: number) => `fae8d3f0-8543-590e-9c5b-e550ddfbb37${n}`;
 const example = [
@@ -26,11 +26,11 @@ const example = [
     ] },
 ];
 
-test('document type follows the final file extension', () => {
-    assert.equal(documentTypeFromName('Book.publication'), 'publication');
-    assert.equal(documentTypeFromName('Notes.BLOCK'), 'block');
-    assert.equal(documentTypeFromName('Book.publication.cite'), undefined);
-    assert.equal(documentTypeFromName('publication'), undefined);
+test('only explicit collaborative types are valid', () => {
+    assert.equal(isDocumentType('publication'), true);
+    assert.equal(isDocumentType('block'), true);
+    assert.equal(isDocumentType('Book.publication'), false);
+    assert.equal(isDocumentType('cite'), false);
 });
 
 test('publication structure round-trips without content, names or levels', () => {

@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
-import { getTemplateFilename } from "./filetyperegistry.ts";
+import { getFileType } from "./filetyperegistry.ts";
 
 export async function loadTemplate(
-    template: string
+    type: string
 ): Promise<Buffer> {
-    const filename = getTemplateFilename(template);
+    const filename = getFileType(type)?.template;
 
     if (!filename) {
         throw new Error("TEMPLATE_NOT_FOUND");

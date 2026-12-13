@@ -2,7 +2,7 @@ import { CITATION_FILTER } from '../citationMetadata';
 import { ExplorerPicker } from './ExplorerPicker';
 
 export function CitationPicker({ select, cancel, error }: {
-    select: (id: string) => void;
+    select: (id: string, signal: AbortSignal) => Promise<boolean>;
     cancel: () => void;
     error: string;
 }) {

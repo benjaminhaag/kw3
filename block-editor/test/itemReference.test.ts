@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { EntryMetadata, FileTypeRegistry } from '../src/fileApi.ts';
+import type { EntryMetadata } from '../src/fileApi.ts';
 import {
     createReferenceUrl,
     describeReferenceTargetProblem,
@@ -19,24 +19,8 @@ const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
 const PARENT = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 
 function entry(overrides: Partial<EntryMetadata> = {}): EntryMetadata {
-    return { id: ID, name: 'Guide.block', parentId: PARENT, type: 'file', ...overrides };
+    return { id: ID, name: 'Guide.block', parentId: PARENT, type: 'block', ...overrides };
 }
-
-function fileType(hideExtension: boolean) {
-    return {
-        label: 'Type',
-        icon: 'file',
-        editor: null,
-        hideExtension,
-        exportFormats: [],
-        defaultExportFormat: '',
-    };
-}
-
-const registry: FileTypeRegistry = {
-    block: fileType(true),
-    txt: fileType(false),
-};
 
 test('the dialog opens on the Reference tab unless a URL link is edited', () => {
     assert.equal(getLinkDialogTab(''), REFERENCE_TAB);
@@ -56,7 +40,7 @@ test('the Link tab keeps BlockNote URL handling and leaves references intact', (
 test('only block documents can be referenced', () => {
     assert.equal(isReferenceTarget(entry()), true);
     assert.equal(isReferenceTarget(entry({ name: 'GUIDE.BLOCK' })), true);
-    assert.equal(isReferenceTarget(entry({ name: 'Diagram.drawio' })), false);
+    assert.equal(isReferenceTarget(entry({ name: 'Diagram.block', type: 'drawio' })), false);
     assert.equal(isReferenceTarget(entry({ name: 'Folder.block', type: 'directory' })), false);
 });
 
@@ -70,10 +54,10 @@ test('references use the item ID and survive renaming or moving the target', () 
 });
 
 test('the link text defaults to the document name', () => {
-    assert.equal(getReferenceName(entry(), registry), 'Guide');
-    assert.equal(getReferenceName(entry(), null), 'Guide');
-    assert.equal(getReferenceName(entry({ name: 'notes.txt' }), registry), 'notes.txt');
-    assert.equal(getReferenceName(entry({ name: 'README' }), registry), 'README');
+    assert.equal(getReferenceName(entry()), 'Guide.block');
+    assert.equal(getReferenceName(entry({ name: 'Guide.cite' })), 'Guide.cite');
+    assert.equal(getReferenceName(entry({ name: 'notes.txt' })), 'notes.txt');
+    assert.equal(getReferenceName(entry({ name: 'README' })), 'README');
 
     assert.equal(getReferenceText('', 'Guide'), 'Guide');
     assert.equal(getReferenceText('   ', 'Guide'), 'Guide');

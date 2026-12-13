@@ -115,7 +115,8 @@ export async function listDirectory(
             )
             .orderBy(
                 sql`CASE WHEN ${entries.type} = 'directory' THEN 0 ELSE 1 END`,
-                asc(entries.name)
+                asc(entries.name),
+                asc(entries.type)
             );
     });
 }

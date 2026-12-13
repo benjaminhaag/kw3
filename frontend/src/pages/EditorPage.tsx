@@ -1,3 +1,4 @@
+import { EntryContext } from '@/entryContext';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { getEntry, type EntryMetadata } from '@/api/fileApi';
@@ -35,22 +36,27 @@ export default function EditorPage() {
     if (error) return <div>{error}</div>;
     if (!entry || entry.id !== id) return <div>Loading...</div>;
 
-    if (entry.type !== 'file') {
+    if (entry.type === 'directory') {
         return <div>Not a file</div>;
     }
 
-    const fileType = getFileType(entry.name);
+    const fileType = getFileType(entry.type);
 
     if (!fileType.editor) {
         return <div>No editor available</div>;
     }
 
     return (
-        <EditorHost
-            key={id}
-            id={id}
-            url={fileType.editor}
-            guardChanges={/\.(block|publication|drawio|cite)$/i.test(entry.name)}
-        />
+        <EntryContext.Provider value={{
+            directoryId: entry.parentId, selected: null, entry: { id, type: entry.type },
+            verified: true, readOnly: false,
+        }}>
+            <EditorHost
+                key={id}
+                id={id}
+                url={fileType.editor}
+                guardChanges={['block', 'publication', 'drawio', 'cite'].includes(entry.type)}
+            />
+        </EntryContext.Provider>
     );
 }
