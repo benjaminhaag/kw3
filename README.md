@@ -1,6 +1,6 @@
 # Knowledge Workspace 3
 
-[Backup and restore](backup/README.md)
+[Backup and restore](backup/README.md) · [Metadata API and storage](file-api/METADATA.md)
 
 This version is built on top of nodejs 26 (current LTS as of Dec 2026)
 
@@ -48,6 +48,21 @@ registry IDs. See [Explorer selection and navigation](#explorer-selection-and-na
 4. Replace the backup scripts and make a [new full backup](backup/README.md)
    for each scope before enabling incremental jobs. An older archive cannot
    roll back this upgrade. Restore both offline copies with the old release if needed.
+
+## Metadata upgrade
+
+Deploy the File API, clients and backup scripts together after a consistent
+offline backup of PostgreSQL and the file volume. Drizzle migration
+`0006_entry_metadata` preserves the existing entries, timestamps, journal
+revisions and blobs. It initializes empty metadata and replaces the backup
+lineage. Create a **new v3 full backup per scope** before resuming incremental
+jobs. See [the upgrade instructions](backup/README.md).
+
+Every JSON entry descriptor includes nullable `title`. Use the separate
+[metadata endpoints](file-api/METADATA.md) for descriptions, tags and typed
+fields. A publication resolves `layout` to `article` until explicitly set.
+Layouts do not change rendering. Citation keys and internal link text are
+independent of these attributes.
 
 ## Explorer selection and navigation
 
@@ -143,7 +158,7 @@ Publication mode is the regular BlockNote editor with two block types. A
 section (`publicationHeading`) is a collapsible heading whose level follows its
 depth. A block import (`blockImport`, `props.fileId`) is a collapsible leaf
 that shows one block document read-only. Both titles are inline text and edited
-in place. An import with an empty or blank title shows the complete source filename. In the file, titles are stored as `props.title`, so a
+in place. An import with an empty or blank override shows the source's generic title when available, otherwise its complete name. In the file, titles are stored as `props.title`, so a
 publication stores only structure, titles, file IDs and title overrides with
 BlockNote block IDs. It never stores imported content, source names, heading
 levels or collapse state. Empty paragraphs are BlockNote's input lines: new

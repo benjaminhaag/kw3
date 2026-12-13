@@ -1,21 +1,34 @@
 # Backup and restore
 
-## Format 2
+## Format 3
 
 After migration, run `python3 backup/backup.py` once for **each scope**.
 Use the same backup location for subsequent incremental runs. Archive
 discovery skips unsupported versions. Explicit restore rejects them. Store
-old archives separately. No version 1 cursor or chain can be continued.
+old archives separately. Neither version 1 nor version 2 cursors, deltas or full backups can be used.
 
-The manifest carries `formatVersion: 2`. Each record in `entries.json` has the
+The manifest carries `formatVersion: 3`. Each record in `entries.json` has the
 exact stored name and its immutable `type`, including `directory` or `unknown`.
-Cursor version 2 starts a fresh lineage. The upgrade rotates the source ID
+Cursor version 3 starts a fresh lineage. The upgrade rotates the source ID
 and invalidates previous restore lineages while retaining local journal
 revisions, scope overlap checks and full replacement confirmation.
 Use `--confirm-full` when intentionally replacing an existing chain. Even
 with confirmation a type change on an existing UUID fails with HTTP 409
 (`RESTORE_TYPE_CONFLICT`). Invalid types and unsupported formats fail with
 HTTP 400. Neither failure applies the archive.
+
+Each record also contains `title`, `description`, `tags` and the explicit
+`metadata` object. Restore validates these against the current registry and
+replaces all four, including empty values. It generates fresh local metadata
+revisions. Definitions, resolved defaults and validators are excluded.
+A metadata-only delta includes the full changed entry and its blob. Applying
+it has the same restore epoch and collaboration effects as any file restore.
+
+The archive-wide 1 GiB limit applies to `entries.json` together with the other
+members. The separate 16 MiB entries limit is gone. The File API stages
+metadata on disk and processes one record at a time. Allow temporary disk
+space for the ZIP, uncompressed members and staged records. Individual blobs
+still have a 50 MiB limit. Existing entry-count, journal and timeout limits apply.
 
 ## Running the scripts
 

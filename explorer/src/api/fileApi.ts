@@ -17,6 +17,7 @@ export const ROOT_ID = '00000000-0000-0000-0000-000000000000';
 export interface EntryMetadata {
   id: string;
   name: string;
+  title: string | null;
   parentId: string;
   type: string;
 }
@@ -168,7 +169,17 @@ export function renameEntry(
     });
 }
 
+type FieldBase = { key: string; label: string; description?: string; required?: boolean };
+export type MetadataField = FieldBase & (
+    | { type: 'string' | 'text'; default?: string; minLength?: number; maxLength?: number }
+    | { type: 'select'; default?: string; options: { value: string; label: string }[] }
+    | { type: 'number'; default?: number; min?: number; max?: number }
+    | { type: 'boolean'; default?: boolean }
+    | { type: 'date'; default?: string }
+);
+
 export interface PublicFileTypeConfig {
+    metadataFields?: readonly MetadataField[];
     label: string;
     icon: string;
     editor: string | null;

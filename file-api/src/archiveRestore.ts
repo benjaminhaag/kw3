@@ -1,3 +1,5 @@
+import { entryObjects, loadMetadata, stageMetadata, validateArchiveMetadata } from "./archiveEntries.ts";
+import { replaceMetadata } from "./metadataStore.ts";
 import type { EntryType } from "./types.ts";
 import { getFileType } from "./filetyperegistry.ts";
 import { createHash, randomUUID } from "node:crypto";
@@ -21,7 +23,7 @@ type Metadata = {
     type: EntryType;
     modifiedDate: string;
 };
-type StagedEntry = Metadata & { content: string | null };
+type StagedEntry = Metadata & { content: string | null; stagedMetadata?: string };
 type Tombstone = { id: string; type: "delete" | "remove_from_scope" };
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const validId = (value: unknown): value is string => typeof value === "string" && uuid.test(value) && value !== ROOT_ID;
@@ -89,14 +91,18 @@ export async function restoreZip(
             (!full && typeof manifest.fromCursor !== "string")) throw invalid();
         const from = full ? null : decodeCursor(manifest.fromCursor, scope);
         if (from && (from.sourceId !== to.sourceId || BigInt(from.revision) > BigInt(to.revision))) throw invalid();
-        const values = await json("entries.json");
+        const memberList = members.get("entries.json");
+        if (!memberList || memberList.directory) throw invalid();
+        consumed.add("entries.json");
         const journal = full ? [] : await json("journal.json");
-        if (!Array.isArray(values) || !Array.isArray(journal) ||
-            values.length + journal.length > MAX_ARCHIVE_ENTRIES ||
-            (from?.revision === to.revision && (values.length > 0 || journal.length > 0))) throw invalid();
+        if (!Array.isArray(journal) || journal.length > MAX_ARCHIVE_ENTRIES ||
+            (from?.revision === to.revision && journal.length)) throw invalid();
         const incoming = new Map<string, StagedEntry>();
         const tombstones = new Map<string, Tombstone>();
-        for (const value of values) {
+        for await (const value of entryObjects(memberList.stagedPath, signal)) {
+            if (from?.revision === to.revision || incoming.size + journal.length >= MAX_ARCHIVE_ENTRIES ||
+                Object.keys(value).some(key => !["id", "parentId", "name", "modifiedDate", "type",
+                    "contentPath", "size", "sha256", "title", "description", "tags", "metadata"].includes(key))) throw invalid();
             if (!value || !validId(value.id) || incoming.has(value.id) ||
                 (value.parentId !== null && !validId(value.parentId)) ||
                 (value.type !== "directory" && !getFileType(value.type)) ||
@@ -107,6 +113,9 @@ export async function restoreZip(
             if (new Date(value.modifiedDate).toISOString().slice(0, 19) !== value.modifiedDate.slice(0, 19)) {
                 throw invalid();
             }
+            const { title, description, tags, metadata } = value;
+            const data = validateArchiveMetadata(value.type, { title, description, tags, metadata });
+            const stagedMetadata = await stageMetadata(memberList.stagedPath + "." + value.id, data);
             let content = null;
             if (value.type !== "directory") {
                 const path = `content/${value.id}`;
@@ -123,7 +132,7 @@ export async function restoreZip(
             }
             incoming.set(value.id, {
                 id: value.id, parentId: value.parentId, name: value.name,
-                type: value.type, modifiedDate: value.modifiedDate, content
+                type: value.type, modifiedDate: value.modifiedDate, content, stagedMetadata
             });
         }
         for (const value of journal) {
@@ -262,12 +271,13 @@ export async function restoreZip(
                     if (!staged) continue;
                     signal.throwIfAborted();
                     const values = {
-                        ...entry,
+                        id: entry.id, type: entry.type, parentId: entry.parentId, name: entry.name,
                         modifiedDate: sql`${staged.modifiedDate}::timestamptz`,
                         storageKey: staged.content ? await publishStagedContent(staged.content) : null,
                         restoreEpoch: staged.content ? randomUUID() : null
                     };
                     await tx.insert(entries).values(values).onConflictDoUpdate({ target: entries.id, set: values });
+                    await replaceMetadata(tx, entry.id, entry.type, await loadMetadata(staged.stagedMetadata, signal));
                 }
                 await tx.execute(sql`
                     DELETE FROM entries WHERE id IN (

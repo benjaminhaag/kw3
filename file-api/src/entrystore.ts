@@ -1,3 +1,4 @@
+import { hasExplicitMetadata, readMetadata, replaceMetadata } from "./metadataStore.ts";
 import { getFile } from "./filestore.ts";
 import { getDirectory } from "./dirstore.ts";
 import type { EntryDescriptor, EntryMetadata } from "./types.ts";
@@ -72,6 +73,7 @@ export function updateEntry(id: string, changes: EntryChanges): Promise<EntryMet
             return {
                 id: updated.id,
                 name: updated.name,
+                title: updated.title,
                 parentId: updated.parentId,
                 type: updated.type
             };
@@ -133,7 +135,7 @@ export async function copyEntry(id: string, parentId: string | null, name?: stri
                 SELECT id FROM tree LIMIT ${MAX_ARCHIVE_ENTRIES + 1}
             `);
             if (count.rows.length > MAX_ARCHIVE_ENTRIES) throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");
-            const result = await tx.execute<Pick<EntryMetadata, "id" | "name" | "parentId" | "type">>(sql`
+            const result = await tx.execute<Omit<EntryMetadata, "title"> & { sourceId: string; populated: boolean }>(sql`
                 WITH RECURSIVE tree AS (
                     SELECT id, parent_id, name, type, storage_key, gen_random_uuid() AS new_id
                     FROM entries WHERE id = ${id}
@@ -148,9 +150,20 @@ export async function copyEntry(id: string, parentId: string | null, name?: stri
                     FROM tree t LEFT JOIN tree p ON p.id = t.parent_id
                     RETURNING id, name, parent_id AS "parentId", type
                 )
-                SELECT i.* FROM inserted i JOIN tree t ON t.new_id = i.id WHERE t.id = ${id}
+                SELECT i.*, t.id AS "sourceId", ${hasExplicitMetadata(sql`original`)} AS populated
+                FROM inserted i JOIN tree t ON t.new_id = i.id JOIN entries original ON original.id = t.id
             `);
-            const copy = result.rows[0];
+            let copy: EntryMetadata | undefined;
+            for (const { sourceId, populated, ...entry } of result.rows) {
+                if (!populated) {
+                    if (sourceId === source.id) copy = { ...entry, title: null };
+                    continue;
+                }
+                const data = await readMetadata(tx, sourceId, entry.type);
+                await replaceMetadata(tx, entry.id, entry.type, data);
+                if (sourceId === source.id) copy = { ...entry, title: data.title };
+            }
+            if (!copy) throw new Error("ENTRY_NOT_FOUND");
             await recordChange(tx, [], await captureMembership(tx, copy.id, true), copy.id);
             return copy;
         }, true);

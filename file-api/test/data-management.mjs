@@ -20,7 +20,7 @@ if (!phase) {
     const directory = await mkdtemp(join(tmpdir(), "kw3-data-test-"));
     await admin.connect();
     try {
-        for (const step of ["source", "target", "partial"]) {
+        for (const step of ["source", "target", "partial", "metadata"]) {
             const name = `kw3_test_${randomUUID().replaceAll("-", "")}`;
             await admin.query(`CREATE DATABASE "${name}"`);
             try {
@@ -158,6 +158,9 @@ async function checkHttp(fileId) {
         const types = await registry.json();
         assert.equal(types.cite.editor, process.env.SOURCE_EDITOR_URL);
         assert.equal(types.unknown.editor, null);
+        const [layout] = types.publication.metadataFields;
+        assert.equal(layout.default, "article");
+        assert.deepEqual(layout.options.map(o => o.value), ["article", "blog", "report", "book"]);
         assert.deepEqual(types.drawio.exportFormats, ["svg"]);
         assert.doesNotMatch(JSON.stringify(types), /hideExtension|template|providerUrl/);
         const full = await call(`/files/${ROOT_ID}/backup`, user);
@@ -184,6 +187,12 @@ async function checkHttp(fileId) {
         assert.equal((await call(`/write-locks/${id}`, user, { method: "DELETE" })).status, 404);
         const read = await call(`/files/${fileId}/content`, user);
         assert.equal(read.status, 200);
+        const locked = "/files/" + fileId + "/metadata";
+        const lockedMatch = (await call(locked, user)).headers.get("etag");
+        const lockedResult = await call(locked, user, { method: "PATCH", body: '{"title":"locked"}',
+            headers: { "Content-Type": "application/json", "If-Match": lockedMatch } });
+        assert.equal(lockedResult.status, 423);
+        assert.deepEqual(await lockedResult.json(), { code: "WRITE_LOCKED", reason: "backup" });
         const blocked = await call(`/files/${fileId}/content`, user, {
             method: "PUT", headers: { "Content-Type": "application/octet-stream", "If-Match": read.headers.get("ETag") },
             body: Buffer.from("blocked")
@@ -215,14 +224,45 @@ async function checkHttp(fileId) {
         const path = "/files/" + sourceId;
         assert.equal((await send(path, { name: "bad", type: "drawio" }, "PATCH")).status, 400);
         assert.equal((await send(path + "/copy", { parentId: ROOT_ID, type: "block" })).status, 400);
+        const metadata = path + "/metadata";
+        const root = "/files/" + ROOT_ID + "/metadata";
+        const blank = { title: null, description: null, tags: [], metadata: {}, effectiveMetadata: {} };
+        assert.deepEqual(await (await call(root, user)).json(), blank);
+        assert.equal((await send(root, {}, "PATCH")).status, 403);
+        assert.equal((await call(metadata)).status, 401);
+        assert.equal((await call("/files/" + randomUUID() + "/metadata", user)).status, 404);
+        const base = await call(metadata, user);
+        assert.equal(base.headers.get("cache-control"), "no-store");
+        const match = base.headers.get("etag");
+        assert.match(match, /^"[0-9a-f]{64}"$/);
+        assert.deepEqual(await base.json(), blank);
+        const patch = (body, etag = match, media = "application/json") => call(metadata, user, {
+            method: "PATCH", headers: { "Content-Type": media, "If-Match": etag }, body: JSON.stringify(body)
+        });
+        assert.equal((await send(metadata, {}, "PATCH")).status, 428);
+        assert.equal((await patch({}, "*")).status, 400);
+        assert.equal((await patch({}, "W/" + match)).status, 400);
+        assert.equal((await patch({}, match, "text/plain")).status, 415);
+        assert.equal((await patch([])).status, 400);
+        const invalid = await patch({ title: "never", metadata: { layout: "book" } });
+        assert.equal(invalid.status, 422);
+        assert.equal((await invalid.json()).field, "metadata.layout");
+        const title = "z".repeat(90000);
+        const result = await patch({ title, tags: ["A", "A"] });
+        assert.equal(result.status, 200);
+        assert.notEqual(result.headers.get("etag"), match);
+        assert.deepEqual(await result.json(), { ...blank, title, tags: ["A"] });
+        assert.equal((await patch({})).status, 412);
         const initial = await call(`/files/${sourceId}/content`, user);
         const descriptor = JSON.parse(decodeURIComponent(initial.headers.get("X-File-Descriptor")));
         assert.equal(descriptor.type, "cite");
         assert.equal(descriptor.name, name);
+        assert.equal("title" in descriptor, false);
         assert.equal((await initial.json()).formatVersion, 1);
         assert.equal((await send(path, { name: "Template.drawio" }, "PATCH")).status, 200);
         const renamed = await (await call(path, user)).json();
         assert.equal(renamed.type, "cite");
+        assert.equal(renamed.title, title);
         assert.equal(renamed.name, "Template.drawio");
         assert.equal(renamed.etag, descriptor.etag);
         const update = {
@@ -233,6 +273,7 @@ async function checkHttp(fileId) {
         const saved = await call(`/files/${sourceId}/content`, user, update);
         assert.equal(saved.status, 200);
         assert.equal((await saved.json()).type, "cite");
+        assert.equal((await call(metadata, user)).headers.get("etag"), result.headers.get("etag"));
         assert.equal((await call(`/files/${sourceId}/content`, user, { ...update, body: sourceDraft })).status, 412);
         assert.deepEqual(Buffer.from(await (await call(`/files/${sourceId}/content`, user)).arrayBuffer()), sourceEdited);
         console.log("HTTP: authenticated backup and restore, lease ownership and exact 423 contract passed");
@@ -291,6 +332,8 @@ async function checkLegacyMigration() {
         assert.ok(children.some(e => e.type === "cite" && e.name === "A.v2"));
         assert.ok(children.some(e => e.type === "unknown" && e.name === ".cite"));
         assert.equal((await getFile(id)).descriptor.type, "unknown");
+        const { getMetadata, patchMetadata } = await import("../src/metadataStore.ts");
+        assert.equal((await patchMetadata(id, (await getMetadata(id)).etag, { title: "Unknown" })).data.title, "Unknown");
         await deleteEntry(folder, true);
         await migrate(db, { migrationsFolder: "./drizzle" });
         assert.equal((await getFile(id)).content.toString(), "legacy");
@@ -306,12 +349,12 @@ async function checkBackupTypes() {
     const archive = await snapshot(ROOT_ID);
     const manifest = JSON.parse(await zipMember(archive, "manifest.json"));
     const [entry] = JSON.parse(await zipMember(archive, "entries.json"));
-    assert.equal(manifest.formatVersion, 2);
+    assert.equal(manifest.formatVersion, 3);
     assert.equal(entry.name, "Source.block");
     assert.equal(entry.type, "cite");
     const old = JSON.parse(Buffer.from(manifest.toCursor, "base64url"));
-    assert.equal(old.v, 2);
-    old.v = 1;
+    assert.equal(old.v, 3);
+    old.v = 2;
     await assert.rejects(snapshot(ROOT_ID, Buffer.from(JSON.stringify(old)).toString("base64url")),
         { message: "INVALID_BACKUP_CURSOR" });
     const state = async () => (await db.execute(sql`
@@ -319,8 +362,8 @@ async function checkBackupTypes() {
             (SELECT count(*) FROM write_locks) AS locks FROM change_state
     `)).rows;
     const before = await state();
-    for (const [formatVersion, type, status] of [[1, "file", 400], [3, "cite", 400], [2, "file", 400],
-        [2, "bogus", 400], [2, "directory", 400], [2, "drawio", 409]]) {
+    for (const [formatVersion, type, status] of [[1, "file", 400], [2, "cite", 400], [3, "file", 400],
+        [3, "bogus", 400], [3, "directory", 400], [3, "drawio", 409]]) {
         const zip = new ZipFile();
         zip.addBuffer(Buffer.from(JSON.stringify({ ...manifest, formatVersion })), "manifest.json");
         zip.addBuffer(Buffer.from(JSON.stringify([{ ...entry, type }])), "entries.json");
@@ -382,7 +425,10 @@ async function checkCollaborativeTypes(parentId) {
 try {
     if (phase === "source") await checkLegacyMigration();
     else await migrate(db, { migrationsFolder: "./drizzle" });
-    if (phase === "source") {
+    if (phase === "metadata") {
+        const { testMetadata } = await import("./metadata.mjs");
+        await testMetadata({ snapshot, zipMember, cursor, signal });
+    } else if (phase === "source") {
         await checkBackupTypes();
         await checkTypeConflicts();
         const left = await createDirectory("left", null);
@@ -455,6 +501,10 @@ try {
         const partialBase = await cursor(partial);
         await writeFile(join(directory, "full.zip"), full);
         await writeFile(join(directory, "partial.zip"), partial);
+        const { getMetadata, patchMetadata } = await import("../src/metadataStore.ts");
+        await patchMetadata(first.descriptor.id, (await getMetadata(first.descriptor.id)).etag,
+            { title: "Partial metadata", tags: ["keep"] });
+        await writeFile(join(directory, "partial-meta.zip"), await snapshot(left.id, partialBase));
         const changed = await updateFile(first.descriptor.id, Buffer.from("new"), first.descriptor.etag);
         const changedSource = await updateFile(source.descriptor.id, sourceEdited, source.descriptor.etag);
         const intermediate = await snapshot(ROOT_ID, base);
@@ -549,11 +599,20 @@ try {
         assert.deepEqual(await restore("partial", expected.left), { applied: true });
         assert.equal(await getFile(expected.sourceId), undefined);
         assert.equal((await getFile(expected.id)).content.compare(Buffer.from([0, 255, 4])), 0);
+        const { getMetadata } = await import("../src/metadataStore.ts");
+        const oldValidator = (await getMetadata(expected.id)).etag;
+        assert.deepEqual(await restore("partial-meta", expected.left), { applied: true });
+        const updated = await getMetadata(expected.id);
+        assert.equal(updated.data.title, "Partial metadata");
+        assert.notEqual(updated.etag, oldValidator);
         assert.deepEqual(await restore("partial-out", expected.left), { applied: true });
         assert.equal(await getFile(expected.id), undefined);
         assert.equal((await listDirectory(expected.left))[0].id, expected.sibling);
         assert.deepEqual(await restore("partial-in", expected.left), { applied: true });
         assert.equal((await getFile(expected.id)).content.toString(), "new");
+        const returned = await getMetadata(expected.id);
+        assert.notEqual(returned.etag, updated.etag);
+        assert.deepEqual(returned.data, updated.data);
         assert.ok((await listDirectory(null)).some(entry => entry.id === unrelated.id));
         console.log("partial: fresh scope, move-out tombstones and unrelated entries passed");
     }

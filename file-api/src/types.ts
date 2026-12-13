@@ -5,6 +5,7 @@ export type EntryType = "directory" | FileTypeId;
 export interface EntryMetadata {
     id: string;
     name: string;
+    title: string | null;
     parentId: string | null;
     readonly type: EntryType;
 }

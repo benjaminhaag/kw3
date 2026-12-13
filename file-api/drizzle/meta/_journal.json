@@ -43,6 +43,13 @@
       "when": 1797163251545,
       "tag": "0005_explicit_types",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797166893152,
+      "tag": "0006_entry_metadata",
+      "breakpoints": true
     }
   ]
 }

@@ -32,6 +32,7 @@ const INVALID: SourceState = Object.freeze({ status: 'invalid' });
 interface EntryWithRevision {
     type: string;
     name: string;
+    title: string | null;
     etag?: unknown;
 }
 
@@ -174,7 +175,7 @@ export class PublicationSources {
             };
         }
 
-        const title = sourceTitle(entry.name);
+        const title = sourceTitle(entry.name, entry.title);
 
         // Renames and moves only change metadata: reuse the parsed content.
         if (

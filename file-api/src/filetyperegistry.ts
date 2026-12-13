@@ -1,3 +1,4 @@
+import { validateFields, type MetadataField } from './metadataModel.ts';
 import { config } from './config.ts';
 
 export interface FileExportConfig {
@@ -8,6 +9,7 @@ export interface FileExportConfig {
 
 export interface FileTypeConfig {
     template?: string;
+    metadataFields?: readonly MetadataField[];
     label: string;
     icon: string;
     editor: string | null;
@@ -18,6 +20,7 @@ export interface FileTypeConfig {
 }
 
 export interface PublicFileTypeConfig {
+    metadataFields?: readonly MetadataField[];
     label: string;
     icon: string;
     editor: string | null;
@@ -55,6 +58,15 @@ const definitions = {
     // backend.
     'publication': {
         template: 'initial.publication',
+        metadataFields: [{
+            key: 'layout', type: 'select', label: 'Layout', required: true, default: 'article',
+            options: [
+                { value: 'article', label: 'Article' },
+                { value: 'blog', label: 'Blog' },
+                { value: 'report', label: 'Report' },
+                { value: 'book', label: 'Book' },
+            ],
+        }],
         label: 'Publication',
         icon: 'library',
         editor: config.BLOCK_EDITOR_URL,
@@ -71,6 +83,11 @@ function validateRegistry(): void {
             throw new Error(`Invalid file id: ${id}`);
         }
 
+        const fields = config.metadataFields ?? [];
+        validateFields(fields);
+        if (fields.some(field => field.required && field.default === undefined)) {
+            throw new Error('Required fields need defaults for creation: ' + id);
+        }
         if (!config.export) {
             continue;
         }
@@ -104,6 +121,7 @@ export function getPublicFileTypes(): Record<string, PublicFileTypeConfig> {
         Object.entries(registry).map(([id, config]) => [
             id,
             {
+                metadataFields: config.metadataFields,
                 label: config.label,
                 icon: config.icon,
                 editor: config.editor,

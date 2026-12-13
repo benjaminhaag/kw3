@@ -38,6 +38,7 @@ export function getFile(id: string): Promise<StoredFile | undefined> {
                 descriptor: {
                     id: entry.id,
                     name: entry.name,
+                    title: entry.title,
                     parentId: entry.parentId,
                     type: entry.type,
                     size: stored.length,
@@ -101,6 +102,7 @@ export async function createFile(
                 descriptor: {
                     id: entry.id,
                     name: entry.name,
+                    title: entry.title,
                     parentId: entry.parentId,
                     type,
                     size: content.length,
@@ -176,6 +178,7 @@ export async function updateFile(
             descriptor: {
                 id: updated.id,
                 name: updated.name,
+                title: updated.title,
                 parentId: updated.parentId,
                 type: entry.type,
                 size: content.length,

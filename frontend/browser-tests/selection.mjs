@@ -26,6 +26,11 @@ try {
         body: `export const keycloak={token:"test"}, authEvents=new EventTarget(),
             logout=()=>{}, initAuth=async()=>true;`,
     }));
+    // Observe the exact module instance loaded by Vite, including its HMR query.
+    await page.route(/\/src\/entryContext\.ts(\?|$)/, async route => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: await response.text() + '\nwindow.testEntryContext = EntryContext;' });
+    });
     // Probe the actual provider from a child while retaining the real host.
     await page.route(/\/src\/components\/ExplorerHost\/ExplorerHost.tsx/, async route => {
         const response = await route.fetch();
@@ -33,9 +38,8 @@ try {
         const react = body.match(/from "([^"]+\/react\.js[^"]*)"/)?.[1];
         assert.ok(react);
         await route.fulfill({ response, body:
-            `import TestReact from "${react}";
-             import {EntryContext} from "/src/entryContext.ts";\n` +
-            body.replace(/function ExplorerHost\(props\)\s*\{/, '$& window.context=TestReact.useContext(EntryContext);') });
+            `import TestReact from "${react}";\n` +
+            body.replace(/function ExplorerHost\(props\)\s*\{/, '$& window.context=TestReact.useContext(window.testEntryContext);') });
     });
     let status = 200;
     const entries = [folder, file];

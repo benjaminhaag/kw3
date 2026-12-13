@@ -166,8 +166,8 @@ export function effectiveImportTitle(
     return override.trim() ? override : sourceTitle;
 }
 
-export function sourceTitle(name: string): string {
-    return name;
+export function sourceTitle(name: string, title?: string | null): string {
+    return title?.trim() ? title : name;
 }
 
 interface SourceBlock {

@@ -1,6 +1,8 @@
 import type { EntryType } from "../types.ts";
 import {
     pgTable,
+    numeric,
+    date,
     uuid,
     text,
     timestamp,
@@ -30,6 +32,9 @@ export const entries = pgTable("entries", {
     type: text("type").$type<EntryType>()
         .notNull(),
 
+    title: text("title"),
+    description: text("description"),
+    metadataRevision: uuid("metadata_revision").notNull().defaultRandom(),
     storageKey: uuid("storage_key"),
     restoreEpoch: uuid("restore_epoch"),
     changedRevision: bigint("changed_revision", { mode: "bigint" }).notNull().default(sql`0`),
@@ -84,4 +89,52 @@ export const writeLocks = pgTable("write_locks", {
 }, (table) => [
     index("write_locks_entry_idx").on(table.entryId),
     index("write_locks_expiry_idx").on(table.expiresAt)
+]);
+
+// The collision-safe tag exclusion constraint is SQL-only (migration 0006).
+export const entryTags = pgTable("entry_tags", {
+    entryId: uuid("entry_id").notNull().references(() => entries.id, { onDelete: "cascade" }),
+    tag: text("tag").notNull()
+}, table => [
+    index("entry_tags_entry_idx").on(table.entryId),
+    index("entry_tags_tag_idx").using("hash", table.tag)
+]);
+
+function fieldColumns() {
+    return {
+        entryId: uuid("entry_id").notNull().references(() => entries.id, { onDelete: "cascade" }),
+        key: text("key").notNull()
+    };
+}
+
+export const metadataText = pgTable("entry_metadata_text", {
+    ...fieldColumns(),
+    value: text("value").notNull()
+}, table => [
+    primaryKey({ columns: [table.entryId, table.key] }),
+    index("entry_metadata_text_value_idx").using("hash", table.value)
+]);
+
+export const metadataNumber = pgTable("entry_metadata_number", {
+    ...fieldColumns(),
+    value: numeric("value").notNull()
+}, table => [
+    primaryKey({ columns: [table.entryId, table.key] }),
+    index("entry_metadata_number_value_idx").on(table.key, table.value, table.entryId)
+]);
+
+export const metadataBoolean = pgTable("entry_metadata_boolean", {
+    ...fieldColumns(),
+    value: boolean("value").notNull()
+}, table => [
+    primaryKey({ columns: [table.entryId, table.key] }),
+    index("entry_metadata_boolean_value_idx").on(table.key, table.value, table.entryId)
+]);
+
+export const metadataDate = pgTable("entry_metadata_date", {
+    ...fieldColumns(),
+    value: date("value").notNull()
+}, table => [
+    primaryKey({ columns: [table.entryId, table.key] }),
+    index("entry_metadata_date_value_idx").on(table.key, table.value, table.entryId)
 ]);

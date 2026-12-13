@@ -329,6 +329,14 @@ try {
     const refresh = () => frame().evaluate(() => window.dispatchEvent(new Event('focus')));
     const stable = JSON.stringify(await serialized('first'));
     const stableUpdates = await updates();
+    files[deep].entry.title = 'Source title';
+    await refresh();
+    await first.getByRole('heading', { level: 5, name: 'Source title' }).waitFor();
+    await second.getByRole('heading', { level: 5, name: 'Source title' }).waitFor();
+    await first.getByRole('heading', { level: 3, name: 'Deep again' }).waitFor();
+    assert.equal(JSON.stringify(await serialized('first')), stable);
+    assert.equal(await updates(), stableUpdates);
+    files[deep].entry.title = null;
     files[deep].entry.name = 'Deeper';
     files[deep].entry.parentId = root;
     files[intro].etag = 2;

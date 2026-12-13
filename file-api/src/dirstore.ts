@@ -24,6 +24,7 @@ export async function getDirectory(
         return {
             id: entry.id,
             name: entry.name,
+            title: entry.title,
             parentId: entry.parentId,
             type: "directory",
             modifiedDate: entry.modifiedDate.toISOString()
@@ -64,6 +65,7 @@ export async function createDirectory(
             return {
                 id: entry.id,
                 name: entry.name,
+                title: entry.title,
                 parentId: entry.parentId,
                 type: "directory",
                 modifiedDate: entry.modifiedDate.toISOString()
@@ -104,6 +106,7 @@ export async function listDirectory(
             .select({
                 id: entries.id,
                 name: entries.name,
+                title: entries.title,
                 parentId: entries.parentId,
                 type: entries.type
             })

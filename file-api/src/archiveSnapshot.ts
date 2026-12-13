@@ -1,3 +1,6 @@
+import { loadMetadata, stageMetadata } from "./archiveEntries.ts";
+import { hasExplicitMetadata, readMetadata } from "./metadataStore.ts";
+import { open } from "node:fs/promises";
 import type { EntryType } from "./types.ts";
 import { getFileType } from "./filetyperegistry.ts";
 import { createHash, randomUUID } from "node:crypto";
@@ -34,7 +37,7 @@ export function zipName(name: string): string {
     return name;
 }
 
-export const BACKUP_VERSION = 2;
+export const BACKUP_VERSION = 3;
 export type Cursor = { v: typeof BACKUP_VERSION; sourceId: string; scope: string; revision: string };
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
@@ -63,12 +66,14 @@ type SnapshotEntry = {
     type: EntryType;
     modifiedDate: string;
     storageKey: string | null;
+    populated: boolean;
+    stagedMetadata?: string;
 };
 
 type Tombstone = { id: string; type: "delete" | "remove_from_scope" };
 
 async function capture(
-    scope: string, since: string | undefined, pin: (entries: SnapshotEntry[]) => Promise<void>
+    directory: string, signal: AbortSignal, scope: string, since: string | undefined, pin: (entries: SnapshotEntry[]) => Promise<void>
 ) {
     const cursor = since === undefined ? undefined : decodeCursor(since, scope);
     const owner = `snapshot:${randomUUID()}`;
@@ -79,8 +84,10 @@ async function capture(
             }
             throw error;
         });
+    let snapshot;
+    let released;
     try {
-        const snapshot = await db.transaction(async tx => {
+        snapshot = await db.transaction(async tx => {
             await tx.execute(sql`SET LOCAL statement_timeout = '45s'`);
             const state = await tx.execute<{ sourceId: string; revision: string; floor: string }>(sql`
                 SELECT history_id AS "sourceId", current_revision AS revision, journal_floor AS floor
@@ -103,7 +110,8 @@ async function capture(
                 )
                 SELECT id, name, parent_id AS "parentId", type,
                     to_char(modified_date AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "modifiedDate",
-                    storage_key AS "storageKey"
+                    storage_key AS "storageKey",
+                    ${hasExplicitMetadata(sql`tree`)} AS populated
                 FROM tree
                 WHERE ${!cursor} OR changed_revision > ${cursor?.revision ?? "0"}::bigint
                 LIMIT ${MAX_ARCHIVE_ENTRIES + 1}
@@ -124,6 +132,15 @@ async function capture(
             if (result.rows.length + tombstones.length > MAX_ARCHIVE_ENTRIES) {
                 throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");
             }
+            let stagedBytes = 0;
+            for (const entry of result.rows) {
+                signal.throwIfAborted();
+                if (!entry.populated) continue;
+                const data = await readMetadata(tx, entry.id, entry.type);
+                entry.stagedMetadata = await stageMetadata(join(directory, entry.id + ".metadata"), data);
+                if (entry.stagedMetadata) stagedBytes += (await stat(entry.stagedMetadata)).size;
+                if (stagedBytes > MAX_ARCHIVE_BYTES) throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");
+            }
             const active = await tx.execute(sql`
                 SELECT id FROM write_locks WHERE id = ${lease.id} AND expires_at > clock_timestamp()
             `);
@@ -132,18 +149,20 @@ async function capture(
         }, { isolationLevel: "repeatable read", accessMode: "read only" });
         await pin(snapshot.entries);
         if (!await lockStatus(lease.id, owner)) throw new ArchiveError(503, "SNAPSHOT_LEASE_LOST");
-        return snapshot;
     } finally {
-        if (!await releaseLock(lease.id, owner)) {
-            throw new ArchiveError(503, "SNAPSHOT_LEASE_LOST");
-        }
+        released = await releaseLock(lease.id, owner).catch(error => {
+            console.error("Could not release snapshot lock", error);
+            return false;
+        });
     }
+    if (!released) throw new ArchiveError(503, "SNAPSHOT_LEASE_LOST");
+    return snapshot;
 }
 
 export async function buildSnapshot(
     scope: string, directory: string, signal: AbortSignal, since?: string
 ): Promise<ZipFile> {
-    const snapshot = await withBlobLease(signal, active => capture(scope, since, async entries => {
+    const snapshot = await withBlobLease(signal, active => capture(directory, active, scope, since, async entries => {
         for (const entry of entries) {
             active.throwIfAborted();
             if (entry.type !== "directory") {
@@ -155,7 +174,7 @@ export async function buildSnapshot(
     }));
     const zip = new ZipFile();
     let bytes = 0;
-    const manifestEntries = [];
+    const manifestEntries: Record<string, unknown>[] = [];
     for (const entry of snapshot.entries) {
         signal.throwIfAborted();
         const path = `content/${entry.id}`;
@@ -177,19 +196,37 @@ export async function buildSnapshot(
         zip.addReadStreamLazy(path, { size }, callback => callback(null, createReadStream(source, { signal })));
     }
     const { sourceId, revision } = snapshot;
-    zip.addBuffer(Buffer.from(JSON.stringify({
+    const manifest = Buffer.from(JSON.stringify({
         formatVersion: BACKUP_VERSION, backupId: randomUUID(), sourceId, scope,
         type: since === undefined ? "full" : "delta",
         fromCursor: since ?? null, toCursor: encodeCursor({ v: BACKUP_VERSION, sourceId, scope, revision }),
         createdAt: new Date().toISOString(),
-    })), "manifest.json");
-    const metadata = Buffer.from(JSON.stringify(manifestEntries));
-    if (metadata.length > 16 * 1024 * 1024) throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");
-    zip.addBuffer(metadata, "entries.json");
+    }));
+    zip.addBuffer(manifest, "manifest.json");
+    bytes += manifest.length;
     if (since !== undefined) {
         const journal = Buffer.from(JSON.stringify(snapshot.tombstones));
         if (journal.length > 16 * 1024 * 1024) throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");
         zip.addBuffer(journal, "journal.json");
+        bytes += journal.length;
     }
+    const path = join(directory, "entries.json");
+    const file = await open(path, "wx", 0o600);
+    let size = 2;
+    try {
+        await file.writeFile("[");
+        for (const [i, descriptor] of manifestEntries.entries()) {
+            signal.throwIfAborted();
+            const data = await loadMetadata(snapshot.entries[i].stagedMetadata, signal);
+            const record = (i ? "," : "") + JSON.stringify({ ...descriptor, ...data });
+            size += Buffer.byteLength(record);
+            if (size + bytes > MAX_ARCHIVE_BYTES) throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");
+            await file.writeFile(record);
+        }
+        await file.writeFile("]");
+    } finally {
+        await file.close();
+    }
+    zip.addReadStreamLazy("entries.json", { size }, callback => callback(null, createReadStream(path)));
     return zip;
 }

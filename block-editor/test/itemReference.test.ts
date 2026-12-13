@@ -19,7 +19,7 @@ const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
 const PARENT = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 
 function entry(overrides: Partial<EntryMetadata> = {}): EntryMetadata {
-    return { id: ID, name: 'Guide.block', parentId: PARENT, type: 'block', ...overrides };
+    return { id: ID, name: 'Guide.block', title: 'Independent title', parentId: PARENT, type: 'block', ...overrides };
 }
 
 test('the dialog opens on the Reference tab unless a URL link is edited', () => {

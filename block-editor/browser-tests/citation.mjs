@@ -25,7 +25,7 @@ try {
     let parentId = folder;
     let metadataRequests = 0;
     let metadataStatus = 200;
-    const source = () => ({ id: fileId, type, name, parentId });
+    const source = () => ({ id: fileId, type, name, title: "Not the citation key", parentId });
     await page.route(origin + '/test-host', route => route.fulfill({
         contentType: 'text/html',
         body: `<script>window.addEventListener('message', ({data}) => {

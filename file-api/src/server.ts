@@ -1,3 +1,5 @@
+import { getMetadata, patchMetadata, rootMetadata } from "./metadataStore.ts";
+import { MetadataError } from "./metadataModel.ts";
 import express, { type ErrorRequestHandler } from "express";
 import cors from "cors";
 import { createFile, getFile, getFileRestoreEpoch, updateFile } from "./filestore.ts";
@@ -214,6 +216,25 @@ app.post("/files/:id/restore", async (req, res) => {
     }
 });
 
+app.get("/files/:id/metadata", async (req, res) => {
+    const id = req.params.id.toLowerCase();
+    if (!isValidUuid(id)) throw new MetadataError(400, "INVALID_ENTRY_ID");
+    const result = id === ROOT_ID ? rootMetadata(id) : await getMetadata(id);
+    res.set("ETag", result.etag).json(result.data);
+});
+
+app.patch("/files/:id/metadata", async (req, res) => {
+    const id = req.params.id.toLowerCase();
+    if (!isValidUuid(id)) throw new MetadataError(400, "INVALID_ENTRY_ID");
+    if (id === ROOT_ID) throw new MetadataError(403, "ROOT_READ_ONLY");
+    if (!req.is("application/json")) throw new MetadataError(415, "UNSUPPORTED_MEDIA_TYPE");
+    const match = req.get("If-Match");
+    if (match === undefined) throw new MetadataError(428, "IF_MATCH_REQUIRED");
+    if (!/^"[a-f0-9]{64}"$/.test(match)) throw new MetadataError(400, "INVALID_IF_MATCH");
+    const result = await patchMetadata(id, match, req.body);
+    res.set("ETag", result.etag).json(result.data);
+});
+
 app.get("/files/:id", async (req, res) => {
     const { id } = req.params;
 
@@ -226,6 +247,7 @@ app.get("/files/:id", async (req, res) => {
         res.json({
             id: ROOT_ID,
             name: "",
+            title: null,
             parentId: null,
             type: "directory",
             modifiedDate: null
@@ -271,6 +293,8 @@ app.get("/files/:id/content", async (req, res) => {
         return;
     }
 
+    // Keep unbounded metadata out of HTTP headers.
+    const { title: _title, ...header } = toApiEntry(file.descriptor);
     res.type("application/octet-stream");
 
     res.set({
@@ -280,7 +304,7 @@ app.get("/files/:id/content", async (req, res) => {
             file.descriptor.modifiedDate
         ).toUTCString(),
         "X-File-Descriptor": encodeURIComponent(
-            JSON.stringify({ ...toApiEntry(file.descriptor), restoreEpoch: file.restoreEpoch ?? "none" })
+            JSON.stringify({ ...header, restoreEpoch: file.restoreEpoch ?? "none" })
         )
     });
 
@@ -676,6 +700,10 @@ const errorHandler: ErrorRequestHandler = (
         return;
     }
 
+    if (error instanceof MetadataError) {
+        res.status(error.status).json({ code: error.message, field: error.field });
+        return;
+    }
     if (error instanceof WriteLocked) {
         res.setHeader("Cache-Control", "no-store");
         res.status(423).json({ code: "WRITE_LOCKED", reason: error.reason });
