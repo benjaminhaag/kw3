@@ -512,11 +512,46 @@ try {
     await toggle.click();
     assert.equal(Number(await separator.getAttribute('aria-valuenow')), width + 16);
 
-    // Narrow viewport: the sidebar shrinks, nothing overflows the page.
+    // Narrow viewport with both sidebars: rails and overlays. Unsaved drafts,
+    // selection and the stored desktop layout survive.
+    await row('Pub').click();
+    await uuid(pub.id).waitFor();
+    await title.fill('Narrow draft');
+    const preferences = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage)
+        .filter(([key]) => key.includes('Sidebar'))));
+    const stored = await preferences();
     await page.setViewportSize({ width: 600, height: 700 });
     await settle();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    assert.ok(Number(await separator.getAttribute('aria-valuenow')) <= 280);
+    assert.equal(await separator.count(), 0);
+    assert.ok((await sidebar.boundingBox()).width < 60);
+    const showProperties = page.getByRole('button', { name: 'Show properties (unsaved changes)' });
+    const showWorkspace = page.getByRole('button', { name: 'Show workspace' });
+    await showProperties.click();
+    const overlay = page.locator('#properties-sidebar');
+    assert.equal(await title.inputValue(), 'Narrow draft');
+    assert.equal(await overlay.getByRole('button', { name: 'Hide properties' }).evaluate(node => node === document.activeElement), true);
+    assert.ok((await overlay.boundingBox()).width <= 600 - 48);
+    await page.keyboard.press('Escape');
+    await title.waitFor({ state: 'detached' });
+    assert.equal(await showProperties.evaluate(node => node === document.activeElement), true);
+    await showProperties.click();
+    await title.waitFor();
+    // Only one overlay at a time.
+    await showWorkspace.click();
+    await page.locator('#workspace-sidebar').getByRole('heading', { name: 'Services' }).waitFor();
+    assert.equal(await title.count(), 0);
+    await page.getByTestId('workspace-sidebar-backdrop').click({ position: { x: 420, y: 300 } });
+    await page.locator('#workspace-sidebar').getByRole('heading', { name: 'Services' }).waitFor({ state: 'detached' });
+    assert.equal(await pressed('Pub'), true);
+    assert.deepEqual(await preferences(), stored);
+    // Enough space again: the stored docked layout returns.
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await settle();
+    assert.equal(Number(await separator.getAttribute('aria-valuenow')), width + 16);
+    await page.getByRole('separator', { name: 'Resize workspace sidebar' }).waitFor();
+    assert.equal(await title.inputValue(), 'Narrow draft');
+    await sidebar.getByRole('button', { name: 'Discard' }).click();
 
     assert.deepEqual(errors, []);
     console.log('Properties sidebar context, fields, saving, conflicts, guards, layout and races passed.');

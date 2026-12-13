@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { PanelRightClose, PanelRightOpen, RotateCcw, X } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
+import { RotateCcw, X } from 'lucide-react';
 import { cn } from 'cn';
 import { ROOT_ID, type MetadataField, type MetadataValue } from '@/api/fileApi';
 import { Button } from '@/components/ui/button';
@@ -16,12 +16,9 @@ import {
     type Draft,
     type FieldDraft,
 } from './metadataModel';
-import { SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH } from './PropertiesProvider';
+import { SidebarFrame } from '@/layout/SidebarFrame';
 
 export const SIDEBAR_ID = 'properties-sidebar';
-/** The content area keeps at least this width; the sidebar shrinks first. */
-const MIN_CONTENT_WIDTH = 320;
-const KEY_STEP = 16;
 
 const controlClass =
     'w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none ' +
@@ -31,119 +28,26 @@ const controlClass =
     'dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40';
 const wrap = '[overflow-wrap:anywhere]';
 
-function useViewportWidth(): number {
-    const [width, setWidth] = useState(() => window.innerWidth);
-    useEffect(() => {
-        const onResize = () => setWidth(window.innerWidth);
-        window.addEventListener('resize', onResize);
-        return () => window.removeEventListener('resize', onResize);
-    }, []);
-    return width;
-}
-
 export function PropertiesSidebar() {
     const { open, setOpen, width, setWidth, view, active } = useProperties();
-    const viewport = useViewportWidth();
-    const max = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, viewport - MIN_CONTENT_WIDTH));
-    const shown = Math.min(width, max);
-    const drag = useRef<{ startX: number; startWidth: number } | null>(null);
-
-    if (!open) {
-        // Collapsed to a narrow rail: no content, only the expand control.
-        const unsaved = view?.dirty === true;
-        return (
-            <aside
-                id={SIDEBAR_ID}
-                aria-label="Properties"
-                className="flex h-full w-10 shrink-0 flex-col items-center border-l bg-background pt-2"
-            >
-                <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="relative"
-                    aria-expanded={false}
-                    aria-label={unsaved ? 'Show properties (unsaved changes)' : 'Show properties'}
-                    title="Show properties"
-                    onClick={() => setOpen(true)}
-                >
-                    <PanelRightOpen />
-                    {unsaved && (
-                        <span aria-hidden="true" className="absolute top-0.5 right-0.5 size-2 rounded-full bg-amber-500" />
-                    )}
-                </Button>
-            </aside>
-        );
-    }
-
-    function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-        if (event.button !== 0) return;
-        event.preventDefault();
-        event.currentTarget.setPointerCapture(event.pointerId);
-        drag.current = { startX: event.clientX, startWidth: shown };
-        // Iframes would otherwise swallow the pointer while resizing.
-        document.body.classList.add('kw3-resizing');
-    }
-    function onPointerMove(event: PointerEvent<HTMLDivElement>) {
-        if (!drag.current) return;
-        setWidth(Math.min(max, drag.current.startWidth + drag.current.startX - event.clientX));
-    }
-    function onPointerUp() {
-        drag.current = null;
-        document.body.classList.remove('kw3-resizing');
-    }
-    function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-        const step = event.shiftKey ? KEY_STEP * 4 : KEY_STEP;
-        const next = event.key === 'ArrowLeft' ? shown + step
-            : event.key === 'ArrowRight' ? shown - step
-                : event.key === 'Home' ? SIDEBAR_MIN_WIDTH
-                    : event.key === 'End' ? max : null;
-        if (next === null) return;
-        event.preventDefault();
-        setWidth(Math.min(max, next));
-    }
-
     return (
-        <aside
+        <SidebarFrame
             id={SIDEBAR_ID}
-            aria-label="Properties"
-            style={{ width: shown }}
-            className="relative flex h-full shrink-0 flex-col border-l bg-background"
+            side="right"
+            label="Properties"
+            noun="properties"
+            open={open}
+            setOpen={setOpen}
+            width={width}
+            setWidth={setWidth}
+            railNotice={view?.dirty === true ? 'unsaved changes' : null}
         >
-            <div
-                role="separator"
-                aria-orientation="vertical"
-                aria-label="Resize properties sidebar"
-                aria-controls={SIDEBAR_ID}
-                aria-valuemin={SIDEBAR_MIN_WIDTH}
-                aria-valuemax={max}
-                aria-valuenow={shown}
-                tabIndex={0}
-                onPointerDown={onPointerDown}
-                onPointerMove={onPointerMove}
-                onPointerUp={onPointerUp}
-                onPointerCancel={onPointerUp}
-                onKeyDown={onKeyDown}
-                className="absolute inset-y-0 -left-1 z-10 w-2 cursor-col-resize outline-none hover:bg-ring/30 focus-visible:bg-ring/50"
-            />
-            <div className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
-                <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">Properties</h2>
-                <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-expanded={true}
-                    aria-label="Hide properties"
-                    title="Hide properties"
-                    onClick={() => setOpen(false)}
-                >
-                    <PanelRightClose />
-                </Button>
-            </div>
             {view ? <SessionPanel view={view} /> : (
                 <div className="flex-1 p-3 text-sm text-muted-foreground">
                     {active ? 'Loading…' : 'Nothing selected.'}
                 </div>
             )}
-        </aside>
+        </SidebarFrame>
     );
 }
 

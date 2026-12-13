@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { WebSocketServer, WebSocket } from "ws";
 import { authenticate, type AuthenticatedUser } from "./auth.ts";
+import { config } from "./config.ts";
+import { createHealthReporter, httpStatusFor, jwksProbe, readBuildInfo } from "./health.ts";
 
 interface RealtimeClient {
     ws: WebSocket;
@@ -12,18 +14,44 @@ const PORT = 3000;
 
 const rooms = new Map<string, Map<string, RealtimeClient>>();
 
+const healthReporter = createHealthReporter({
+    buildInfo: readBuildInfo("drawio-backend"),
+    checks: [{ name: "oidc", required: true, probe: jwksProbe(config.OIDC_JWKS_URL) }],
+});
+
+async function healthDetails(authorization: string | undefined): Promise<[number, string]> {
+    const token = authorization?.match(/^Bearer (\S+)$/i)?.[1];
+    if (!token) return [401, ""];
+    try {
+        await authenticate(token);
+    } catch {
+        return [401, ""];
+    }
+    const details = await healthReporter.details();
+    return [httpStatusFor(details.status), JSON.stringify(details)];
+}
+
 const server = createServer((request, response) => {
-    if (
-        request.method === "GET" &&
-        request.url === "/health"
-    ) {
+    if (request.method === "GET" && request.url === "/health") {
+        // Minimal: the realtime server accepts requests. Public, no details.
         response.writeHead(200, {
             "Content-Type": "application/json",
             "Cache-Control": "no-store"
-        }).end(JSON.stringify({
-            status: "ok"
-        }));
+        }).end(JSON.stringify({ status: "healthy" }));
 
+        return;
+    }
+
+    if (request.method === "GET" && request.url === "/health/details") {
+        void healthDetails(request.headers.authorization).then(([status, body]) => {
+            response.writeHead(status, {
+                "Cache-Control": "no-store",
+                ...(body ? { "Content-Type": "application/json" } : {}),
+                ...(status === 401 ? { "WWW-Authenticate": "Bearer" } : {})
+            }).end(body);
+        }, () => {
+            response.writeHead(500, { "Cache-Control": "no-store" }).end();
+        });
         return;
     }
 

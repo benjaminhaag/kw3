@@ -20,6 +20,10 @@ services:
     image: kw3/file-api:local
     build:
       context: ./file-api
+      args:
+        KW3_VERSION: ${KW3_VERSION:-dev}
+        KW3_REVISION: ${KW3_REVISION:-}
+        KW3_BUILT_AT: ${KW3_BUILT_AT:-}
     environment:
       DATABASE_URL: ${FILE_API_DATABASE_URL:?required}
       FILE_STORAGE_PATH: /storage
@@ -46,6 +50,10 @@ services:
     image: kw3/block-editor-backend:local
     build:
       context: ./block-editor-backend
+      args:
+        KW3_VERSION: ${KW3_VERSION:-dev}
+        KW3_REVISION: ${KW3_REVISION:-}
+        KW3_BUILT_AT: ${KW3_BUILT_AT:-}
     environment:
       OIDC_ISSUER: ${BLOCK_EDITOR_BACKEND_OIDC_ISSUER:?required}
       OIDC_AUDIENCE: ${BLOCK_EDITOR_BACKEND_OIDC_AUDIENCE:?required}
@@ -61,6 +69,10 @@ services:
     build:
       context: ./block-editor
       target: runtime
+      args:
+        KW3_VERSION: ${KW3_VERSION:-dev}
+        KW3_REVISION: ${KW3_REVISION:-}
+        KW3_BUILT_AT: ${KW3_BUILT_AT:-}
     environment:
       FILE_API_URL: ${BLOCK_EDITOR_FILE_API_URL:?required}
       EXPLORER_URL: ${BLOCK_EDITOR_EXPLORER_URL:?required}
@@ -79,6 +91,9 @@ services:
       context: ./drawio
       target: runtime
       args:
+        KW3_VERSION: ${KW3_VERSION:-dev}
+        KW3_REVISION: ${KW3_REVISION:-}
+        KW3_BUILT_AT: ${KW3_BUILT_AT:-}
         DRAWIO_VERSION: ${DRAWIO_VERSION:?required}
     environment:
       RT_WEBSOCKET_URL: ${DRAWIO_RT_WEBSOCKET_URL:?required}
@@ -95,6 +110,10 @@ services:
     image: kw3/drawio-backend:local
     build:
       context: ./drawio-backend
+      args:
+        KW3_VERSION: ${KW3_VERSION:-dev}
+        KW3_REVISION: ${KW3_REVISION:-}
+        KW3_BUILT_AT: ${KW3_BUILT_AT:-}
     environment:
       OIDC_ISSUER: ${DRAWIO_BACKEND_OIDC_ISSUER:?required}
       OIDC_AUDIENCE: ${DRAWIO_BACKEND_OIDC_AUDIENCE:?required}
@@ -106,6 +125,10 @@ services:
     build:
       context: ./drawio-export
       target: runtime
+      args:
+        KW3_VERSION: ${KW3_VERSION:-dev}
+        KW3_REVISION: ${KW3_REVISION:-}
+        KW3_BUILT_AT: ${KW3_BUILT_AT:-}
     environment:
       DRAWIO_URL: ${DRAWIO_EXPORT_DRAWIO_URL:?required}
     init: true
@@ -120,6 +143,10 @@ services:
     build:
       context: ./drawio-adapter
       target: runtime
+      args:
+        KW3_VERSION: ${KW3_VERSION:-dev}
+        KW3_REVISION: ${KW3_REVISION:-}
+        KW3_BUILT_AT: ${KW3_BUILT_AT:-}
     environment:
       FILE_API_URL: ${DRAWIO_ADAPTER_FILE_API_URL:?required}
       DRAWIO_URL: ${DRAWIO_ADAPTER_DRAWIO_URL:?required}
@@ -136,6 +163,10 @@ services:
     build:
       context: ./source-editor
       target: runtime
+      args:
+        KW3_VERSION: ${KW3_VERSION:-dev}
+        KW3_REVISION: ${KW3_REVISION:-}
+        KW3_BUILT_AT: ${KW3_BUILT_AT:-}
     environment:
       FILE_API_URL: ${SOURCE_EDITOR_FILE_API_URL:?required}
       HOST_ORIGINS: ${SOURCE_EDITOR_HOST_ORIGINS:?required}
@@ -149,6 +180,10 @@ services:
     build:
       context: ./explorer
       target: runtime
+      args:
+        KW3_VERSION: ${KW3_VERSION:-dev}
+        KW3_REVISION: ${KW3_REVISION:-}
+        KW3_BUILT_AT: ${KW3_BUILT_AT:-}
     environment:
       HOST_ORIGINS: ${EXPLORER_HOST_ORIGINS:?required}
       FILE_API_URL: ${EXPLORER_FILE_API_URL:?required}
@@ -162,6 +197,10 @@ services:
     build:
       context: ./frontend
       target: runtime
+      args:
+        KW3_VERSION: ${KW3_VERSION:-dev}
+        KW3_REVISION: ${KW3_REVISION:-}
+        KW3_BUILT_AT: ${KW3_BUILT_AT:-}
     environment:
       FILE_API_URL: ${FRONTEND_FILE_API_URL:?required}
       EXPLORER_URL: ${FRONTEND_EXPLORER_URL:?required}
@@ -169,6 +208,7 @@ services:
       OIDC_REALM: ${FRONTEND_OIDC_REALM:?required}
       OIDC_CLIENT_ID: ${FRONTEND_OIDC_CLIENT_ID:?required}
       ACCOUNT_URL: ${FRONTEND_ACCOUNT_URL:-}
+      HEALTH_TOKEN_URL_PREFIXES: ${FRONTEND_HEALTH_TOKEN_URL_PREFIXES:-["${PROXY_BLOCK_EDITOR_WS_PATH}/","${PROXY_DRAWIO_API_PATH}/"]}
     depends_on:
       file-api:
         condition: service_healthy

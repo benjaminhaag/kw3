@@ -22,3 +22,9 @@ set -eu
     cat /opt/kw3/config/PreConfig.js
 
 } > /usr/share/nginx/html/js/PreConfig.js
+
+# Declared related services for /health/details (45-health-details.sh).
+jq -n --arg websocketUrl "$RT_WEBSOCKET_URL" '
+    def health_url: sub("^ws"; "http") | sub("[?#].*$"; "") | sub("[^/]*$"; "") + "health/details";
+    [{ service: "drawio-backend", healthUrl: ($websocketUrl | health_url) }]
+' > /kw3/related-services.json

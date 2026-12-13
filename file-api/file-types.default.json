@@ -1,0 +1,53 @@
+{
+    "unknown": {
+        "label": "Unknown",
+        "icon": "file",
+        "editor": null
+    },
+    "drawio": {
+        "template": "initial.drawio",
+        "label": "Diagram",
+        "icon": "diagram-flow-horizontal",
+        "editor": "${DRAWIO_EDITOR_URL}",
+        "export": {
+            "providerUrl": "${DRAWIO_EXPORT_URL}",
+            "formats": ["svg"],
+            "defaultFormat": "svg"
+        }
+    },
+    "cite": {
+        "template": "initial.cite",
+        "label": "Source",
+        "icon": "book-open",
+        "editor": "${SOURCE_EDITOR_URL}"
+    },
+    "block": {
+        "template": "initial.block",
+        "label": "Block",
+        "icon": "file-text",
+        "editor": "${BLOCK_EDITOR_URL}",
+        "collaborative": true
+    },
+    "publication": {
+        "template": "initial.publication",
+        "metadataFields": [
+            {
+                "key": "layout",
+                "type": "select",
+                "label": "Layout",
+                "required": true,
+                "default": "article",
+                "options": [
+                    { "value": "article", "label": "Article" },
+                    { "value": "blog", "label": "Blog" },
+                    { "value": "report", "label": "Report" },
+                    { "value": "book", "label": "Book" }
+                ]
+            }
+        ],
+        "label": "Publication",
+        "icon": "library",
+        "editor": "${BLOCK_EDITOR_URL}",
+        "collaborative": true
+    }
+}

@@ -2,6 +2,8 @@ import { setTimeout, clearTimeout } from 'node:timers';
 import { Server } from '@hocuspocus/server';
 import type { Connection } from '@hocuspocus/server';
 import { authenticate, isIdentityProviderUnavailable } from './auth.ts';
+import { config } from './config.ts';
+import { createHealthReporter, httpHealthProbe, httpStatusFor, jwksProbe, readBuildInfo } from './health.ts';
 import type { AuthenticatedUser } from './auth.ts';
 import type { DocumentType } from './publication.ts';
 import { initializeDocument } from './document.ts';
@@ -22,6 +24,15 @@ interface ConnectionContext {
     verifiedGeneration: string | null;
     expirationTimer?: ReturnType<typeof setTimeout>;
 }
+
+const healthReporter = createHealthReporter({
+    buildInfo: readBuildInfo('block-editor-backend'),
+    checks: [
+        { name: 'oidc', required: true, probe: jwksProbe(config.OIDC_JWKS_URL) },
+        // Documents are loaded from and stored in the File API.
+        { name: 'file-api', required: true, probe: httpHealthProbe(new URL('/health', config.FILE_API_URL).href) },
+    ],
+});
 
 const PORT = 3000;
 
@@ -102,21 +113,37 @@ const server = new Server<ConnectionContext>({
     },
 
     async onRequest({ request, response, instance }) {
-        if (
-            request.method === 'GET' &&
-            request.url === '/health'
-        ) {
+        if (request.method === 'GET' && request.url === '/health') {
+            // Minimal: the collaboration server accepts requests. Public, no details.
             response.writeHead(200, {
                 'Content-Type': 'application/json',
                 'Cache-Control': 'no-store',
-            }).end(JSON.stringify({
-                status: 'ok',
-            }));
+            }).end(JSON.stringify({ status: 'healthy' }));
 
             return Promise.reject();
         }
 
         const token = request.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
+        if (request.method === 'GET' && request.url === '/health/details') {
+            let status = 401;
+            let body = '';
+            if (token) {
+                try {
+                    await authenticate(token);
+                    const details = await healthReporter.details();
+                    status = httpStatusFor(details.status);
+                    body = JSON.stringify(details);
+                } catch (error) {
+                    status = isIdentityProviderUnavailable(error) ? 503 : 401;
+                }
+            }
+            response.writeHead(status, {
+                'Cache-Control': 'no-store',
+                ...(body ? { 'Content-Type': 'application/json' } : {}),
+                ...(status === 401 ? { 'WWW-Authenticate': 'Bearer' } : {}),
+            }).end(body);
+            return Promise.reject();
+        }
         if (request.method === 'POST' && request.url === '/rooms/check-restored') {
             let status = 401;
             if (token) {

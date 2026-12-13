@@ -10,6 +10,7 @@ import {
     ExportTimeoutError,
 } from './exporter.ts';
 
+import { createHealthReporter, httpStatusFor, readBuildInfo } from './health.ts';
 import { config } from './config.ts';
 
 const port = 3000;
@@ -22,19 +23,26 @@ const app = express();
 
 app.disable('x-powered-by');
 
+// Internal only: no proxy route exists for the exporter.
+const healthReporter = createHealthReporter({
+    buildInfo: readBuildInfo('drawio-export'),
+    checks: [{
+        name: 'browser',
+        required: true,
+        probe: async () => exporter.isHealthy() ? 'healthy' : 'unhealthy',
+    }],
+});
+
 app.get('/health', (_req, res) => {
+    const healthy = exporter.isHealthy();
     res.setHeader('Cache-Control', 'no-store');
+    res.status(healthy ? 200 : 503).json({ status: healthy ? 'healthy' : 'unhealthy' });
+});
 
-    if (!exporter.isHealthy()) {
-        res.status(503).json({
-            status: 'unavailable',
-        });
-        return;
-    }
-
-    res.status(200).json({
-        status: 'ok',
-    });
+app.get('/health/details', async (_req, res) => {
+    const details = await healthReporter.details();
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(httpStatusFor(details.status)).json(details);
 });
 
 app.post(

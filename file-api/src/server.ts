@@ -1,4 +1,6 @@
 import { getMetadata, patchMetadata, rootMetadata } from "./metadataStore.ts";
+import { healthReporter, probeDatabase, probeStorage } from "./serviceHealth.ts";
+import { httpStatusFor, runProbe } from "./health.ts";
 import { MetadataError } from "./metadataModel.ts";
 import express, { type ErrorRequestHandler } from "express";
 import cors from "cors";
@@ -65,18 +67,12 @@ app.use((req, res, next) => {
     next();
 });
 
+// Minimal readiness: database and storage, bounded. Public, no details.
 app.get('/health', async (_req, res) => {
-    try {
-        await db.execute(sql`SELECT 1`);
-
-        res.status(200).json({
-            status: 'ok',
-        });
-    } catch {
-        res.status(503).json({
-            status: 'unavailable',
-        });
-    }
+    const [database, storage] = await Promise.all([runProbe(probeDatabase), runProbe(probeStorage)]);
+    const healthy = database === 'healthy' && storage === 'healthy';
+    res.status(healthy ? 200 : 503).set('Cache-Control', 'no-store')
+        .json({ status: healthy ? 'healthy' : 'unhealthy' });
 });
 
 app.use((_req, res, next) => {
@@ -85,6 +81,12 @@ app.use((_req, res, next) => {
 });
 
 app.use(requireAuth);
+
+// Detailed health: authenticated with the existing OIDC validation.
+app.get('/health/details', async (_req, res) => {
+    const details = await healthReporter.details();
+    res.status(httpStatusFor(details.status)).json(details);
+});
 app.use(express.json({ limit: "50mb" }));
 
 app.post("/write-locks", async (req, res) => {

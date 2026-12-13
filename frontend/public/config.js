@@ -5,4 +5,5 @@ window.KW3_CONFIG = {
     OIDC_REALM: 'kw3',
     OIDC_CLIENT_ID: 'kw3-frontend',
     ACCOUNT_URL: 'http://localhost:8081/realms/kw3/account',
+    HEALTH_TOKEN_URL_PREFIXES: ['/ws/blocks/', '/api/drawio/'],
 };

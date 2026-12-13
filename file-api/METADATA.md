@@ -75,7 +75,7 @@ A PostgreSQL hash exclusion constraint compares the fixed-width UUID prefix
 plus the entire tag with C collation. Hash collisions trigger exact
 comparison. This SQL-only constraint must be retained in future migrations.
 
-The registry in `src/filetyperegistry.ts` defines fields per immutable type.
+The [file type registry](../README.md#file-type-registry) (`metadataFields`) defines fields per immutable type.
 The shared model validates keys, labels, options, constraints and defaults.
 A required field needs a default for the current creation workflow.
 Use an explicit migration before changing keys, storage types or constraints

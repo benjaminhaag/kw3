@@ -1,3 +1,4 @@
+import { clampWidth, SIDEBAR_DEFAULT_WIDTH, SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH } from '@/layout/sidebarLayout';
 import {
     useCallback,
     useEffect,
@@ -47,9 +48,6 @@ import {
     type SessionView,
 } from './context';
 
-export const SIDEBAR_DEFAULT_WIDTH = 280;
-export const SIDEBAR_MIN_WIDTH = 220;
-export const SIDEBAR_MAX_WIDTH = 560;
 const OPEN_KEY = 'kw3.propertiesSidebar.open';
 const WIDTH_KEY = 'kw3.propertiesSidebar.width';
 
@@ -509,7 +507,7 @@ export function PropertiesProvider({ children }: { children: ReactNode }) {
         writePreference(OPEN_KEY, String(value));
     }, []);
     const setWidth = useCallback((value: number) => {
-        const next = Math.round(Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, value)));
+        const next = clampWidth(value);
         setWidthState(next);
         writePreference(WIDTH_KEY, String(next));
     }, []);

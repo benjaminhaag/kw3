@@ -1,10 +1,11 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
+import { kw3Health } from './vite.health.ts'
 import { fileURLToPath, URL } from 'node:url'
 
 export default defineConfig(({ command }) => ({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), kw3Health('explorer')],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

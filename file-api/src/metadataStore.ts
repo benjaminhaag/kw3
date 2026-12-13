@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { eq, sql, type SQL } from "drizzle-orm";
 import { db, type Transaction } from "./db/index.ts";
 import { entries, entryTags, metadataText, metadataNumber, metadataBoolean, metadataDate } from "./db/schema.ts";
-import { getFileType } from "./filetyperegistry.ts";
+import { getEffectiveFileType } from "./filetyperegistry.ts";
 import { empty, MetadataError, resolve, validator, type ExplicitMetadata, type MetadataField,
     type MetadataValue } from "./metadataModel.ts";
 import { assertWritable, coordinated } from "./writeLocks.ts";
@@ -15,7 +15,7 @@ function storage(field: MetadataField) {
 }
 
 export function fieldsFor(type: string): readonly MetadataField[] {
-    return getFileType(type)?.metadataFields ?? [];
+    return getEffectiveFileType(type).metadataFields ?? [];
 }
 
 // Avoid fetching unbounded values for an entire subtree, or issuing per-row

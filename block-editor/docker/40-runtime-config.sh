@@ -25,3 +25,9 @@ CONFIG=$(jq -n \
 
 printf 'window.KW3_CONFIG = %s;\n' "$CONFIG" \
     > /usr/share/nginx/html/config.js
+
+# Declared related services for /health/details (45-health-details.sh).
+jq -n --arg collaborationUrl "$COLLABORATION_URL" '
+    def health_url: sub("^ws"; "http") | sub("[?#].*$"; "") | sub("[^/]*$"; "") + "health/details";
+    [{ service: "block-editor-backend", healthUrl: ($collaborationUrl | health_url) }]
+' > /kw3/related-services.json

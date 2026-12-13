@@ -1,23 +1,9 @@
-import { validateFields, type MetadataField } from './metadataModel.ts';
-import { config } from './config.ts';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { parseRegistry, type FileTypeConfig, type FileTypeRegistry } from './fileTypeConfig.ts';
+import type { MetadataField } from './metadataModel.ts';
 
-export interface FileExportConfig {
-    providerUrl: string;
-    formats: readonly string[];
-    defaultFormat: string;
-}
-
-export interface FileTypeConfig {
-    template?: string;
-    metadataFields?: readonly MetadataField[];
-    label: string;
-    icon: string;
-    editor: string | null;
-    // Content is owned by a collaboration room: content writes must carry the
-    // room's document generation, and renames cannot change this type.
-    collaborative?: boolean;
-    export?: FileExportConfig;
-}
+export type { FileExportConfig, FileTypeConfig } from './fileTypeConfig.ts';
 
 export interface PublicFileTypeConfig {
     metadataFields?: readonly MetadataField[];
@@ -28,92 +14,56 @@ export interface PublicFileTypeConfig {
     defaultExportFormat: string;
 }
 
-const definitions = {
-    unknown: { label: 'Unknown', icon: 'file', editor: null },
-    'drawio': {
-        template: 'initial.drawio',
-        label: 'Diagram',
-        icon: 'diagram-flow-horizontal',
-        editor: config.DRAWIO_EDITOR_URL,
-        export: {
-            providerUrl: config.DRAWIO_EXPORT_URL,
-            formats: ['svg'],
-            defaultFormat: 'svg',
-        },
-    },
-    'cite': {
-        template: 'initial.cite',
-        label: 'Source',
-        icon: 'book-open',
-        editor: config.SOURCE_EDITOR_URL,
-    },
-    'block': {
-        template: 'initial.block',
-        label: 'Block',
-        icon: 'file-text',
-        editor: config.BLOCK_EDITOR_URL,
-        collaborative: true,
-    },
-    // Publications reuse the block editor service and its collaboration
-    // backend.
-    'publication': {
-        template: 'initial.publication',
-        metadataFields: [{
-            key: 'layout', type: 'select', label: 'Layout', required: true, default: 'article',
-            options: [
-                { value: 'article', label: 'Article' },
-                { value: 'blog', label: 'Blog' },
-                { value: 'report', label: 'Report' },
-                { value: 'book', label: 'Book' },
-            ],
-        }],
-        label: 'Publication',
-        icon: 'library',
-        editor: config.BLOCK_EDITOR_URL,
-        collaborative: true,
-    },
-} satisfies Record<string, FileTypeConfig>;
+/** Identifiers are registry keys; persisted entries may carry types that are no longer registered. */
+export type FileTypeId = string;
 
-export type FileTypeId = keyof typeof definitions;
-const registry: Readonly<Record<string, FileTypeConfig>> = definitions;
+const TEMPLATES = new URL('../templates/', import.meta.url);
+const DEFAULT_REGISTRY = new URL('../file-types.default.json', import.meta.url);
 
-function validateRegistry(): void {
-    for (const [id, config] of Object.entries(registry)) {
-        if (id === 'directory' || id === 'file' || !/^[a-z0-9]+$/.test(id)) {
-            throw new Error(`Invalid file id: ${id}`);
-        }
-
-        const fields = config.metadataFields ?? [];
-        validateFields(fields);
-        if (fields.some(field => field.required && field.default === undefined)) {
-            throw new Error('Required fields need defaults for creation: ' + id);
-        }
-        if (!config.export) {
-            continue;
-        }
-
-        const { providerUrl, formats, defaultFormat } = config.export;
-
-        const url = new URL(providerUrl);
-
-        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-            throw new Error(`Invalid export provider URL for ${id}`);
-        }
-
-        if (formats.length === 0) {
-            throw new Error(`Missing export formats for ${id}`);
-        }
-
-        if (!formats.includes(defaultFormat)) {
-            throw new Error(`Invalid default export format for ${id}`);
-        }
+/**
+ * The bundled registry, or a complete replacement named by FILE_API_FILE_TYPES_PATH.
+ * Any problem stops the File API before it serves requests: no fallback.
+ */
+function loadRegistry(): FileTypeRegistry {
+    const override = process.env.FILE_API_FILE_TYPES_PATH?.trim();
+    const path = override || fileURLToPath(DEFAULT_REGISTRY);
+    const source = override ? `override ${path} (FILE_API_FILE_TYPES_PATH)` : 'bundled default';
+    let text: string;
+    try {
+        text = readFileSync(path, 'utf8');
+    } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code ?? 'unreadable';
+        throw new Error(`Cannot read file type registry ${source}: ${code}`, { cause: error });
     }
+    return parseRegistry(text, {
+        source,
+        env: process.env,
+        templateExists: name => existsSync(new URL(name, TEMPLATES)),
+    });
 }
 
-validateRegistry();
+const registry = loadRegistry();
 
+/** A registered type. Use for creating entries and validating requested types. */
 export function getFileType(id: string): FileTypeConfig | undefined {
     return typeof id === 'string' && Object.hasOwn(registry, id) ? registry[id] : undefined;
+}
+
+/**
+ * The behaviour of a persisted entry: its registered type, or `unknown` when the
+ * type was removed from the registry. The stored type identifier is never changed.
+ */
+export function getEffectiveFileType(id: string): FileTypeConfig {
+    return getFileType(id) ?? registry.unknown;
+}
+
+/** Syntactically valid stored type identifier (registered or not). */
+export function isStoredFileType(id: unknown): id is string {
+    return typeof id === 'string' && /^[a-z0-9]+$/.test(id) && id !== 'file' && id !== 'directory';
+}
+
+export function getRegistry(): FileTypeRegistry {
+    return registry;
 }
 
 export function getPublicFileTypes(): Record<string, PublicFileTypeConfig> {

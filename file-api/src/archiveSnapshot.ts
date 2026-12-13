@@ -2,7 +2,7 @@ import { loadMetadata, stageMetadata } from "./archiveEntries.ts";
 import { hasExplicitMetadata, readMetadata } from "./metadataStore.ts";
 import { open } from "node:fs/promises";
 import type { EntryType } from "./types.ts";
-import { getFileType } from "./filetyperegistry.ts";
+import { isStoredFileType } from "./filetyperegistry.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { link, stat } from "node:fs/promises";
@@ -166,7 +166,8 @@ export async function buildSnapshot(
         for (const entry of entries) {
             active.throwIfAborted();
             if (entry.type !== "directory") {
-                if (!getFileType(entry.type)) throw new ArchiveError(500, "INVALID_ENTRY_TYPE");
+                // Types removed from the registry are still backed up unchanged.
+                if (!isStoredFileType(entry.type)) throw new ArchiveError(500, "INVALID_ENTRY_TYPE");
                 await link(getFilePath(entry.storageKey ?? entry.id), join(directory, entry.id));
             }
         }

@@ -15,14 +15,19 @@ CONFIG=$(jq -n \
     --arg oidcRealm "$OIDC_REALM" \
     --arg oidcClientId "$OIDC_CLIENT_ID" \
     --arg accountUrl "${ACCOUNT_URL:-}" \
+    --argjson healthTokenUrlPrefixes "${HEALTH_TOKEN_URL_PREFIXES:-[]}" \
     '{
         FILE_API_URL: $fileApiUrl,
         EXPLORER_URL: $explorerUrl,
         OIDC_URL: $oidcUrl,
         OIDC_REALM: $oidcRealm,
         OIDC_CLIENT_ID: $oidcClientId,
-        ACCOUNT_URL: $accountUrl
-    }')
+        ACCOUNT_URL: $accountUrl,
+        HEALTH_TOKEN_URL_PREFIXES: $healthTokenUrlPrefixes
+    } | if (
+        (.HEALTH_TOKEN_URL_PREFIXES | type) == "array"
+        and all(.HEALTH_TOKEN_URL_PREFIXES[]; type == "string" and length > 0)
+    ) then . else error("Invalid HEALTH_TOKEN_URL_PREFIXES: expected a JSON array of URL prefixes") end')
 
 printf 'window.KW3_CONFIG = %s;\n' "$CONFIG" \
     > /usr/share/nginx/html/config.js

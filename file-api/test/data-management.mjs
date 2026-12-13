@@ -163,6 +163,22 @@ async function checkHttp(fileId) {
         assert.deepEqual(layout.options.map(o => o.value), ["article", "blog", "report", "book"]);
         assert.deepEqual(types.drawio.exportFormats, ["svg"]);
         assert.doesNotMatch(JSON.stringify(types), /hideExtension|template|providerUrl/);
+        const minimalHealth = await call("/health");
+        assert.equal(minimalHealth.headers.get("cache-control"), "no-store");
+        assert.deepEqual(await minimalHealth.json(), { status: "healthy" });
+        assert.equal((await call("/health/details")).status, 401);
+        const healthResponse = await call("/health/details", user);
+        const health = await healthResponse.json();
+        // The block editor backend is unreachable here and optional: degraded, still 200.
+        assert.equal(healthResponse.status, 200);
+        assert.equal(healthResponse.headers.get("cache-control"), "no-store");
+        assert.equal(health.status, "degraded");
+        assert.equal(health.service, "file-api");
+        assert.deepEqual(health.dependencies["block-editor-backend"], { required: false, status: "unhealthy" });
+        for (const name of ["database", "storage", "oidc"]) {
+            assert.deepEqual(health.dependencies[name], { required: true, status: "healthy" });
+        }
+        assert.doesNotMatch(JSON.stringify(health), /postgres|127\.0\.0\.1|drawio-export|storage\/|\/tmp|secret/i);
         const full = await call(`/files/${ROOT_ID}/backup`, user);
         assert.equal(full.status, 200);
         const since = await cursor(Buffer.from(await full.arrayBuffer()));

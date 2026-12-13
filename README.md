@@ -1,6 +1,6 @@
 # Knowledge Workspace 3
 
-[Backup and restore](backup/README.md) · [Metadata API and storage](file-api/METADATA.md)
+[Backup and restore](backup/README.md) · [Metadata API and storage](file-api/METADATA.md) · [File type registry](#file-type-registry) · [Build information](#build-information) · [Service health](#service-health)
 
 This version is built on top of nodejs 26 (current LTS as of Dec 2026)
 
@@ -48,6 +48,190 @@ registry IDs. See [Explorer selection and navigation](#explorer-selection-and-na
 4. Replace the backup scripts and make a [new full backup](backup/README.md)
    for each scope before enabling incremental jobs. An older archive cannot
    roll back this upgrade. Restore both offline copies with the old release if needed.
+
+## File type registry
+
+The File API reads its file types at startup from JSON. The bundled
+[`file-api/file-types.default.json`](file-api/file-types.default.json) is used
+unless `FILE_API_FILE_TYPES_PATH` names an administrator file, which then
+**replaces** it completely (no merging). Mount it read-only, for example
+
+```yaml
+file-api:
+  environment:
+    FILE_API_FILE_TYPES_PATH: /etc/kw3/file-types.json
+  volumes:
+    - ./file-types.json:/etc/kw3/file-types.json:ro
+```
+
+A restart applies a change; no image rebuild is needed. The registry is only
+declarative: each key is a type ID (lowercase letters and digits; `directory`
+and `file` are reserved) with `label`, `icon` (a lucide icon name), `editor`
+(absolute http(s) URL or `null`) and optionally `template`, `metadataFields`,
+`collaborative` (boolean) and `export` (`providerUrl`, `formats`,
+`defaultFormat`). `unknown` is required and cannot be created, collaborative
+or exported. Templates are file names in `file-api/templates` (in the image
+`/app/templates`); mount additional templates there. Unknown properties,
+invalid URLs, missing templates and invalid field definitions stop the File
+API with a message naming the file and the property. There is no fallback.
+
+**Environment placeholders.** `editor` and `export.providerUrl` may contain
+`${NAME}` placeholders (letters, digits and `_`), alone or several within a
+string. The file is parsed as JSON first, then placeholders in these two
+fields are replaced by the variable's value, then everything is validated.
+A missing or empty variable stops startup. Values are inserted literally:
+no shell expressions, defaults or recursive expansion, and property names are
+never substituted. Placeholders elsewhere are rejected. Only resolved URLs
+are published by `GET /file-types` (without templates or export providers).
+
+```json
+{
+    "unknown": { "label": "Unknown", "icon": "file", "editor": null },
+    "notes": {
+        "template": "initial.cite",
+        "label": "Notes",
+        "icon": "notebook",
+        "editor": "${NOTES_EDITOR_URL}",
+        "collaborative": false
+    },
+    "drawio": {
+        "template": "initial.drawio",
+        "label": "Diagram",
+        "icon": "diagram-flow-horizontal",
+        "editor": "https://kw3.example/services/drawio-adapter/",
+        "export": { "providerUrl": "${DRAWIO_EXPORT_URL}", "formats": ["svg"], "defaultFormat": "svg" }
+    }
+}
+```
+
+The bundled file references `DRAWIO_EDITOR_URL`, `SOURCE_EDITOR_URL`,
+`BLOCK_EDITOR_URL` and `DRAWIO_EXPORT_URL`. An editor registered for a new
+type must implement the editor protocol of the existing editors.
+
+**Compatibility is the administrator's responsibility.** The File API does not
+compare the registry with stored data. Entries whose type is no longer
+registered keep their stored type, content and metadata unchanged and behave
+like `unknown` (readable, copyable, backed up, no editor, export or creation).
+Registering the type again restores the previous behaviour. Removing or
+incompatibly changing a metadata field (key, type or constraints) makes reads
+of affected entries fail with HTTP 500 until the definition is restored or the
+data is migrated; there is no automatic migration. Restoring a backup requires
+every type it contains to be registered. Deploy the same registry to every File
+API replica. Run the registry tests with
+`docker exec kw3-file-api-1 node --test test/registry.test.mjs test/health.test.mjs`.
+
+## Build information
+
+`VERSION` holds the common kw3 release version. Every kw3 service image
+(including draw.io) embeds
+`/kw3/build-info.json` with `service`, `version`, `revision` and `builtAt`
+from the build arguments `KW3_VERSION`, `KW3_REVISION` (a git commit hash) and
+`KW3_BUILT_AT` (UTC, `YYYY-MM-DDTHH:MM:SSZ`). Upstream versions stay separate
+(`upstream`, e.g. draw.io). Without arguments the values are
+`dev`, `null` and `null`; invalid values fail the build. The runtime
+environment cannot override them. For a release, build all images at once so
+they share the same values:
+
+```sh
+KW3_VERSION=$(cat VERSION) KW3_REVISION=$(git rev-parse HEAD) \
+KW3_BUILT_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ) docker compose build
+```
+
+Windows CMD:
+
+```bat
+set /p KW3_VERSION=<VERSION
+for /f %i in ('git rev-parse HEAD') do set KW3_REVISION=%i
+for /f %i in ('powershell -NoProfile -Command "(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')"') do set KW3_BUILT_AT=%i
+docker compose build
+```
+
+(Use `%%i` inside a `.bat` file.) A CI pipeline passes the same three
+variables. Only the small `build-info` stage changes with them, so other
+layers stay cached.
+
+## Service health
+
+Every service answers `GET /health` with `{"status":"healthy"}` (HTTP 200)
+or `{"status":"unhealthy"}` (HTTP 503). It is public, uncached and never
+contains details. The File API checks the database and the storage directory;
+the draw.io exporter checks its browser; the other services report that they
+serve requests.
+
+`GET /health/details` describes a service:
+
+```json
+{
+    "service": "file-api", "version": "0.1.0-alpha", "revision": "4712e16…",
+    "builtAt": "2026-12-13T12:00:00Z", "checkedAt": "2026-12-13T12:00:05.120Z",
+    "status": "degraded",
+    "dependencies": {
+        "database": { "required": true, "status": "healthy" },
+        "block-editor-backend": { "required": false, "status": "unhealthy" }
+    },
+    "relatedServices": []
+}
+```
+
+`status` is `unhealthy` when a required dependency is unhealthy, otherwise
+`unknown` when a required dependency could not be verified (2 s timeout),
+otherwise `degraded` when an optional one is unhealthy or unknown, otherwise
+`healthy`; `not-configured` dependencies are ignored. HTTP 200 means healthy or
+degraded, 503 unhealthy or unknown. Results, failures included, are cached
+for 10 s; concurrent requests share one check; nothing polls or retries.
+Dependency probes call the minimal `/health` of the target without
+credentials and without following redirects.
+
+| Service | `/health/details` | Dependencies |
+| --- | --- | --- |
+| File API | token (existing OIDC) | database, storage, oidc (JWKS); optional block-editor-backend, `export:<types>` per exporter in the registry |
+| Collaboration backend | token | oidc, file-api |
+| draw.io realtime backend | token | oidc |
+| draw.io exporter | internal only (no proxy route) | browser |
+| Frontend, Explorer, editors, draw.io | public, static | none |
+
+Static services report `checkedAt: null` and declare `relatedServices` derived
+from their runtime configuration: the Block Editor its collaboration backend,
+the draw.io adapter draw.io, and draw.io its realtime backend. A
+`healthUrl` may be relative to the declaring details URL. The reverse proxy
+and Keycloak are not part of kw3 and have no health contract;
+`/health/details` on the host origin is the frontend's.
+Responses contain no addresses, connection strings, paths or errors.
+
+**Discovery in the host.** `refreshServiceHealth()` and
+`useServiceHealth()` in `frontend/src/health/serviceHealth.ts` collect the
+host, File API and Explorer, the editors from the file type registry and the
+OpenID provider's discovery document, then follow `relatedServices` (depth 3,
+32 endpoints, 4 at a time, 2 s timeout, 64 KiB, no redirects, no cookies,
+duplicates and cycles probed once). Each endpoint reports `details`,
+`authentication-required` or `authentication-failed` (with the minimal
+`/health` result, so authentication problems are not outages),
+`network-error`, `timeout`, `http-error` or `invalid-response`. A refresh
+during a run queues one follow-up run. Nothing refreshes automatically;
+the [workspace sidebar](#workspace-sidebar) shows the results.
+
+**Token trust.** Discovery sends the user's access token only to health URLs
+under the File API or under a prefix in `FRONTEND_HEALTH_TOKEN_URL_PREFIXES`
+(runtime config `HEALTH_TOKEN_URL_PREFIXES`), a JSON array of absolute URLs
+or paths on the host origin. The default trusts the bundled backends behind
+the proxy, `["${PROXY_BLOCK_EDITOR_WS_PATH}/","${PROXY_DRAWIO_API_PATH}/"]`.
+URLs are normalized first; the origin must match exactly and the path must
+lie at or below the prefix on a segment boundary (`/api/files/` does not cover
+`/api/filesystem/`). Encoded slashes, credentials and fragments are rejected.
+A service cannot make itself trusted: other discovered endpoints are asked
+without a token and, on 401/403, reported as `authentication-required` with
+their public `/health`. The trust applies only to health requests. List
+only endpoints you operate: each receives users' access tokens, which are
+also valid for the File API and the other kw3 backends.
+
+Check the endpoints with
+
+```sh
+docker exec kw3-file-api-1 node --test test/health.test.mjs
+docker exec kw3-frontend-1 node --test
+docker exec -i kw3-drawio-export-1 node --input-type=module < frontend/browser-tests/health.mjs
+docker exec -i kw3-drawio-export-1 node --input-type=module < frontend/browser-tests/workspace.mjs
+```
 
 ## Metadata upgrade
 
@@ -127,6 +311,7 @@ docker exec -i kw3-drawio-export-1 node --input-type=module < frontend/browser-t
 docker exec -i kw3-drawio-export-1 node --input-type=module < block-editor/browser-tests/pickers.mjs
 docker exec -i kw3-drawio-export-1 node --input-type=module < block-editor/browser-tests/citation.mjs
 docker exec -i kw3-drawio-export-1 node --input-type=module < block-editor/browser-tests/publication.mjs
+docker exec -i kw3-drawio-export-1 node --input-type=module < frontend/browser-tests/health.mjs
 ```
 
 These use real frames and simulated API responses. The frontend test also
@@ -150,10 +335,10 @@ section shows the name, type, UUID, modified date and, for files, the size.
 
 **Layout.** The sidebar is 280 px wide by default. Drag its left edge or focus
 the edge and use the arrow keys (Shift for larger steps, Home and End) to resize
-it from 220 to 560 px. The content area keeps at least 320 px; the sidebar
-shrinks first on narrow windows. The hide button collapses it to a narrow
+it from 220 to 560 px. The hide button collapses it to a narrow
 rail with only an expand button, which shows a dot while changes are unsaved.
-Width and visibility are stored per browser (`localStorage`). Resizing, hiding and theme
+Width and visibility are stored per browser (`localStorage`). Narrow windows
+follow the shared [sidebar layout](#sidebar-layout). Resizing, hiding, overlays and theme
 changes keep the draft and never save.
 
 **Fields.** Tags are trimmed, nonempty, case-sensitive, deduplicated and
@@ -197,6 +382,57 @@ prompt. After a save, the Explorer listing refreshes.
 Tests: `docker exec kw3-frontend-1 node --test` (draft model) and the
 [properties browser test](frontend/browser-tests/properties.mjs) (see
 [browser checks](#browser-checks)). Deploy Explorer and frontend together.
+
+## Workspace sidebar
+
+The main Explorer view (`/files`) shows a **Workspace** sidebar on the left. It
+is not shown in editors or in Explorers embedded in pickers. It is visible on
+first use and collapses to a rail like the properties sidebar (stored as
+`kw3.workspaceSidebar.open` and `kw3.workspaceSidebar.width`, independent of
+the properties sidebar).
+
+- **Workspace:** kw3, the host's release from its own health details
+  (`Development build` for `dev`), revision, build time, upstream versions and
+  the address of this page. Unavailable values say so. If services report
+  different releases, a note lists them; a service is never marked unavailable
+  for that, and a missing version is not a difference.
+- **Services:** every discovered service in discovery order with its status as
+  text and colour and its version; expanding a row shows its build, the time
+  it reported, why it was found (e.g. `Editor for notes`) and its dependencies.
+  Related services appear once, below the first service that declares them.
+  Internal services such as the draw.io exporter appear only as dependencies
+  of the services that report them. Nothing is hardcoded: a new editor or
+  backend appears when the registry or a service declares it.
+- **External:** the identity provider, checked through its OpenID discovery
+  document.
+
+**Refresh.** The sidebar runs a discovery
+([service health](#service-health)) when it is first visible in the session,
+and when **Refresh** is pressed. There is no polling. Reopening, resizing,
+selecting entries and editing metadata reuse the last result. During a
+refresh the previous results stay visible and the footer says which time
+they are from; it shows when the last discovery finished.
+
+**What the status means.** *Healthy*, *Degraded*, *Unhealthy* and *Unknown*
+are the service's own report. *Available, details restricted* means the
+details need a token this page does not send to that service (or rejected
+it), but its public health check answered: an authentication problem is not
+an outage. *Unreachable*, *No response*, *HTTP …* and *Invalid response*
+describe the request. A parent's failure says nothing about the services
+below it. A health check does not prove that a feature works end to end, and
+a reachable identity provider does not prove that sign-in works.
+
+## Sidebar layout
+
+Both sidebars use one layout. While docked they keep their stored widths and
+the content keeps at least 320 px; if space is short both shrink evenly, down
+to 220 px. If even that does not fit, both become rails and open as overlays
+over the content: one at a time (opening one closes the other), closed with
+its hide button, Escape or a click beside it, and limited to the window
+width. Focus moves into an overlay and back to its rail. Overlays are
+temporary: stored widths and visibility are not changed, and the docked
+layout returns when the window is wide enough again. Drafts, the Explorer
+selection and editors are unaffected.
 
 ## Source files and citations
 

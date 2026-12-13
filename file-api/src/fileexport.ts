@@ -1,4 +1,4 @@
-import { getFileType } from "./filetyperegistry.ts";
+import { getEffectiveFileType } from "./filetyperegistry.ts";
 
 export type ExportTheme = "light" | "dark";
 
@@ -24,7 +24,7 @@ export async function exportFile(
     format: string,
     theme: ExportTheme
 ): Promise<FileExportResult> {
-    const fileType = getFileType(type);
+    const fileType = getEffectiveFileType(type);
 
     if (!fileType) {
         throw new FileExportError(
