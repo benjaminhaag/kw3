@@ -139,6 +139,12 @@ try {
     await refresh();
     await first.getByText('[Unresolved citation]', { exact: true }).nth(1).waitFor();
     assert.deepEqual(await serialized(), beforeRename);
+    // The normal block editor renders headings without publication numbers.
+    await frame.evaluate(() => window.first.insertBlocks(
+        [{ type: 'heading', props: { level: 2 }, content: 'Normal heading' }], window.first.document[0], 'after'));
+    await second.getByRole('heading', { level: 2, name: 'Normal heading', exact: true }).waitFor();
+    assert.equal(await first.locator('h2', { hasText: 'Normal heading' }).textContent(), 'Normal heading');
+    assert.equal(await page.frames()[1].locator('.kw-heading-number').count(), 0);
     console.log('Citation browser tests passed (Explorer and editors with isolated Yjs documents and mocked metadata).');
 } finally {
     await browser.close();

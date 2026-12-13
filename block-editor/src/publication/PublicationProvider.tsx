@@ -5,6 +5,7 @@ import { getEntry } from '../fileApi';
 import { useItemContext } from '../ItemContext';
 import type { ResolveFileUrl } from '../blockRendering';
 import { PublicationContext } from './PublicationContext';
+import { PublicationNumberingProvider } from './PublicationNumbering';
 import { PublicationSources } from './sources';
 import { BLOCK_IMPORT, SOURCE_FILTER, isInputLine } from './structure';
 
@@ -111,7 +112,9 @@ export function PublicationProvider({
 
     return (
         <PublicationContext.Provider value={value}>
-            {children}
+            <PublicationNumberingProvider editor={editor} sources={sources}>
+                {children}
+            </PublicationNumberingProvider>
             {importTarget && (
                 <ExplorerPicker
                     title="Import a block document"

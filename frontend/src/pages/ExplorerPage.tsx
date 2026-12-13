@@ -219,7 +219,7 @@ export default function ExplorerPage() {
     return (
         <EntryContext.Provider value={context}>
             <div className="flex h-full flex-col overflow-hidden">
-                <div className="flex w-full shrink-0 items-center gap-2 pt-4">
+                <div className="flex w-full shrink-0 items-center gap-2 px-4 pt-4">
                     <NewEntryButton onCreate={entry => {
                         if (!action.current) setCreateEntry(entry);
                     }} />

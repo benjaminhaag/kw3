@@ -473,7 +473,26 @@
 }
 
 /* An empty title shows its fallback: "Untitled section" or the source name. */
-.kw-publication-title[data-kw-empty]::before {
+/* Derived heading numbers (publication titles and imported headings). */
+.kw-publication-title {
+    display: flex;
+    align-items: baseline;
+}
+
+.kw-publication-title-text {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.kw-heading-number {
+    flex: none;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+}
+
+.kw-publication-title-text[data-kw-empty]::before {
     content: attr(data-kw-fallback);
     position: absolute;
     inset: 0 auto auto 0;

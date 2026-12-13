@@ -502,7 +502,41 @@ BlockNote's toggles (`localStorage`, open by default).
 A partial backup includes only the publications and sources in its scope.
 Imports of sources outside the scope show as missing after restore.
 
+### Heading numbering
+
+The publication editor numbers every section, every block import and every
+heading inside imported content in document order: `1`, `2`, `2.1`, `2.1.1`.
+Sections and imports are numbered by their nesting; children extend their
+parent's number and counters restart below each parent. The headings of an
+import are numbered below that import: a heading's parent is the nearest
+preceding heading of the same import with a smaller effective level (source
+level plus the import's depth), otherwise the import. Missing levels are
+skipped without zeros or invented headings: a source starting with H2, or
+jumping from H1 to H3, still gets `2.1.1`, `2.1.1.1`. The rendered levels are
+unchanged. Depths beyond six are numbered in full. Paragraphs and other content
+are not counted. Collapsed sections and imports are numbered exactly as open
+ones. Every import instance is numbered on its own, so repeated imports of one
+source get their own numbers.
+
+An import always has its number. Its source headings are numbered while its
+content is shown, including the last loaded content after a failed refresh;
+while a source loads, is missing or is inaccessible, only the import is
+numbered. Source headings are always below their import, so they never change
+the numbers outside it.
+
+Numbers are derived presentation only: they are never stored in the
+publication, the sources, metadata, Yjs or collaboration messages, and they
+cause no saves, undo steps or transactions. They are shown before the title,
+outside the editable text, and are part of the heading's accessible name. The
+normal block editor does not number headings. The calculation is
+`numberPublication` in `block-editor/src/publication/numbering.ts`; it returns
+each heading's key (block ID, or `<import block ID>/<source heading ID>`),
+kind, parent, order, rendered level and number for later use by an outline or
+publishing. `PublicationNumbering.tsx` recomputes it when the structure or an
+imported source changes; titles, selection and collapse do not.
+
 Tests: `docker compose exec -T block-editor node --test`,
-`docker compose exec -T block-editor-backend node --test test/*.test.ts` and the
+`docker compose exec -T block-editor-backend node --test test/*.test.ts`, the
+[numbering browser test](block-editor/browser-tests/numbering.mjs) and the
 [publication browser test](block-editor/browser-tests/publication.mjs), which
 runs like the citation browser test (see [Source Editor](source-editor/README.md)).

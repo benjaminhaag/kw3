@@ -6,6 +6,7 @@ import { RiExternalLinkLine } from 'react-icons/ri';
 import { wantsNewTab } from '../itemLinks';
 import { usePublication, useSource } from './PublicationContext';
 import { depthPluginKey } from './publicationStructure';
+import { useHeadingNumber, useSourceLabels } from './numberingContext';
 import { ReadOnlyBlocks } from './ReadOnlyBlocks';
 import type { SourceState } from './sources';
 import { effectiveImportTitle, inlineText } from './structure';
@@ -31,29 +32,37 @@ function useDepth(editor: AnyEditor, blockId: string): number {
 // their logical level through ARIA. An empty title shows its fallback.
 function Title({
     depth,
+    number,
     text,
     fallback,
     contentRef,
 }: {
     depth: number;
+    number: string | undefined;
     text: string;
     fallback: string;
     contentRef: (node: HTMLElement | null) => void;
 }) {
     const empty = text.trim() === '';
 
+    // The number is derived and outside the editable content: never stored.
     return (
         <div
             className="kw-publication-title"
             role="heading"
             aria-level={depth}
-            aria-label={empty ? fallback : undefined}
+            aria-label={empty ? [number, fallback].filter(Boolean).join(' ') : undefined}
             data-level={Math.min(depth, NATIVE_HEADING_LEVELS)}
             data-kw-deep={depth > NATIVE_HEADING_LEVELS || undefined}
-            data-kw-empty={empty || undefined}
-            data-kw-fallback={fallback}
         >
-            <div ref={contentRef} />
+            {number && <span className="kw-heading-number" contentEditable={false}>{`${number}\u00a0`}</span>}
+            <div
+                className="kw-publication-title-text"
+                data-kw-empty={empty || undefined}
+                data-kw-fallback={fallback}
+            >
+                <div ref={contentRef} />
+            </div>
         </div>
     );
 }
@@ -124,6 +133,7 @@ export function SectionTitle({ block, editor, contentRef }: {
     return (
         <Title
             depth={useDepth(editor, block.id)}
+            number={useHeadingNumber(block.id)}
             text={inlineText(block.content)}
             fallback="Untitled section"
             contentRef={contentRef}
@@ -190,6 +200,7 @@ function ImportBody({ block, editor, source, depth }: {
     depth: number;
 }) {
     const { sources, theme, resolveFileUrl, openItem } = usePublication();
+    const numbers = useSourceLabels(block.id);
     const editable = useEditorState({ editor, selector: ({ editor }) => editor.isEditable as boolean });
     const fileId: string = block.props.fileId;
     const retry = <button type="button" onClick={() => sources.refresh(fileId)}>Retry</button>;
@@ -221,6 +232,7 @@ function ImportBody({ block, editor, source, depth }: {
                     key={`${source.etag}:${depth}`}
                     blocks={source.blocks}
                     headingOffset={depth}
+                    numbers={numbers}
                     theme={theme}
                     resolveFileUrl={resolveFileUrl}
                     openItem={openItem}
@@ -253,6 +265,7 @@ export function ImportTitle({ block, editor, contentRef }: {
     return (
         <Title
             depth={useDepth(editor, block.id)}
+            number={useHeadingNumber(block.id)}
             text={inlineText(block.content)}
             fallback={fallbackTitle(source)}
             contentRef={contentRef}

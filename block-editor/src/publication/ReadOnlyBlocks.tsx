@@ -1,10 +1,10 @@
-import { Component, useMemo } from 'react';
+import { Component, useEffect, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { createExtension } from '@blocknote/core';
 import type { ExtensionOptions } from '@blocknote/core';
 import { useCreateBlockNote } from '@blocknote/react';
 import { BlockNoteView } from '@blocknote/shadcn';
-import { Plugin } from 'prosemirror-state';
+import { Plugin, PluginKey } from 'prosemirror-state';
 import type { Node } from 'prosemirror-model';
 import { Decoration, DecorationSet } from 'prosemirror-view';
 import { blockContentOptions } from '../blockRendering';
@@ -55,9 +55,77 @@ const deepHeadings = createExtension(({ options }: ExtensionOptions<{
     ],
 }));
 
+// Heading numbers of the import instance (see numbering.ts), shown before
+// each heading's text. Decorations only: the content is never changed.
+const numbersKey = new PluginKey<{ labels: readonly string[]; decorations: DecorationSet }>('importHeadingNumbers');
+
+function numberDecorations(
+    doc: Node,
+    labels: readonly string[],
+    deepLevels: ReadonlyMap<string, number>,
+): DecorationSet {
+    const decorations: Decoration[] = [];
+    let index = 0;
+
+    // Same headings, same order as numberPublication: native headings and
+    // deep headings rendered as paragraphs.
+    doc.descendants((node, position) => {
+        if (node.type.name !== 'blockContainer' || !node.firstChild) {
+            return true;
+        }
+
+        if (node.firstChild.type.name === 'heading' || deepLevels.has(node.attrs.id)) {
+            const label = labels[index++];
+
+            if (label) {
+                decorations.push(Decoration.widget(position + 2, () => {
+                    const span = document.createElement('span');
+                    span.className = 'kw-heading-number';
+                    span.contentEditable = 'false';
+                    // The space separates number and title in the accessible name too.
+                    span.textContent = `${label}\u00a0`;
+                    return span;
+                }, { side: -1, key: `${index}:${label}` }));
+            }
+        }
+
+        return true;
+    });
+
+    return DecorationSet.create(doc, decorations);
+}
+
+const headingNumbers = createExtension(({ options }: ExtensionOptions<{
+    labels: readonly string[];
+    deepLevels: ReadonlyMap<string, number>;
+}>) => ({
+    key: 'headingNumbers',
+    prosemirrorPlugins: [
+        new Plugin({
+            key: numbersKey,
+            state: {
+                init: (_config, state) => ({
+                    labels: options.labels,
+                    decorations: numberDecorations(state.doc, options.labels, options.deepLevels),
+                }),
+                apply: (transaction, value, _old, state) => {
+                    const labels = transaction.getMeta(numbersKey) as readonly string[] | undefined;
+                    return labels
+                        ? { labels, decorations: numberDecorations(state.doc, labels, options.deepLevels) }
+                        : value;
+                },
+            },
+            props: {
+                decorations: state => numbersKey.getState(state)?.decorations,
+            },
+        }),
+    ],
+}));
+
 interface ReadOnlyBlocksProps {
     blocks: readonly unknown[];
     headingOffset: number;
+    numbers: readonly string[];
     theme: EditorTheme;
     resolveFileUrl: ResolveFileUrl;
     openItem: OpenItem;
@@ -68,6 +136,7 @@ interface ReadOnlyBlocksProps {
 function ReadOnlyEditor({
     blocks,
     headingOffset,
+    numbers,
     theme,
     resolveFileUrl,
     openItem,
@@ -83,8 +152,22 @@ function ReadOnlyEditor({
         // a malformed document throws and is caught by the error boundary.
         initialContent: shifted.blocks as never,
         trailingBlock: false,
-        extensions: [deepHeadings({ levels: shifted.deepLevels })],
+        extensions: [
+            deepHeadings({ levels: shifted.deepLevels }),
+            headingNumbers({ labels: numbers, deepLevels: shifted.deepLevels }),
+        ],
+        // Later number changes are applied below without recreating the editor.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [shifted]);
+
+    useEffect(() => {
+        const view = editor.prosemirrorView;
+        const current = view ? numbersKey.getState(view.state)?.labels : undefined;
+
+        if (view && current && current.join(' ') !== numbers.join(' ')) {
+            view.dispatch(view.state.tr.setMeta(numbersKey, numbers));
+        }
+    }, [editor, numbers]);
 
     return (
         <BlockNoteView
