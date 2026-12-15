@@ -17,7 +17,7 @@ import type {
     InitialMetadata,
 } from './useCollaboration';
 
-import { ItemProvider } from './ItemContext';
+import { ItemProvider } from './ItemProvider';
 import BlockEditor from './BlockEditor';
 import { useDocumentMode } from './useDocumentMode';
 import type { DocumentMode } from './documentMode';
@@ -125,33 +125,19 @@ function CollaborativeEditorSession({
         document.documentElement.style.colorScheme = theme;
     }, [theme]);
 
-    useLayoutEffect(() => {
-        if (
-            collaboration.status !== 'ready' ||
-            collaboration.session === null ||
-            collaboration.initialMetadata === null
-        ) {
-            return;
-        }
-
-        const session = collaboration.session;
-        const initialMetadata = collaboration.initialMetadata;
-
-        setEditorSession(previous => {
-            if (previous?.session === session) {
-                return previous;
-            }
-
-            return {
-                session,
-                initialMetadata,
-            };
+    // Keep the initialized editor mounted during reconnects.
+    // Only adopt a new session after its handshake is complete.
+    if (
+        collaboration.status === 'ready' &&
+        collaboration.session !== null &&
+        collaboration.initialMetadata !== null &&
+        editorSession?.session !== collaboration.session
+    ) {
+        setEditorSession({
+            session: collaboration.session,
+            initialMetadata: collaboration.initialMetadata,
         });
-    }, [
-        collaboration.status,
-        collaboration.session,
-        collaboration.initialMetadata,
-    ]);
+    }
 
     const connectionStatus = (
         <ConnectionStatus

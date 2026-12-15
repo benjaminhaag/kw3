@@ -10,7 +10,8 @@ import { BlockNoteView } from '@blocknote/shadcn';
 import { TextSelection } from 'prosemirror-state';
 import { applyUpdate, Doc, encodeStateAsUpdate } from 'yjs';
 import { EditorSlashMenu } from '../src/EditorSlashMenu';
-import { ItemProvider, useItemContext } from '../src/ItemContext';
+import { ItemProvider } from '../src/ItemProvider';
+import { useItemContext } from '../src/ItemContext';
 import { captureItemLinks } from '../src/itemLinks';
 import { schema } from '../src/schema';
 
@@ -24,7 +25,7 @@ initial.destroy();
 first.on('update', update => applyUpdate(second, update));
 second.on('update', update => applyUpdate(first, update));
 
-function Editor({ name, doc }) {
+export function Editor({ name, doc }) {
     const { openItem } = useItemContext();
     const editor = useCreateBlockNote(withCollaboration({
         schema,

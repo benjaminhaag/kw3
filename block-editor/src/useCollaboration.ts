@@ -3,6 +3,7 @@ import {
     useLayoutEffect,
     useRef,
     useState,
+    useSyncExternalStore,
 } from 'react';
 
 import { HocuspocusProvider } from '@hocuspocus/provider';
@@ -60,6 +61,38 @@ function createInitialState(): CollaborationState {
         initialMetadata: null,
         hasUnsyncedChanges: false,
         error: null,
+    };
+}
+
+function createCollaborationStore() {
+    let state = createInitialState();
+    const listeners = new Set<() => void>();
+
+    function notify(): void {
+        for (const listener of listeners) {
+            listener();
+        }
+    }
+
+    return {
+        getSnapshot: (): CollaborationState => state,
+
+        subscribe(listener: () => void): () => void {
+            listeners.add(listener);
+            return () => {
+                listeners.delete(listener);
+            };
+        },
+
+        reset(): void {
+            state = createInitialState();
+            notify();
+        },
+
+        publish(patch: Partial<CollaborationState>): void {
+            state = { ...state, ...patch };
+            notify();
+        },
     };
 }
 
@@ -144,8 +177,11 @@ export function useCollaboration(
     const refreshTokenRef =
         useRef<(() => void) | null>(null);
 
-    const [state, setState] =
-        useState<CollaborationState>(createInitialState);
+    const [store] = useState(createCollaborationStore);
+    const state = useSyncExternalStore(
+        store.subscribe,
+        store.getSnapshot,
+    );
 
     useLayoutEffect(() => {
         accessTokenRef.current = accessToken;
@@ -170,7 +206,7 @@ export function useCollaboration(
             gc: false,
         });
 
-        setState(createInitialState());
+        store.reset();
 
         function publish(
             patch: Partial<CollaborationState>,
@@ -179,10 +215,7 @@ export function useCollaboration(
                 return;
             }
 
-            setState(previous => ({
-                ...previous,
-                ...patch,
-            }));
+            store.publish(patch);
         }
 
         function resetHandshake(): void {
@@ -500,7 +533,7 @@ export function useCollaboration(
                 document.destroy();
             }
         };
-    }, [id, mode]);
+    }, [id, mode, store]);
 
     return state;
 }

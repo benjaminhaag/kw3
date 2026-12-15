@@ -80,3 +80,49 @@ test('editor links accept internal references and keep rejecting scripts', () =>
     assert.equal(isValidEditorLink('https://example.com'), true);
     assert.equal(isValidEditorLink('javascript:alert(1)'), false);
 });
+
+test('editor links reject script schemes disguised with whitespace or control characters', () => {
+    const characters = [
+        '\u0000',
+        '\u0009',
+        '\u000a',
+        '\u000d',
+        '\u0020',
+        '\u00a0',
+        '\u1680',
+        '\u180e',
+        '\u200b',
+        '\u2028',
+        '\u2029',
+        '\u205f',
+        '\u3000',
+    ];
+
+    for (const character of characters) {
+        assert.equal(
+            isValidEditorLink(`java${character}script:alert(1)`),
+            false,
+        );
+    }
+
+    assert.equal(isValidEditorLink('JaVaScRiPt:alert(1)'), false);
+    assert.equal(isValidEditorLink('data:text/html,test'), false);
+});
+
+test('editor links preserve ordinary relative links and allowed schemes', () => {
+    assert.equal(isValidEditorLink('./document'), true);
+    assert.equal(isValidEditorLink('my-document'), true);
+    assert.equal(isValidEditorLink('mailto:team@example.com'), true);
+    assert.equal(isValidEditorLink('kw3-item:not-a-uuid'), false);
+});
+
+test('editor links require valid internal reference URLs', () => {
+    assert.equal(isValidEditorLink(`kw3-item:${ID}`), true);
+    assert.equal(isValidEditorLink(`kw3-item:${ID.toUpperCase()}`), true);
+    assert.equal(isValidEditorLink('kw3-item:'), false);
+    assert.equal(isValidEditorLink('kw3-item:not-a-uuid'), false);
+    assert.equal(isValidEditorLink(`KW3-ITEM:${ID}`), false);
+    assert.equal(isValidEditorLink(`kw3-item:${ID}/extra`), false);
+    assert.equal(isValidEditorLink(`kw3-item:${ID}?query=1`), false);
+    assert.equal(isValidEditorLink(`kw3-\u0009item:${ID}`), false);
+});

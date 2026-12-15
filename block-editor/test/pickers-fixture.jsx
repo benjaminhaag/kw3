@@ -3,7 +3,7 @@ import '../src/index.css';
 import { createRoot } from 'react-dom/client';
 import { useCreateBlockNote, useComponentsContext } from '@blocknote/react';
 import { BlockNoteView } from '@blocknote/shadcn';
-import { ItemProvider } from '../src/ItemContext';
+import { ItemProvider } from '../src/ItemProvider';
 import { ReferenceTab } from '../src/components/ReferenceTab';
 import { ItemTab } from '../src/components/ItemTab';
 import { schema } from '../src/schema';

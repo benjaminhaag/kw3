@@ -245,6 +245,7 @@ export function EditorHost({ id, url, guardChanges }: EditorHostProps) {
         guardChangesRef.current = guardChanges;
     });
     const [leave, setLeave] = useState<{ resolve: (proceed: boolean) => void } | null>(null);
+    const [leaveStatus, setLeaveStatus] = useState('checking');
     const leaveRef = useRef(leave);
     useLayoutEffect(() => {
         leaveRef.current = leave;
@@ -253,7 +254,10 @@ export function EditorHost({ id, url, guardChanges }: EditorHostProps) {
     useLeaveGuard(useMemo(() => ({
         order: 100,
         shouldBlock: () => guardChangesRef.current,
-        confirm: () => new Promise<boolean>(resolve => setLeave({ resolve })),
+        confirm: () => new Promise<boolean>(resolve => {
+            setLeaveStatus('checking');
+            setLeave({ resolve });
+        }),
     }), []));
     const finishLeave = useCallback((proceed: boolean) => {
         const current = leaveRef.current;
@@ -263,7 +267,6 @@ export function EditorHost({ id, url, guardChanges }: EditorHostProps) {
         current.resolve(proceed);
     }, []);
 
-    const [leaveStatus, setLeaveStatus] = useState('checking');
     const requestId = useRef<string | null>(null);
     const timeout = useRef<number | undefined>(undefined);
 
@@ -277,7 +280,6 @@ export function EditorHost({ id, url, guardChanges }: EditorHostProps) {
         if (!leave) return;
         const id = crypto.randomUUID();
         requestId.current = id;
-        setLeaveStatus('checking');
         const receive = (event: MessageEvent) => {
             if (event.origin !== origin || event.source !== iframeRef.current?.contentWindow ||
                 event.data?.event !== 'leaveStatus' || event.data.requestId !== id) return;

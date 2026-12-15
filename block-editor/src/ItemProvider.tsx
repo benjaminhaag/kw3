@@ -1,10 +1,9 @@
+import { ItemContext } from './ItemContext';
+import { createAccessToken } from './accessToken';
 
 import {
-    createContext,
     useCallback,
-    useContext,
     useEffect,
-    useRef,
     useState,
 } from 'react';
 import type { ReactNode } from 'react';
@@ -21,18 +20,6 @@ import { CitationMetadata } from './citationMetadata';
 
 const NOTICE_DURATION = 6_000;
 
-interface ItemContextValue {
-    accessToken: string;
-    theme: EditorTheme;
-    registry: FileTypeRegistry | null;
-    loading: boolean;
-    error: string | null;
-    openItem: OpenItem;
-    citations: CitationMetadata;
-}
-
-const ItemContext = createContext<ItemContextValue | null>(null);
-
 interface ItemProviderProps {
     accessToken: string;
     theme: EditorTheme;
@@ -44,8 +31,8 @@ export function ItemProvider({
     theme,
     children,
 }: ItemProviderProps) {
-    const accessTokenRef = useRef(accessToken);
-    const [citations] = useState(() => new CitationMetadata(() => accessTokenRef.current));
+    const [token] = useState(() => createAccessToken(accessToken));
+    const [citations] = useState(() => new CitationMetadata(token.get));
 
     useEffect(() => {
         const timer = window.setInterval(citations.refreshVisible, 30_000);
@@ -66,8 +53,8 @@ export function ItemProvider({
     const [notice, setNotice] = useState<string | null>(null);
 
     useEffect(() => {
-        accessTokenRef.current = accessToken;
-    }, [accessToken]);
+        token.set(accessToken);
+    }, [accessToken, token]);
 
     useEffect(() => {
         if (!notice) {
@@ -82,7 +69,7 @@ export function ItemProvider({
     // Check the target first, so a reference to a deleted or unreachable
     // document leaves the user here with a notice instead of a broken page.
     const openItem = useCallback<OpenItem>((id, newTab) => {
-        getEntry(id, accessTokenRef.current).then(
+        getEntry(id, token.get()).then(
             () => {
                 setNotice(null);
                 openLinkedItem(id, newTab);
@@ -91,7 +78,7 @@ export function ItemProvider({
                 getReferenceTargetProblem(error),
             )),
         );
-    }, []);
+    }, [token]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -99,7 +86,7 @@ export function ItemProvider({
         async function loadRegistry(): Promise<void> {
             try {
                 const result = await getFileTypes(
-                    accessTokenRef.current,
+                    token.get(),
                     controller.signal,
                 );
 
@@ -126,7 +113,7 @@ export function ItemProvider({
         return () => {
             controller.abort();
         };
-    }, []);
+    }, [token]);
 
     return (
         <ItemContext.Provider
@@ -159,16 +146,4 @@ export function ItemProvider({
             )}
         </ItemContext.Provider>
     );
-}
-
-export function useItemContext(): ItemContextValue {
-    const context = useContext(ItemContext);
-
-    if (!context) {
-        throw new Error(
-            'useItemContext must be used within an ItemProvider',
-        );
-    }
-
-    return context;
 }

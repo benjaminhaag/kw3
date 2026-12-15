@@ -7,7 +7,8 @@ import { BlockNoteEditor } from '@blocknote/core';
 import { blocksToYDoc, withCollaboration, yDocToBlocks } from '@blocknote/core/yjs';
 import { useCreateBlockNote } from '@blocknote/react';
 import { applyUpdate, Doc, encodeStateAsUpdate } from 'yjs';
-import { ItemProvider, useItemContext } from '../src/ItemContext';
+import { ItemProvider } from '../src/ItemProvider';
+import { useItemContext } from '../src/ItemContext';
 import { captureItemLinks } from '../src/itemLinks';
 import { useItemResolver } from '../src/useItemResolver';
 import { publicationDictionary, publicationSchema } from '../src/publication/schema';
@@ -41,7 +42,7 @@ window.reconnect = () => {
     applyUpdate(docs.first, encodeStateAsUpdate(docs.second), 'remote');
 };
 
-function Editor({ name }) {
+export function Editor({ name }) {
     const doc = docs[name];
     const { openItem, accessToken, theme } = useItemContext();
     const resolveFileUrl = useItemResolver(accessToken, theme);

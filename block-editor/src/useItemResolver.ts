@@ -35,11 +35,20 @@ function wait(
 }
 
 function createSession() {
+    let tail = Promise.resolve();
+
     return {
         controller: new AbortController(),
         cache: new Map<string, Promise<string>>(),
         urls: new Set<string>(),
-        tail: Promise.resolve(),
+        enqueue(task: () => Promise<string>): Promise<string> {
+            const result = tail.then(task);
+            tail = result.then(
+                () => undefined,
+                () => undefined,
+            );
+            return result;
+        },
     };
 }
 
@@ -107,7 +116,7 @@ export function useItemResolver(
 
         const signal = session.controller.signal;
 
-        const task = session.tail.then(async () => {
+        const task = session.enqueue(async () => {
             let delay = 500;
 
             for (let attempt = 0; ; attempt++) {
@@ -166,8 +175,6 @@ export function useItemResolver(
         });
 
         session.cache.set(key, task);
-
-        session.tail = task.then(() => undefined);
 
         return task;
     }, []);

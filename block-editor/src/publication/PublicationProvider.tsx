@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createAccessToken } from '../accessToken';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ExplorerPicker } from '../components/ExplorerPicker';
 import { getEntry } from '../fileApi';
@@ -24,14 +25,14 @@ export function PublicationProvider({
     children: ReactNode;
 }) {
     const { accessToken, theme, openItem } = useItemContext();
-    const accessTokenRef = useRef(accessToken);
-    const [sources] = useState(() => new PublicationSources(() => accessTokenRef.current));
+    const [token] = useState(() => createAccessToken(accessToken));
+    const [sources] = useState(() => new PublicationSources(token.get));
     const [importTarget, setImportTarget] = useState<string | null>(null);
     const [pickerError, setPickerError] = useState('');
 
     useEffect(() => {
-        accessTokenRef.current = accessToken;
-    }, [accessToken]);
+        token.set(accessToken);
+    }, [accessToken, token]);
 
     // Same refresh policy as citation names: on activation and every
     // 30 seconds while visible. Unchanged sources are not downloaded again.
@@ -65,7 +66,7 @@ export function PublicationProvider({
         }
 
         try {
-            const entry = await getEntry(id, accessTokenRef.current, signal, 'no-store');
+            const entry = await getEntry(id, token.get(), signal, 'no-store');
             if (signal.aborted || !editor.isEditable) return false;
 
             // The Explorer filter is only a convenience; the editor decides.

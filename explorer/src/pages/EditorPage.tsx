@@ -7,6 +7,11 @@ import { EditorHost } from '@/components/Editors/EditorHost';
 export default function EditorPage() {
     const { id } = useParams();
 
+    return <EditorPageContent key={id} id={id} />;
+}
+
+function EditorPageContent({ id }: { id: string | undefined }) {
+
     const [entry, setEntry] = useState<EntryMetadata | null>(null);
     const [error, setError] = useState<string | null>(null);
 
@@ -15,8 +20,6 @@ export default function EditorPage() {
 
         let cancelled = false;
 
-        setEntry(null);
-        setError(null);
 
         getEntry(id)
             .then(entry => {

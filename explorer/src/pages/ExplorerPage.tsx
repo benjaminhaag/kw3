@@ -12,7 +12,7 @@ import {
     WriteLockedError,
 } from '@/api/fileApi';
 import { FolderUp } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DragEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type DragEvent } from 'react';
 import { FileExplorerEntry } from '@/components/Explorer/FileExplorerEntry';
 import { DeleteEntryDialog } from '@/components/Explorer/DeleteEntryDialog';
 import { RenameEntryDialog } from '@/components/Explorer/RenameEntryDialog';
@@ -20,6 +20,7 @@ import { toast } from 'sonner';
 import type { ExplorerEntry, ExplorerEvent, ExplorerFilter, ExplorerSearch } from '@/protocol';
 import { matchesEntryFilter } from '@/lib/entryFilter';
 import type { SelectionRequest } from '@/useExplorerHost';
+import { createSelectionStore } from '@/lib/selectionStore';
 
 interface ExplorerPageProps {
     directoryId: string;
@@ -88,30 +89,27 @@ export default function ExplorerPage({
     const [dropTarget, setDropTarget] =
         useState<string | null>(null);
 
-    const selected = useRef<ExplorerEntry | null>(null);
-    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [selection] = useState(createSelectionStore);
+    const selectedEntry = useSyncExternalStore(
+        selection.subscribe,
+        selection.getSnapshot,
+    );
+    const selectedId = selectedEntry?.id ?? null;
     const emit = useRef(onEvent);
     useLayoutEffect(() => { emit.current = onEvent; });
 
     const select = useCallback((entry: ExplorerEntry | null) => {
-        if (!entry && !selected.current) return;
+        if (!entry && !selection.getSnapshot()) return;
         // React may batch successive activations. The second must see the first.
-        selected.current = entry;
-        setSelectedId(entry?.id ?? null);
+        selection.set(entry);
         emit.current({ event: 'select', directoryId: id, entry });
-    }, [id]);
-
-    // Host-requested selection: no select/open event.
-    const selectSilently = useCallback((entry: ExplorerEntry | null) => {
-        selected.current = entry;
-        setSelectedId(entry?.id ?? null);
-    }, []);
+    }, [id, selection]);
 
     useLayoutEffect(() => {
-        if (clearRequest?.directoryId === id && clearRequest.id === selected.current?.id) {
+        if (clearRequest?.directoryId === id && clearRequest.id === selection.getSnapshot()?.id) {
             select(null);
         }
-    }, [clearRequest, id, select]);
+    }, [clearRequest, id, select, selection]);
 
     function handleActivate(row: EntryMetadata, immediate: boolean, newTab: boolean): void {
         const entry = { id: row.id, type: row.type };
@@ -120,7 +118,7 @@ export default function ExplorerPage({
             onEvent({ event: 'open', directoryId: id, entry, newTab: true });
             return;
         }
-        if (immediate || selected.current?.id !== entry.id) {
+        if (immediate || selection.getSnapshot()?.id !== entry.id) {
             select(entry);
             if (!immediate) return;
         }
@@ -241,21 +239,21 @@ export default function ExplorerPage({
         const target = request.entry;
         const valid = !target || currentListing.entries.some(entry => entry.id === target.id &&
             entry.type === target.type && matchesEntryFilter(entry, filter));
-        selectSilently(valid ? target : null);
+        selection.set(valid ? target : null);
         if (!valid) emit.current({ event: 'select', directoryId: id, entry: null, ...(queryRevision !== undefined ? { invalidated: true as const } : {}) });
-    }, [selectionRequest, currentListing, filter, id, queryRevision, selectSilently]);
+    }, [selectionRequest, currentListing, filter, id, queryRevision, selection]);
 
     useLayoutEffect(() => {
         if (!currentListing || 'error' in currentListing) return;
-        const current = selected.current;
+        const current = selection.getSnapshot();
         if (current && !currentListing.entries.some(entry => entry.id === current.id &&
             entry.type === current.type && matchesEntryFilter(entry, filter))) {
-            selectSilently(null);
+            selection.set(null);
             emit.current({ event: 'select', directoryId: id, entry: null, ...(queryRevision !== undefined ? { invalidated: true as const } : {}) });
         }
         emit.current({ event: 'listingStatus', directoryId: id, status: 'ready',
             ...(search ? { hasMore: currentListing.hasMore, empty: !currentListing.entries.length } : {}) });
-    }, [currentListing, filter, id, search, queryRevision, selectSilently]);
+    }, [currentListing, filter, id, search, queryRevision, selection]);
 
     if (!currentListing) {
         return <ExplorerLoading />;

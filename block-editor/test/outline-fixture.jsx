@@ -8,7 +8,8 @@ import { blocksToYDoc, withCollaboration, yDocToBlocks } from '@blocknote/core/y
 import { useCreateBlockNote } from '@blocknote/react';
 import { BlockNoteView } from '@blocknote/shadcn';
 import { applyUpdate, Doc, encodeStateAsUpdate } from 'yjs';
-import { ItemProvider, useItemContext } from '../src/ItemContext';
+import { ItemProvider } from '../src/ItemProvider';
+import { useItemContext } from '../src/ItemContext';
 import { useItemResolver } from '../src/useItemResolver';
 import { schema } from '../src/schema';
 import { publicationDictionary, publicationSchema } from '../src/publication/schema';
@@ -44,7 +45,7 @@ if (hostOrigin && window.parent !== window) window.parent.postMessage({ event: '
 
 const statusBar = <div className="sticky top-0 z-10 h-9 border-b bg-background px-4 py-2 text-sm" role="status">Fixture</div>;
 
-function Editor({ name, outline }) {
+export function Editor({ name, outline }) {
     const doc = docs[name];
     const { theme, accessToken } = useItemContext();
     const resolveFileUrl = useItemResolver(accessToken, theme);
