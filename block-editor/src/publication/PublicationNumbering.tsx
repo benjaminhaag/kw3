@@ -23,6 +23,7 @@ function structureKey(doc: Node): string {
                 id: String(container.attrs.id),
                 type: content?.type.name ?? '',
                 ...(typeof content?.attrs.fileId === 'string' ? { fileId: content.attrs.fileId } : {}),
+                ...(content?.attrs.showHeading === false ? { showHeading: false } : {}),
                 children,
             });
         });

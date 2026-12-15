@@ -453,6 +453,26 @@ try {
     ]);
     console.log('ok: title edits, remote structure, undo/redo and source refresh');
 
+    await page.waitForTimeout(700);
+    await run('second', `editor.updateBlock('imp1', { props: { showHeading: false } })`);
+    const headinglessRows = [
+        '1|1 Introduction', '2|1.1 Scope', '2|1.2 Components', '2|1.3 Interfaces',
+        '1|2 Architecture', '2|2.1 Rollout', '2|2.2 Overview', '3|2.2.1 Scope',
+        '3|2.2.2 Components', '3|2.2.3 Interfaces', ...levels, '1|4 Unavailable block',
+    ];
+    await expectRows(headinglessRows);
+    await host.locator(`${block('intro')} .bn-toggle-button`).first().click();
+    await row('1.2 Components').click();
+    await expectCurrent('1.2 Components');
+    await expectAtTop(`${block('imp1')} .kw-import-body .bn-block-outer[data-id="a-1"]`);
+    assert.equal(await host.locator(`${block('imp1')} .kw-import-body h2 .kw-heading-number`).first().textContent(), '1.1\u00a0');
+    await run('second', `editor.undo()`);
+    await row('1.1 Own title').waitFor();
+    await row('1.1.2 Components').waitFor();
+    await run('second', `editor.redo()`);
+    await expectRows(headinglessRows);
+    console.log('ok: headingless imports share the rendered hierarchy and remain navigable after remote edits and undo/redo');
+
     assert.deepEqual(errors, []);
     console.log('Editor outline passed (block and publication fixtures, mocked File API and host).');
 } finally {

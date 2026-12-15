@@ -572,11 +572,22 @@ The type is registered in the File API file type registry with the
 
 Publication mode is the regular BlockNote editor with two block types. A
 section (`publicationHeading`) is a collapsible heading whose level follows its
-depth. A block import (`blockImport`, `props.fileId`) is a collapsible leaf
-that shows one block document read-only. Both titles are inline text and edited
-in place. An import with an empty or blank override shows the source's generic title when available, otherwise its complete name. In the file, titles are stored as `props.title`, so a
-publication stores only structure, titles, file IDs and title overrides with
-BlockNote block IDs. It never stores imported content, source names, heading
+depth. Each block import (`blockImport`, `props.fileId`) shows one block
+document read-only. Its own heading is visible by default. Choose **Hide
+heading** or **Show heading** in the import's native block menu to change it
+for that instance. The same handle remains available in the left gutter in
+both states. The block menu also offers **Open source**. Only visible headings
+can collapse their imported content. A headingless import follows the collapse
+state of its enclosing section.
+
+Visible titles are edited inline. An import with an empty or blank override
+shows the source's generic title when available, otherwise its complete name.
+This automatic title uses the muted foreground color. An explicit title uses
+the normal heading color and is retained when the heading is hidden. The file
+stores the inline title as `props.title` and stores `props.showHeading: false`
+for a hidden heading. An absent value means the heading is visible, including
+in existing publications. The file stores the BlockNote IDs and source
+references. It never stores imported content, resolved source names, heading
 levels or collapse state. Empty paragraphs are BlockNote's input lines: new
 lines, the line of an empty document and lines holding a slash menu query.
 They are never saved.
@@ -597,8 +608,9 @@ received through collaboration are kept, saved unchanged, marked in red and
 reported, and can be deleted or moved. A room refuses to open a file with block
 types the publication schema cannot represent.
 
-Levels follow depth (root = 1). An import at level N renders source heading
-level H at H + N. Levels above six render as `role="heading"` with
+Levels follow depth (root = 1). An import at depth N renders source heading
+level H at H + N with its own heading, or H + N − 1 with the heading hidden.
+Levels above six render as `role="heading"` with
 `aria-level`. Imported content renders read-only with the block editor's own
 schema and renderers (`src/blockRendering.ts`), without a nested collaboration
 session. It is frame chrome (`renderFrame`), so the publication editor ignores
@@ -614,25 +626,25 @@ Imports of sources outside the scope show as missing after restore.
 
 ### Heading numbering
 
-The publication editor numbers every section, every block import and every
+The publication editor numbers every section, every visible import heading and every
 heading inside imported content in document order: `1`, `2`, `2.1`, `2.1.1`.
 Sections and imports are numbered by their nesting; children extend their
-parent's number and counters restart below each parent. The headings of an
-import are numbered below that import: a heading's parent is the nearest
-preceding heading of the same import with a smaller effective level (source
-level plus the import's depth), otherwise the import. Missing levels are
+parent's number and counters restart below each parent. A source heading's
+parent is the nearest preceding heading of the same import with a smaller
+effective level. When there is no such heading, it is numbered below the
+import heading if visible, or in the surrounding hierarchy if hidden. Missing levels are
 skipped without zeros or invented headings: a source starting with H2, or
-jumping from H1 to H3, still gets `2.1.1`, `2.1.1.1`. The rendered levels are
-unchanged. Depths beyond six are numbered in full. Paragraphs and other content
+jumping from H1 to H3, can get `2.1.1`, `2.1.1.1`. Depths beyond six are
+numbered in full. Paragraphs and other content
 are not counted. Collapsed sections and imports are numbered exactly as open
 ones. Every import instance is numbered on its own, so repeated imports of one
 source get their own numbers.
 
-An import always has its number. Its source headings are numbered while its
-content is shown, including the last loaded content after a failed refresh;
-while a source loads, is missing or is inaccessible, only the import is
-numbered. Source headings are always below their import, so they never change
-the numbers outside it.
+Source headings are numbered once content is available, including the last
+loaded content after a failed refresh. A headingless import consumes no
+number of its own. Its top-level source headings share the surrounding
+counter with the publication headings that follow. If the source has no
+headings or is unavailable, the headingless import consumes no numbers.
 
 Numbers are derived presentation only: they are never stored in the
 publication, the sources, metadata, Yjs or collaboration messages, and they
@@ -663,13 +675,15 @@ editors, embedded pickers and the host have no outline.
 ones, without numbers. A heading's parent is the nearest preceding heading with
 a smaller level; missing levels are skipped (H1 then H3 is one step deeper).
 Publications list the result of `numberPublication` (see "Heading numbering")
-with its numbers, hierarchy, order, levels and keys: sections, imports and the
-headings of each import's rendered source. Repeated imports are separate rows
-with separate targets. An unavailable source lists only its import, with the
-import's title or fallback; no headings are invented. Titles are read from the
-current document and sources, so a title edit shows at once without
-renumbering. Empty titles show the editor's fallback in italics ("Heading",
-"Untitled section", the source name for imports). Collapsed content is listed.
+with its numbers, hierarchy, order, levels and keys. It lists sections,
+visible import headings and available source headings. For headingless imports,
+the source headings appear in the surrounding hierarchy. Repeated source
+headings have separate navigation targets per import instance. An unavailable
+source contributes only the import's own heading if it is visible. Titles are
+read from the current document and sources, so a title edit shows at once
+without renumbering. Empty section and source headings show their fallback
+in italics. Import rows use the explicit or resolved title when available.
+Collapsed content is listed.
 An empty document shows "No headings". The outline follows local and remote
 edits, undo and redo, moves and source updates through the editor's state and
 the existing source subscriptions: it makes no requests, is never stored or

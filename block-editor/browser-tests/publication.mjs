@@ -311,13 +311,19 @@ try {
         return result;
     };
     const deepTitle = first.getByRole('heading', { level: 3, name: 'Deep' });
+    const automatic = heading => heading.locator('.kw-publication-title-text');
+    const isMuted = heading => automatic(heading).evaluate(element =>
+        element.classList.contains('text-muted-foreground'));
+    assert.equal(await isMuted(deepTitle), true);
     await deepTitle.click();
     await page.keyboard.type('Deep again');
     await second.getByRole('heading', { level: 3, name: 'Deep again' }).waitFor();
+    assert.equal(await isMuted(first.getByRole('heading', { level: 3, name: 'Deep again' })), false);
     assert.deepEqual(await deepTitles(), ['Deep again', '']);
     await page.keyboard.press('Shift+Home');
     await page.keyboard.type('   ');
     await second.getByRole('heading', { level: 3, name: 'Deep' }).waitFor();
+    assert.equal(await isMuted(deepTitle), true);
     await page.keyboard.press('Shift+Home');
     await page.keyboard.press('Backspace');
     assert.deepEqual(await deepTitles(), ['', '']);
@@ -332,6 +338,8 @@ try {
     files[deep].entry.title = 'Source title';
     await refresh();
     await first.getByRole('heading', { level: 5, name: 'Source title' }).waitFor();
+    const metadataTitle = first.getByRole('heading', { level: 5, name: 'Source title' });
+    assert.equal(await isMuted(metadataTitle), true);
     await second.getByRole('heading', { level: 5, name: 'Source title' }).waitFor();
     await first.getByRole('heading', { level: 3, name: 'Deep again' }).waitFor();
     assert.equal(JSON.stringify(await serialized('first')), stable);
@@ -343,6 +351,19 @@ try {
     files[intro].blocks[0].content = text('Intro heading updated');
     await refresh();
     await first.getByRole('heading', { level: 5, name: 'Deeper' }).waitFor();
+    const fallbackHeading = first.getByRole('heading', { level: 5, name: 'Deeper' });
+    const explicitHeading = first.getByRole('heading', { level: 3, name: 'Deep again' });
+    const color = (locator, pseudo) => locator.evaluate((element, value) =>
+        getComputedStyle(element, value).color, pseudo);
+    for (const dark of [false, true]) {
+        await frame().evaluate(value => document.documentElement.classList.toggle('dark', value), dark);
+        assert.notEqual(await color(automatic(fallbackHeading), '::before'),
+            await color(fallbackHeading.locator('.kw-heading-number')));
+        assert.equal(await color(explicitHeading.locator('.kw-heading-number')),
+            await color(fallbackHeading.locator('.kw-heading-number')));
+        assert.notEqual(await color(automatic(explicitHeading)), await color(automatic(fallbackHeading), '::before'));
+    }
+    await frame().evaluate(() => document.documentElement.classList.remove('dark'));
     await second.getByRole('heading', { level: 5, name: 'Deeper' }).waitFor();
     await first.getByRole('heading', { level: 3, name: 'Deep again' }).waitFor();
     await introImport.locator('h3', { hasText: 'Intro heading updated' }).waitFor();
@@ -438,7 +459,8 @@ try {
     // Like a user: press the handle, move a few pixels until the browser
     // starts the drag, then move to the target.
     async function drag(from, to, offset) {
-        await hover(from);
+        if (typeof from === 'function') await from();
+        else await hover(from);
         const handle = await first.locator('.bn-side-menu [draggable="true"]').boundingBox();
         const target = await to.boundingBox();
         const x = handle.x + handle.width / 2;
@@ -515,6 +537,106 @@ try {
     await introImport.waitFor();
     console.log('ok: collapse state stays local');
 
+    // Hide the heading of a collapsed import using its native block menu.
+    async function menuAction(name) {
+        const handle = first.locator('.bn-side-menu [draggable="true"]');
+        assert.equal(await handle.count(), 1);
+        await handle.click();
+        await host.getByRole('menuitem', { name, exact: true }).click();
+    }
+    async function hoverGutter(body) {
+        await body.scrollIntoViewIfNeeded();
+        await page.mouse.move(20, 30);
+        const handle = first.locator('.bn-side-menu [draggable="true"]');
+        await handle.waitFor({ state: 'hidden' });
+        const bounds = await body.boundingBox();
+        await page.mouse.move(bounds.x - 6, bounds.y + 10);
+        await handle.waitFor();
+    }
+    await hover(explicitHeading);
+    await menuAction('Hide heading');
+    await deepAgain.locator('h3', { hasText: 'Deep one' }).waitFor();
+    await imported(second, 'Deep again').locator('h3', { hasText: 'Deep one' }).waitFor();
+    const hiddenFrame = first.locator('.kw-import-headingless:has(> .kw-import-body[aria-label="Deep again"])');
+    await hiddenFrame.waitFor();
+    assert.equal(await explicitHeading.count(), 0);
+    assert.equal(await hiddenFrame.locator('.bn-toggle-button, .bn-side-menu').count(), 0);
+    assert.equal(await hiddenFrame.locator('.bn-block-outer[data-id="x-h1"]').evaluate(element =>
+        getComputedStyle(element, '::before').borderLeftWidth), '0px');
+    await fallbackHeading.waitFor();
+    const hidden = await serialized('first');
+    assert.deepEqual(await serialized('second'), hidden);
+    const hiddenBlock = hidden[2].children[0].children[0];
+    assert.deepEqual(hiddenBlock.props, { fileId: deep, title: 'Deep again', showHeading: false });
+    const hiddenUpdates = await updates();
+    await refresh();
+    await deepAgain.locator('h3', { hasText: 'Deep one' }).waitFor();
+    assert.equal(await updates(), hiddenUpdates);
+    await hoverGutter(deepAgain);
+    await menuAction('Open source');
+    await page.waitForFunction(id => document.body.dataset.link === id, deep);
+
+    // An enclosing section still controls visibility and leaves numbering alone.
+    const parent = hidden[2].children[0].id;
+    const parentToggle = first.locator(`.bn-block-outer[data-id="${parent}"] .bn-toggle-button`).first();
+    await parentToggle.click();
+    await deepAgain.waitFor({ state: 'hidden' });
+    await parentToggle.click();
+    await deepAgain.waitFor();
+    assert.equal(await updates(), hiddenUpdates);
+
+    // The native handle moves the entire import, including its hidden title.
+    await page.waitForTimeout(600);
+    await drag(() => hoverGutter(deepAgain),
+        first.getByRole('heading', { level: 1, name: 'Heading 1' }).first(), h => h / 2);
+    assert.deepEqual((await serialized('second'))[0].children[0], hiddenBlock);
+    await frame().evaluate(() => window.first.undo());
+    await deepAgain.locator('h3', { hasText: 'Deep one' }).waitFor();
+    assert.deepEqual(await serialized('first'), hidden);
+
+    await frame().evaluate(() => window.first.undo());
+    await explicitHeading.waitFor();
+    await deepAgain.waitFor({ state: 'detached' });
+    await frame().evaluate(() => window.first.redo());
+    await deepAgain.waitFor();
+    await hoverGutter(deepAgain);
+    await menuAction('Show heading');
+    await explicitHeading.waitFor();
+    await first.locator(`.bn-block-outer[data-id="${hiddenBlock.id}"] .bn-toggle-button`).first().click();
+    await deepAgain.locator('h4', { hasText: 'Deep one' }).waitFor();
+    assert.equal(JSON.stringify(await serialized('first')), stable);
+    console.log('ok: native menu, headingless collapse behavior, collaboration and undo/redo');
+
+    await hover(detailsTitle);
+    await menuAction('Hide heading');
+    await detailsImport.getByText('Details body').waitFor();
+    assert.equal(await detailsTitle.count(), 0);
+    assert.equal(await first.getByRole('heading', { level: 1, name: 'Heading 1' }).last()
+        .locator('.kw-heading-number').textContent(), '2\u00a0');
+    status[details] = 404;
+    await refresh();
+    await detailsImport.getByText('The source block document no longer exists or was not restored.').waitFor();
+    status[details] = 403;
+    await retryDetails('You do not have access to the source block document.');
+    delete status[details];
+    await retryDetails('Details body');
+    await hoverGutter(detailsImport);
+    await first.locator('.bn-side-menu button:has([data-test="dragHandleAdd"])').click();
+    await host.getByRole('option').first().waitFor();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(600);
+    await hoverGutter(detailsImport);
+    await menuAction('Delete');
+    await detailsImport.waitFor({ state: 'detached' });
+    assert.equal(JSON.stringify(await serialized('second')).includes(details), false);
+    await frame().evaluate(() => window.first.undo());
+    await detailsImport.waitFor();
+    await hoverGutter(detailsImport);
+    await menuAction('Show heading');
+    await detailsTitle.waitFor();
+    assert.equal(JSON.stringify(await serialized('first')), stable);
+    console.log('ok: headingless imports without source headings, error notices and native removal');
+
     // Invalid structures received through collaboration are kept, marked
     // and repairable; remote synchronization is never rejected.
     await frame().evaluate(() => {
@@ -554,6 +676,58 @@ try {
     assert.deepEqual(await serialized('second'), converged);
     await shot('04-final');
     console.log('ok: concurrent edits converge');
+
+    // Keep a fresh source request pending so both loading presentations can be checked.
+    const loadingSource = 'fae8d3f0-8543-590e-9c5b-e550ddfbb377';
+    const loadingPath = '**/api/files/files/' + loadingSource;
+    let finishLoading;
+    const response = new Promise(resolve => { finishLoading = resolve; });
+    await page.route(loadingPath, async route => {
+        await response;
+        await route.fulfill({ status: 404, json: {} });
+    });
+    try {
+        await frame().evaluate(fileId => {
+            const editor = window.first;
+            editor.insertBlocks([
+                { id: 'pending-visible', type: 'blockImport', props: { fileId } },
+                { id: 'pending-hidden', type: 'blockImport', props: { fileId, showHeading: false }, content: 'Keep on copy' },
+            ], editor.document.at(-1), 'after');
+        }, loadingSource);
+        const visible = first.locator('.bn-block-outer[data-id="pending-visible"]');
+        const hidden = first.locator('.bn-block-outer[data-id="pending-hidden"]');
+        await visible.getByRole('heading', { name: /Loading/ }).waitFor();
+        await visible.getByRole('status', { name: '' }).filter({ hasText: 'Loading block document' }).waitFor();
+        await hidden.getByRole('status', { name: '' }).filter({ hasText: 'Loading block document' }).waitFor();
+        assert.equal(await hidden.getByRole('heading').count(), 0);
+    } finally {
+        finishLoading();
+    }
+    console.log('ok: loading sources with and without an import heading');
+
+    await frame().evaluate(() => {
+        const editor = window.first;
+        const view = editor.prosemirrorView;
+        view.state.doc.descendants((node, position) => {
+            if (node.type.name !== 'blockContainer' || node.attrs.id !== 'pending-hidden') return true;
+            editor._tiptapEditor.commands.setNodeSelection(position);
+            return false;
+        });
+        editor.focus();
+    });
+    await page.keyboard.press('Control+c');
+    await frame().evaluate(() => {
+        const editor = window.first;
+        const [line] = editor.insertBlocks([{ type: 'paragraph' }], 'pending-hidden', 'after');
+        editor.setTextCursorPosition(line);
+    });
+    await page.keyboard.press('Control+v');
+    await first.locator('.kw-import-headingless .kw-import-body[aria-label="Keep on copy"]').nth(1).waitFor();
+    const copies = (await serialized('second')).filter(block => block.props.title === 'Keep on copy');
+    assert.equal(copies.length, 2);
+    assert.notEqual(copies[0].id, copies[1].id);
+    assert.deepEqual(copies[0].props, copies[1].props);
+    console.log('ok: native clipboard preserves hidden headings and explicit titles on a new import identity');
     assert.deepEqual(errors, []);
     console.log('Publication browser tests passed (isolated Yjs documents, real Explorer picker, mocked File API).');
 } finally {

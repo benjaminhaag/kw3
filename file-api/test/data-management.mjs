@@ -59,6 +59,13 @@ const signal = AbortSignal.timeout(45_000);
 const sourceDraft = Buffer.from('{"formatVersion":1,"source":{"type":"book","title":""}}');
 const sourceEdited = Buffer.from('{"formatVersion":1,"source":{"type":"book","title":"The TeXbook"}}');
 
+function publicationContent(fileId) {
+    return Buffer.from(JSON.stringify([
+        { id: "with-heading", type: "blockImport", props: { fileId, title: "" }, children: [] },
+        { id: "without-heading", type: "blockImport", props: { fileId, title: "Kept", showHeading: false }, children: [] },
+    ]));
+}
+
 async function snapshot(scope, since) {
     return withArchiveDirectory(signal, async (temporary, active) => {
         const zip = await buildSnapshot(scope, temporary, active, since);
@@ -524,6 +531,12 @@ try {
         assert.equal((await listDirectory(null)).length, 2);
         await releaseLock(global.id, "race");
 
+        const block = await createFile("block", "Imported.block", right.id, Buffer.from("[]"));
+        const publication = await createFile("publication", "Imports.publication", right.id,
+            publicationContent(block.descriptor.id));
+        const publicationCopy = await copyEntry(publication.descriptor.id, right.id, "Copy Imports.publication");
+        assert.deepEqual((await getFile(publicationCopy.id)).content, publicationContent(block.descriptor.id));
+
         const full = await snapshot(ROOT_ID);
         const base = await cursor(full);
         const partial = await snapshot(left.id);
@@ -598,6 +611,12 @@ try {
         const expected = JSON.parse(await readFile(join(directory, "expected.json"), "utf8"));
         assert.deepEqual(await restore("full"), { applied: true });
         assert.deepEqual((await getFile(expected.sourceId)).content, sourceDraft);
+        const imports = await listDirectory(expected.right);
+        const restoredBlock = imports.find(entry => entry.name === "Imported.block");
+        for (const name of ["Imports.publication", "Copy Imports.publication"]) {
+            const restored = imports.find(entry => entry.name === name);
+            assert.deepEqual((await getFile(restored.id)).content, publicationContent(restoredBlock.id));
+        }
         await assert.rejects(restore("late"), { message: "RESTORE_CURSOR_GAP" });
         assert.deepEqual(await restore("intermediate"), { applied: true });
         assert.deepEqual(await restore("delta"), { applied: true });

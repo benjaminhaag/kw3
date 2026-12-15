@@ -76,6 +76,7 @@ export function serializePublication(blocks: readonly SerializedBlock[]): Serial
                     props: {
                         fileId: typeof props.fileId === 'string' ? props.fileId : '',
                         title: inlineText(block.content),
+                        ...(props.showHeading === false ? { showHeading: false } : {}),
                     },
                     children,
                 };
@@ -135,6 +136,14 @@ export function assertPublicationBlocks(blocks: unknown): asserts blocks is Seri
             if (value !== undefined && typeof value !== 'string') {
                 throw new Error('Invalid publication block properties');
             }
+        }
+
+        const showHeading = (props as Record<string, unknown> | undefined)?.showHeading;
+        if (
+            (block as SerializedBlock).type === BLOCK_IMPORT &&
+            showHeading !== undefined && typeof showHeading !== 'boolean'
+        ) {
+            throw new Error('Invalid publication block properties');
         }
 
         if (

@@ -519,6 +519,10 @@
     white-space: nowrap;
 }
 
+.kw-publication-title-text.text-muted-foreground[data-kw-empty]::before {
+    color: color-mix(in oklab, var(--muted-foreground) 80%, var(--background));
+}
+
 .kw-publication .bn-block-content:has(> .kw-publication-title)::after {
     content: none !important;
 }
@@ -551,6 +555,30 @@
 .kw-import-body {
     grid-column: 2 / -1;
     min-width: 0;
+}
+
+/* The title stays in the editor model while its entire line is hidden. */
+.kw-import-headingless .bn-block-content:has(> .kw-publication-title[hidden]) {
+    display: none;
+}
+
+/* Keep the native handle reachable through the existing editor gutter.
+   The nested read-only editor owns pointer events within its own bounds. */
+.kw-import-headingless {
+    position: relative;
+}
+
+.kw-import-headingless::before {
+    content: "";
+    position: absolute;
+    inset: 0 100% auto auto;
+    width: 16px;
+    height: 100%;
+}
+
+/* BlockNote's indentation guide must start at the source's nested blocks. */
+.kw-publication .kw-import-headingless > .kw-import-body .bn-editor > .bn-block-group > .bn-block-outer::before {
+    border-left: 0;
 }
 
 .kw-import-notice {

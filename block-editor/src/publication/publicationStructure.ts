@@ -6,6 +6,7 @@ import { Decoration, DecorationSet } from 'prosemirror-view';
 import type { Node } from 'prosemirror-model';
 import { ySyncPluginKey } from 'y-prosemirror';
 import {
+    BLOCK_IMPORT,
     computeDepths,
     countPublicationProblems,
     isInputLineText,
@@ -13,6 +14,18 @@ import {
 } from './structure.ts';
 
 export const depthPluginKey = new PluginKey<Map<string, number>>('publicationDepths');
+
+function hiddenImportTitles(doc: Node): Map<string, Node> {
+    const titles = new Map<string, Node>();
+    doc.descendants(node => {
+        const content = node.firstChild;
+        if (node.type.name === 'blockContainer' && content?.type.name === BLOCK_IMPORT &&
+            content.attrs.showHeading === false) {
+            titles.set(node.attrs.id, content);
+        }
+    });
+    return titles;
+}
 
 // Local edits (typing, paste, drag and drop, block API calls) cannot add
 // structure the publication does not allow. Synchronized transactions,
@@ -25,8 +38,17 @@ export function acceptsPublicationTransaction(
     menuOpen = false,
 ): boolean {
     const problems = countPublicationProblems(after, menuOpen);
+    if (problems > 0 && problems > countPublicationProblems(before, menuOpen)) return false;
 
-    return problems === 0 || problems <= countPublicationProblems(before, menuOpen);
+    // A keyboard selection can still reach the hidden inline node. Protect
+    // its title while allowing the entire import to be moved or removed.
+    const hidden = hiddenImportTitles(before);
+    if (hidden.size === 0) return true;
+    for (const [id, title] of hiddenImportTitles(after)) {
+        const previous = hidden.get(id);
+        if (previous && !previous.content.eq(title.content)) return false;
+    }
+    return true;
 }
 
 // BlockNote's slash menu state (its plugin key is not exported).

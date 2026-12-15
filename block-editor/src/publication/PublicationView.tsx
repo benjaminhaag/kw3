@@ -1,10 +1,11 @@
 import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from '@blocknote/core';
 import { BlockNoteView } from '@blocknote/shadcn';
-import { SuggestionMenuController, useEditorState } from '@blocknote/react';
+import { SideMenuController, SuggestionMenuController, useEditorState } from '@blocknote/react';
 import type { DefaultReactSuggestionItem } from '@blocknote/react';
 import { RiFileTextLine, RiHeading } from 'react-icons/ri';
 import type { EditorTheme } from '../protocol';
 import { usePublication } from './PublicationContext';
+import { PublicationSideMenu } from './PublicationSideMenu';
 import { BLOCK_IMPORT, PUBLICATION_HEADING, countPublicationProblems, isInputLine } from './structure';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -82,6 +83,7 @@ export function PublicationView({
                 editor={editor}
                 theme={theme}
                 editable={editable}
+                sideMenu={false}
                 slashMenu={false}
                 formattingToolbar={false}
                 linkToolbar={false}
@@ -89,6 +91,7 @@ export function PublicationView({
                 tableHandles={false}
                 emojiPicker={false}
             >
+                <SideMenuController sideMenu={PublicationSideMenu} />
                 <SuggestionMenuController
                     triggerCharacter="/"
                     getItems={async query => filterSuggestionItems(

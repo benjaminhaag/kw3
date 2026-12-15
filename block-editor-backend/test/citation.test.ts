@@ -7,8 +7,12 @@ import { schema } from '../src/schema.ts';
 test('citations keep only the file ID across collaborative updates and reload', () => {
     const editor = ServerBlockNoteEditor.create({ schema });
     const fileId = 'fae8d3f0-8543-590e-9c5b-e550ddfbb377';
-    const citation = { type: 'citation', props: { fileId } };
-    const link = { type: 'link', href: 'https://example.org', content: [{ type: 'text', text: 'Link', styles: {} }] };
+    const citation = { type: 'citation' as const, props: { fileId } };
+    const link = {
+        type: 'link' as const,
+        href: 'https://example.org',
+        content: [{ type: 'text' as const, text: 'Link', styles: {} }],
+    };
     const fragment = 'document-store';
     const first = editor.blocksToYDoc([
         { type: 'paragraph', content: ['Before ', citation, ' after ', link] },
@@ -26,7 +30,16 @@ test('citations keep only the file ID across collaborative updates and reload', 
 
         const reopened = editor.blocksToYDoc(blocks, fragment);
         try {
-            assert.deepEqual(JSON.parse(JSON.stringify(editor.yDocToBlocks(reopened, fragment)[0].content[1])), citation);
+            const reopenedBlocks = editor.yDocToBlocks(reopened, fragment);
+            const paragraph = reopenedBlocks[0];
+
+            assert.ok(paragraph);
+            assert.equal(paragraph.type, 'paragraph');
+            assert.ok(Array.isArray(paragraph.content));
+            assert.deepEqual(
+                JSON.parse(JSON.stringify(paragraph.content[1])),
+                citation,
+            );
         } finally {
             reopened.destroy();
         }

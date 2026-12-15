@@ -21,7 +21,7 @@ const example = [
     { id: 'h2', type: 'publicationHeading', props: { title: 'Heading 1' }, children: [
         { id: 'h3', type: 'publicationHeading', props: { title: 'Heading 2' }, children: [
             { id: 'i4', type: 'blockImport', props: { fileId: source(4), title: '' }, children: [] },
-            { id: 'i5', type: 'blockImport', props: { fileId: source(4), title: 'Again' }, children: [] },
+            { id: 'i5', type: 'blockImport', props: { fileId: source(4), title: 'Again', showHeading: false }, children: [] },
         ] },
     ] },
 ];
@@ -41,6 +41,12 @@ test('publication structure round-trips without content, names or levels', () =>
         const serialized = serializeDocument('publication', copy);
         assert.deepEqual(JSON.parse(serialized), example);
         assert.doesNotMatch(serialized, /level|name|content|collapsed/);
+        const reopened = createInitialDocument('publication', serialized);
+        try {
+            assert.equal(serializeDocument('publication', reopened), serialized);
+        } finally {
+            reopened.destroy();
+        }
     } finally {
         document.destroy();
         copy.destroy();
@@ -92,6 +98,7 @@ test('publication rooms refuse content the schema cannot represent', () => {
         JSON.stringify([{ type: 'image', props: { url: 'kw3-item:x' } }]),
         JSON.stringify([{ type: 'publicationHeading', children: [{ type: 'heading', content: 'x' }] }]),
         JSON.stringify([{ type: 'blockImport', props: { fileId: 7 } }]),
+        JSON.stringify([{ type: 'blockImport', props: { showHeading: 'false' } }]),
     ]) {
         assert.throws(() => createInitialDocument('publication', content));
     }

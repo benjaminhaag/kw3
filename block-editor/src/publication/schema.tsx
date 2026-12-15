@@ -43,13 +43,14 @@ const publicationHeading = createReactBlockSpec(
     },
 )();
 
-// A block import: a collapsible leaf that shows one block document read-only.
+// A block import: a leaf that shows one block document read-only.
 // Its inline text is the optional title override.
 const blockImport = createReactBlockSpec(
     {
         type: BLOCK_IMPORT,
         propSchema: {
             fileId: { default: '' },
+            showHeading: { default: true },
         },
         content: 'inline',
     },

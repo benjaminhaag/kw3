@@ -202,6 +202,7 @@ const blockImport = createBlockSpec(
         type: 'blockImport',
         propSchema: {
             fileId: { default: '' },
+            showHeading: { default: true },
         },
         content: 'inline',
     },

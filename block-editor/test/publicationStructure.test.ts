@@ -28,7 +28,7 @@ const schema = new Schema({
         },
         paragraph: { content: 'text*' },
         publicationHeading: { content: 'text*' },
-        blockImport: { content: 'text*', attrs: { fileId: { default: '' } } },
+        blockImport: { content: 'text*', attrs: { fileId: { default: '' }, showHeading: { default: true } } },
         image: {},
         text: {},
     },
@@ -112,18 +112,35 @@ test('serialization stores titles as props and drops input lines', () => {
     const blocks = [
         { id: 'p', type: 'paragraph', props: {}, content: [], children: [] },
         { id: 'h', type: 'publicationHeading', props: {}, content: text('A'), children: [
-            { id: 'i', type: 'blockImport', props: { fileId: 'f' }, content: [], children: [] },
+            { id: 'i', type: 'blockImport', props: { fileId: 'f', showHeading: false }, content: text('Kept'), children: [] },
+            { id: 'j', type: 'blockImport', props: { fileId: 'f', showHeading: true }, content: [], children: [] },
             { id: 's', type: 'paragraph', props: {}, content: text('/section'), children: [] },
         ] },
         { id: 'q', type: 'paragraph', props: {}, content: text('kept'), children: [] },
     ];
     assert.deepEqual(serializePublication(blocks), [
         { id: 'h', type: 'publicationHeading', props: { title: 'A' }, children: [
-            { id: 'i', type: 'blockImport', props: { fileId: 'f', title: '' }, children: [] },
+            { id: 'i', type: 'blockImport', props: { fileId: 'f', title: 'Kept', showHeading: false }, children: [] },
+            { id: 'j', type: 'blockImport', props: { fileId: 'f', title: '' }, children: [] },
         ] },
         blocks[2],
     ]);
     assert.deepEqual(serializePublication([blocks[0]]), []);
+});
+
+test('a hidden title cannot be edited in place, but the import can move or be removed', () => {
+    function imported(title: string, showHeading = false) {
+        return schema.node('blockContainer', { id: 'import' },
+            schema.node('blockImport', { showHeading }, schema.text(title)));
+    }
+    const section = container(['section', 'publicationHeading']);
+    const publication = (...blocks: Node[]) => schema.node('doc', null, schema.node('blockGroup', null, blocks));
+    const original = imported('Kept title');
+    const before = publication(original, section);
+    assert.equal(acceptsPublicationTransaction(before, publication(imported('Edited title'), section)), false);
+    assert.equal(acceptsPublicationTransaction(before, publication(section, original)), true);
+    assert.equal(acceptsPublicationTransaction(before, publication(section)), true);
+    assert.equal(acceptsPublicationTransaction(before, publication(imported('Kept title', true), section)), true);
 });
 
 test('title overrides fall back to the current source name', () => {

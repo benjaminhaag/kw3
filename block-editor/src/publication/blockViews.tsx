@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { RiExternalLinkLine } from 'react-icons/ri';
 import { wantsNewTab } from '../itemLinks';
+import { sourceHeadingOffset } from './numbering';
 import { usePublication, useSource } from './PublicationContext';
 import { depthPluginKey } from './publicationStructure';
 import { useHeadingNumber, useSourceLabels } from './numberingContext';
@@ -37,12 +38,16 @@ function Title({
     text,
     fallback,
     contentRef,
+    muteFallback = false,
+    hidden = false,
 }: {
     depth: number;
     number: string | undefined;
     text: string;
     fallback: string;
     contentRef: (node: HTMLElement | null) => void;
+    muteFallback?: boolean;
+    hidden?: boolean;
 }) {
     const empty = text.trim() === '';
 
@@ -50,15 +55,16 @@ function Title({
     return (
         <div
             className="kw-publication-title"
-            role="heading"
-            aria-level={depth}
-            aria-label={empty ? [number, fallback].filter(Boolean).join(' ') : undefined}
+            hidden={hidden}
+            role={hidden ? undefined : 'heading'}
+            aria-level={hidden ? undefined : depth}
+            aria-label={!hidden && empty ? [number, fallback].filter(Boolean).join(' ') : undefined}
             data-level={Math.min(depth, NATIVE_HEADING_LEVELS)}
             data-kw-deep={depth > NATIVE_HEADING_LEVELS || undefined}
         >
             {number && <span className="kw-heading-number" contentEditable={false}>{`${number}\u00a0`}</span>}
             <div
-                className="kw-publication-title-text"
+                className={empty && muteFallback ? 'kw-publication-title-text text-muted-foreground' : 'kw-publication-title-text'}
                 data-kw-empty={empty || undefined}
                 data-kw-fallback={fallback}
             >
@@ -97,6 +103,7 @@ function ToggleFrame({
     toggle,
     slotRef,
     className,
+    showToggle = true,
     children,
 }: {
     editor: AnyEditor;
@@ -104,11 +111,12 @@ function ToggleFrame({
     toggle: () => void;
     slotRef: (node: HTMLElement | null) => void;
     className?: string;
+    showToggle?: boolean;
     children?: ReactNode;
 }) {
     return (
-        <div className={`bn-toggle-wrapper bn-toggle-frame ${className ?? ''}`}>
-            <button
+        <div className={showToggle ? `bn-toggle-wrapper bn-toggle-frame ${className ?? ''}` : className}>
+            {showToggle && <button
                 type="button"
                 className="bn-toggle-button"
                 aria-label={editor.dictionary.toggle_blocks.toggle_button}
@@ -119,7 +127,7 @@ function ToggleFrame({
                 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor">
                     <path d="M320-200v-560l440 280-440 280Z" />
                 </svg>
-            </button>
+            </button>}
             <div className="bn-toggle-slot" ref={slotRef} />
             {children}
         </div>
@@ -181,11 +189,11 @@ const PROBLEMS: Partial<Record<SourceState['status'], string>> = {
     error: 'The source block document is temporarily unavailable.',
 };
 
-function ImportBody({ block, editor, source, depth }: {
+function ImportBody({ block, editor, source, headingOffset }: {
     block: AnyBlock;
     editor: AnyEditor;
     source: SourceState;
-    depth: number;
+    headingOffset: number;
 }) {
     const { sources, theme, resolveFileUrl, openItem } = usePublication();
     const numbers = useSourceLabels(block.id);
@@ -217,9 +225,9 @@ function ImportBody({ block, editor, source, depth }: {
                     </div>
                 )}
                 <ReadOnlyBlocks
-                    key={`${source.etag}:${depth}`}
+                    key={`${source.etag}:${headingOffset}`}
                     blocks={source.blocks}
-                    headingOffset={depth}
+                    headingOffset={headingOffset}
                     numbers={numbers}
                     theme={theme}
                     resolveFileUrl={resolveFileUrl}
@@ -249,7 +257,6 @@ export function ImportTitle({ block, editor, contentRef }: {
     contentRef: (node: HTMLElement | null) => void;
 }) {
     const source = useSource(block.props.fileId);
-
     return (
         <Title
             depth={useDepth(editor, block.id)}
@@ -257,6 +264,8 @@ export function ImportTitle({ block, editor, contentRef }: {
             text={inlineText(block.content)}
             fallback={fallbackTitle(source)}
             contentRef={contentRef}
+            muteFallback
+            hidden={block.props.showHeading === false}
         />
     );
 }
@@ -275,6 +284,17 @@ export function ImportFrame({ block, editor, slotRef }: {
     const source = useSource(block.props.fileId);
     const fileId: string = block.props.fileId;
     const title = effectiveImportTitle(inlineText(block.content), fallbackTitle(source));
+    const showHeading = block.props.showHeading !== false;
+    const body = (open || !showHeading) && (
+        <section
+            className="kw-import-body"
+            contentEditable={false}
+            aria-label={title}
+            data-kw-source-status={source.status}
+        >
+            <ImportBody block={block} editor={editor} source={source} headingOffset={sourceHeadingOffset(depth, showHeading)} />
+        </section>
+    );
 
     return (
         <ToggleFrame
@@ -282,9 +302,10 @@ export function ImportFrame({ block, editor, slotRef }: {
             open={open}
             toggle={toggle}
             slotRef={slotRef}
-            className="kw-import-frame"
+            className={showHeading ? 'kw-import-frame' : 'kw-import-headingless'}
+            showToggle={showHeading}
         >
-            <button
+            {showHeading && <button
                 type="button"
                 className="kw-import-open"
                 contentEditable={false}
@@ -299,17 +320,8 @@ export function ImportFrame({ block, editor, slotRef }: {
                 }}
             >
                 <RiExternalLinkLine />
-            </button>
-            {open && (
-                <section
-                    className="kw-import-body"
-                    contentEditable={false}
-                    aria-label={title}
-                    data-kw-source-status={source.status}
-                >
-                    <ImportBody block={block} editor={editor} source={source} depth={depth} />
-                </section>
-            )}
+            </button>}
+            {body}
         </ToggleFrame>
     );
 }

@@ -1,16 +1,15 @@
 // Hierarchical heading numbers of a publication (README "Heading numbering").
 // Pure and deterministic: derived presentation state, never stored anywhere.
 //
-// - Sections and imports are numbered by their nesting in the publication:
+// - Sections and visible import headings are numbered by publication nesting:
 //   root elements 1, 2, …; children extend their parent's number (2.1, 2.2).
-// - The headings of an imported block document are descendants of their
-//   import. Their logical parent is the nearest preceding heading of the same
-//   import with a strictly smaller effective level, else the import itself.
+// - Source headings attach to the nearest preceding heading of the same
+//   import with a smaller effective level, else to the import heading or
+//   enclosing section when the import heading is hidden.
 //   Missing levels are skipped: no zeros, no invented headings.
 // - Every import instance is numbered on its own; identities include the
 //   import's block ID, so repeated imports of one source stay distinct.
-// - Source headings are numbered only while content is available (as shown).
-//   They are always below their import, so they never change other numbers.
+// - Source headings are numbered whenever the source content is available.
 // - Collapse state plays no part.
 
 import { BLOCK_IMPORT, PUBLICATION_HEADING } from './structure.ts';
@@ -21,6 +20,7 @@ export interface PublicationNode {
     type: string;
     /** The imported file (imports only). */
     fileId?: string;
+    showHeading?: boolean;
     children: readonly PublicationNode[];
 }
 
@@ -37,7 +37,7 @@ export interface NumberedHeading {
     parentKey: string | null;
     /** Position in document order, from 0. */
     order: number;
-    /** Rendered heading level (nesting depth, or source level plus import depth). */
+    /** Rendered heading level, including the publication offset for source headings. */
     level: number;
     /** Number components, e.g. [2, 1, 3]. Their count is the logical depth. */
     number: readonly number[];
@@ -81,9 +81,9 @@ export function numberPublication(
         return { key: heading.key, number, level: heading.level, children: 0 };
     }
 
-    function numberSource(importHeading: Parent, importId: string, blocks: readonly unknown[]): void {
+    function numberSource(parent: Parent, offset: number, importId: string, blocks: readonly unknown[]): void {
         // Open headings of this import, innermost last.
-        const stack: Parent[] = [importHeading];
+        const stack: Parent[] = [parent];
         let index = 0;
 
         function visit(items: readonly unknown[]): void {
@@ -92,7 +92,7 @@ export function numberPublication(
                 const position = index++;
                 if (block.type === 'heading') {
                     const props = (object(block.props) ? block.props : {}) as Record<string, unknown>;
-                    const level = (typeof props.level === 'number' ? props.level : 1) + importHeading.level;
+                    const level = (typeof props.level === 'number' ? props.level : 1) + offset;
                     // Rendering keeps deep headings only when they have an ID.
                     if (level <= NATIVE_HEADING_LEVELS || typeof block.id === 'string') {
                         while (stack.length > 1 && stack[stack.length - 1].level >= level) stack.pop();
@@ -112,13 +112,14 @@ export function numberPublication(
     function walk(items: readonly PublicationNode[], parent: Parent, depth: number): void {
         for (const node of items) {
             let next = parent;
-            if (node.type === PUBLICATION_HEADING || node.type === BLOCK_IMPORT) {
+            const headingless = node.type === BLOCK_IMPORT && node.showHeading === false;
+            if (node.type === PUBLICATION_HEADING || (node.type === BLOCK_IMPORT && !headingless)) {
                 const kind = node.type === BLOCK_IMPORT ? 'import' : 'section';
                 next = add(parent, { key: node.id, kind, blockId: node.id, importKey: null, level: depth });
-                if (kind === 'import') {
-                    const content = node.fileId ? sourceFor(node.fileId) : null;
-                    if (content) numberSource(next, node.id, content);
-                }
+            }
+            if (node.type === BLOCK_IMPORT && node.fileId) {
+                const content = sourceFor(node.fileId);
+                if (content) numberSource(next, sourceHeadingOffset(depth, node.showHeading), node.id, content);
             }
             // Children of other blocks (invalid structures) belong to the nearest heading.
             walk(node.children, next, depth + 1);
@@ -127,6 +128,10 @@ export function numberPublication(
 
     walk(nodes, { key: null, number: [], level: 0, children: 0 }, 1);
     return result;
+}
+
+export function sourceHeadingOffset(importDepth: number, showHeading = true): number {
+    return showHeading ? importDepth : importDepth - 1;
 }
 
 /** Labels of one import instance's source headings, in document order. */

@@ -71,6 +71,33 @@ test('repeated imports are numbered independently with distinct identities', () 
     assert.equal(new Set(result.map(h => h.key)).size, result.length);
 });
 
+test('headingless imports share the surrounding counter and keep independent source hierarchies', () => {
+    const hidden = (id: string, fileId: string): PublicationNode => ({
+        ...imported(id, fileId), showHeading: false,
+    });
+    const result = numberPublication([
+        hidden('root', 'src'),
+        section('section', hidden('empty', 'empty'), hidden('nested', 'src'),
+            imported('visible', 'src'), hidden('unavailable', 'missing'), section('after')),
+    ], fileId => fileId === 'src' ? [
+        heading('first', 1, [heading('skipped', 3)]), heading('second', 1),
+    ] : fileId === 'empty' ? [paragraph('body')] : null);
+    assert.deepEqual(result.map(h => [h.key, h.label, h.level, h.parentKey]), [
+        ['root/first', '1', 1, null],
+        ['root/skipped', '1.1', 3, 'root/first'],
+        ['root/second', '2', 1, null],
+        ['section', '3', 1, null],
+        ['nested/first', '3.1', 2, 'section'],
+        ['nested/skipped', '3.1.1', 4, 'nested/first'],
+        ['nested/second', '3.2', 2, 'section'],
+        ['visible', '3.3', 2, 'section'],
+        ['visible/first', '3.3.1', 3, 'visible'],
+        ['visible/skipped', '3.3.1.1', 5, 'visible/first'],
+        ['visible/second', '3.3.2', 3, 'visible'],
+        ['after', '3.4', 2, 'section'],
+    ]);
+});
+
 test('depths beyond six: numbering and levels are not truncated', () => {
     let node = imported('imp', 'src');
     for (let index = 7; index >= 1; index--) node = section(`s${index}`, node);
@@ -79,6 +106,15 @@ test('depths beyond six: numbering and levels are not truncated', () => {
     assert.equal(deep.label, '1.1.1.1.1.1.1.1.1');
     assert.equal(deep.level, 11);
     assert.equal(result.find(h => h.blockId === 'imp')!.level, 8);
+});
+
+test('a deeply nested headingless import removes exactly one level', () => {
+    let node: PublicationNode = { ...imported('imp', 'src'), showHeading: false };
+    for (let index = 7; index >= 1; index--) node = section(`s${index}`, node);
+    const result = numberPublication([node], () => [heading('deep', 3)]);
+    assert.deepEqual(result.slice(-1).map(h => [h.key, h.label, h.level, h.parentKey]), [
+        ['imp/deep', '1.1.1.1.1.1.1.1', 10, 's7'],
+    ]);
 });
 
 test('deep source headings without an ID are not headings in the rendering either', () => {

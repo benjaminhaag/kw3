@@ -74,6 +74,7 @@ export function serializePublication(blocks: readonly SerializedBlock[]): Serial
                     props: {
                         fileId: typeof props.fileId === 'string' ? props.fileId : '',
                         title: inlineText(block.content),
+                        ...(props.showHeading === false ? { showHeading: false } : {}),
                     },
                     children,
                 };
