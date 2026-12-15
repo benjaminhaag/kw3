@@ -1,5 +1,6 @@
+import { snapshotUsers } from "./archiveUsers.ts";
 import { loadMetadata, stageMetadata } from "./archiveEntries.ts";
-import { hasExplicitMetadata, readMetadata } from "./metadataStore.ts";
+import { hasExplicitMetadata, readMetadata, userReferences } from "./metadataStore.ts";
 import { open } from "node:fs/promises";
 import type { EntryType } from "./types.ts";
 import { isStoredFileType } from "./filetyperegistry.ts";
@@ -37,7 +38,7 @@ export function zipName(name: string): string {
     return name;
 }
 
-export const BACKUP_VERSION = 3;
+export const BACKUP_VERSION = 4;
 export type Cursor = { v: typeof BACKUP_VERSION; sourceId: string; scope: string; revision: string };
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
@@ -132,20 +133,23 @@ async function capture(
             if (result.rows.length + tombstones.length > MAX_ARCHIVE_ENTRIES) {
                 throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");
             }
+            const needed = new Set<string>();
             let stagedBytes = 0;
             for (const entry of result.rows) {
                 signal.throwIfAborted();
                 if (!entry.populated) continue;
                 const data = await readMetadata(tx, entry.id, entry.type);
+                for (const { ids } of userReferences(entry.type, data)) for (const id of ids) needed.add(id);
                 entry.stagedMetadata = await stageMetadata(join(directory, entry.id + ".metadata"), data);
                 if (entry.stagedMetadata) stagedBytes += (await stat(entry.stagedMetadata)).size;
                 if (stagedBytes > MAX_ARCHIVE_BYTES) throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");
             }
+            const identities = await snapshotUsers(tx, scope, cursor?.revision, needed);
             const active = await tx.execute(sql`
                 SELECT id FROM write_locks WHERE id = ${lease.id} AND expires_at > clock_timestamp()
             `);
             if (!active.rows.length) throw new ArchiveError(503, "SNAPSHOT_LEASE_LOST");
-            return { entries: result.rows, tombstones, sourceId, revision };
+            return { entries: result.rows, tombstones, sourceId, revision, identities };
         }, { isolationLevel: "repeatable read", accessMode: "read only" });
         await pin(snapshot.entries);
         if (!await lockStatus(lease.id, owner)) throw new ArchiveError(503, "SNAPSHOT_LEASE_LOST");
@@ -204,7 +208,10 @@ export async function buildSnapshot(
         createdAt: new Date().toISOString(),
     }));
     zip.addBuffer(manifest, "manifest.json");
-    bytes += manifest.length;
+    const identities = Buffer.from(JSON.stringify(snapshot.identities));
+    bytes += manifest.length + identities.length;
+    if (bytes + 2 > MAX_ARCHIVE_BYTES) throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");
+    zip.addBuffer(identities, "users.json");
     if (since !== undefined) {
         const journal = Buffer.from(JSON.stringify(snapshot.tombstones));
         if (journal.length > 16 * 1024 * 1024) throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");

@@ -6,7 +6,20 @@ export interface ExplorerFilter {
     exportFormats?: readonly string[];
 }
 
+export interface ExplorerSearch {
+    scope: { mode: 'workspace' | 'recursive' | 'children'; directoryId: string };
+    text: string;
+    types: string[];
+    tags: string[];
+    fields: Array<{ type: string; key: string; text?: string; values?: string[];
+        value?: number | string | boolean; min?: number | string; max?: number | string }>;
+    offset: number;
+    limit: number;
+}
+
 export interface ExplorerSession {
+    search?: ExplorerSearch | null;
+    queryRevision?: number;
     accessToken: string;
     theme: ExplorerTheme;
     directoryId: string;
@@ -18,6 +31,7 @@ export type ExplorerAction =
     | ({
         action: 'init';
     } & ExplorerSession)
+    | { action: 'setSearch'; directoryId: string; queryRevision: number; search: ExplorerSearch | null }
     | {
         action: 'updateAccessToken';
         accessToken: string;
@@ -52,12 +66,12 @@ export type ExplorerAction =
 export type ExplorerEntry = { id: string; type: string };
 export type ListingStatus = 'loading' | 'ready' | 'error';
 
-export type ExplorerEvent =
+export type ExplorerEvent = { queryRevision?: number } & (
     | { event: 'ready' }
     | { event: 'directoryChanged'; directoryId: string; previousDirectoryId: string }
-    | { event: 'listingStatus'; directoryId: string; status: ListingStatus }
-    | { event: 'select'; directoryId: string; entry: ExplorerEntry | null }
-    | { event: 'open'; directoryId: string; entry: ExplorerEntry; newTab?: true };
+    | { event: 'listingStatus'; directoryId: string; status: ListingStatus; hasMore?: boolean; empty?: boolean }
+    | { event: 'select'; directoryId: string; entry: ExplorerEntry | null; invalidated?: true }
+    | { event: 'open'; directoryId: string; entry: ExplorerEntry; newTab?: true });
 
 function uuid(value: unknown): value is string {
     return typeof value === 'string' &&
@@ -68,6 +82,11 @@ export function isExplorerEvent(data: unknown): data is ExplorerEvent {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
     const message = data as Record<string, unknown>;
     if (message.event === 'ready') return true;
+    if (message.queryRevision !== undefined && !Number.isSafeInteger(message.queryRevision)) return false;
+    if (message.hasMore !== undefined && typeof message.hasMore !== 'boolean') return false;
+    if (message.empty !== undefined && typeof message.empty !== 'boolean') return false;
+    if ('invalidated' in message && (message.event !== 'select' || message.entry !== null ||
+        message.invalidated !== true)) return false;
     if (!uuid(message.directoryId)) return false;
     switch (message.event) {
         case 'directoryChanged':
@@ -81,7 +100,7 @@ export function isExplorerEvent(data: unknown): data is ExplorerEvent {
             const entry = message.entry as Partial<ExplorerEntry> | undefined;
             return !!entry && typeof entry === 'object' && !Array.isArray(entry) &&
                 uuid(entry.id) && entry.id !== '00000000-0000-0000-0000-000000000000' &&
-                entry.id !== message.directoryId && typeof entry.type === 'string' &&
+                (entry.id !== message.directoryId || message.queryRevision !== undefined) && typeof entry.type === 'string' &&
                 /^[a-z0-9]+$/.test(entry.type) && entry.type !== 'file';
         }
         default:

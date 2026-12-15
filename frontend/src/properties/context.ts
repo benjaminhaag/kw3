@@ -4,6 +4,7 @@ import type { Changes, Draft, UnsupportedField } from './metadataModel';
 
 /** The host context a page reports for the Properties Sidebar. */
 export interface ActiveContext {
+    searching?: boolean;
     entry: { id: string; type: string };
     verified: boolean;
     readOnly: boolean;
@@ -89,14 +90,15 @@ export function useReportEntryContext(context: ActiveContext | null): void {
     const type = context?.entry.type;
     const verified = context?.verified;
     const readOnly = context?.readOnly;
+    const searching = context?.searching;
     useLayoutEffect(() => {
         if (!report) return;
         const owner = {};
         report(owner, id && type
-            ? { entry: { id, type }, verified: verified === true, readOnly: readOnly === true }
+            ? { entry: { id, type }, searching, verified: verified === true, readOnly: readOnly === true }
             : null);
         return () => report(owner, null);
-    }, [report, id, type, verified, readOnly]);
+    }, [report, id, type, verified, readOnly, searching]);
 }
 
 /** Fired after a confirmed metadata save, so listings can refresh. */

@@ -18,17 +18,18 @@ import { getRegisteredFileTypes } from '@/lib/fileTypes';
 export type CreateEntryType = { type: string };
 
 interface NewEntryButtonProps {
+  destination?: string;
   onCreate: (entry: CreateEntryType) => void;
 }
 
 export function NewEntryButton({
-  onCreate,
+  onCreate, destination,
 }: NewEntryButtonProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button />}>
           <Plus />
-          New
+          <span className="max-w-40 truncate" title={destination}>{destination ? 'New in ' + destination : 'New'}</span>
           <ChevronDown />
       </DropdownMenuTrigger>
 

@@ -1,5 +1,6 @@
+import { readUsers, restoreUsers, checkScopedUsers } from "./archiveUsers.ts";
 import { entryObjects, loadMetadata, stageMetadata, validateArchiveMetadata } from "./archiveEntries.ts";
-import { replaceMetadata } from "./metadataStore.ts";
+import { replaceMetadata, userReferences } from "./metadataStore.ts";
 import type { EntryType } from "./types.ts";
 import { getFileType } from "./filetyperegistry.ts";
 import { createHash, randomUUID } from "node:crypto";
@@ -91,6 +92,11 @@ export async function restoreZip(
             (!full && typeof manifest.fromCursor !== "string")) throw invalid();
         const from = full ? null : decodeCursor(manifest.fromCursor, scope);
         if (from && (from.sourceId !== to.sourceId || BigInt(from.revision) > BigInt(to.revision))) throw invalid();
+        const userMember = members.get("users.json");
+        if (!userMember || userMember.directory) throw invalid();
+        consumed.add("users.json");
+        const identities = await readUsers(userMember.stagedPath, signal);
+        if (from?.revision === to.revision && identities.size) throw invalid();
         const memberList = members.get("entries.json");
         if (!memberList || memberList.directory) throw invalid();
         consumed.add("entries.json");
@@ -115,6 +121,9 @@ export async function restoreZip(
             }
             const { title, description, tags, metadata } = value;
             const data = validateArchiveMetadata(value.type, { title, description, tags, metadata });
+            for (const { ids } of userReferences(value.type, data)) {
+                if (ids.some(id => !identities.has(id))) throw new ArchiveError(400, "MISSING_ARCHIVE_USER");
+            }
             const stagedMetadata = await stageMetadata(memberList.stagedPath + "." + value.id, data);
             let content = null;
             if (value.type !== "directory") {
@@ -158,6 +167,7 @@ export async function restoreZip(
         try {
             return await coordinated("structure", async tx => {
                 await assertWritable(tx, [scope], scope, scope === ROOT_ID, lease.id);
+                await tx.execute(sql`SELECT 1 FROM change_state WHERE singleton FOR UPDATE`);
                 const [previous] = await tx.select().from(restoreState).where(eq(restoreState.scope, scope));
                 const toRevision = BigInt(to.revision);
                 if (full) {
@@ -181,6 +191,7 @@ export async function restoreZip(
                     if (changed.rows.length) throw conflict("RESTORE_LOCAL_CHANGES");
                 }
 
+                await restoreUsers(tx, scope, identities);
                 const scopeMembership = scope === ROOT_ID ? [] : await captureMembership(tx, scope);
                 if (!scopeMembership.length && anchor !== null) {
                     scopeMembership.push(...await captureMembership(tx, anchor));
@@ -284,6 +295,7 @@ export async function restoreZip(
                         SELECT value::uuid FROM jsonb_array_elements_text(${JSON.stringify(removed)}::jsonb)
                     )
                 `);
+                await checkScopedUsers(tx, scope, identities);
                 if (touched.size) await recordChange(tx, before, await captureMemberships(tx, [...touched]));
                 if (full && previous && previous.sourceId !== to.sourceId) {
                     await tx.execute(sql`UPDATE change_state SET history_id = gen_random_uuid() WHERE singleton`);

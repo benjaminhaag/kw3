@@ -9,12 +9,12 @@ import type {
 
 export type FieldDraft =
     | { explicit: false }
-    | { explicit: true; input: string | boolean };
+    | { explicit: true; input: string | boolean | string[] };
 
 /**
  * The local, editable state. Title and description keep the raw text.
  * Tags are always kept normalized. Fields hold the raw input of every
- * supported registry field together with its explicit/default state.
+ * supported registry field together with its set/unset state.
  */
 export interface Draft {
     title: string;
@@ -43,7 +43,7 @@ export interface Changes {
     modified: string[];
 }
 
-const SUPPORTED_TYPES = new Set(['string', 'text', 'select', 'number', 'boolean', 'date']);
+const SUPPORTED_TYPES = new Set(['string', 'text', 'select', 'number', 'boolean', 'date', 'stringSet']);
 
 /** Splits registry fields into those this client can edit and the rest. */
 export function classifyFields(fields: readonly unknown[] | undefined): {
@@ -90,10 +90,10 @@ export function normalizeTags(tags: readonly string[]): string[] {
     return [...unique].sort(compareUtf8);
 }
 
-export function addTag(tags: readonly string[], input: string):
+export function addTag(tags: readonly string[], input: string, noun = 'tag'):
     { tags: string[] } | { error: string } {
-    if (!input.trim()) return { error: 'A tag cannot be empty.' };
-    if (!plainTextAllowed(input)) return { error: 'The tag contains characters that cannot be stored.' };
+    if (!input.trim()) return { error: `A ${noun} cannot be empty.` };
+    if (!plainTextAllowed(input)) return { error: `The ${noun} contains characters that cannot be stored.` };
     return { tags: normalizeTags([...tags, input]) };
 }
 
@@ -129,24 +129,26 @@ export function isCalendarDate(value: string): boolean {
     return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
 }
 
-export function canReset(field: MetadataField): boolean {
-    return !field.required || field.default !== undefined;
-}
-
 /** Converts a stored value into the raw input of its field. */
-export function inputFor(field: MetadataField, value: MetadataValue): string | boolean {
+export function inputFor(field: MetadataField, value: MetadataValue): string | boolean | string[] {
+    if (Array.isArray(value)) return normalizeTags(value);
     if (field.type === 'boolean') return value === true;
     return String(value);
 }
 
 export function parseField(field: MetadataField, draft: FieldDraft | undefined): Parsed {
     if (!draft || !draft.explicit) {
-        return field.required && field.default === undefined
+        return field.required
             ? { state: 'invalid', message: 'This field is required.' }
             : { state: 'unset' };
     }
     const input = draft.input;
     switch (field.type) {
+        case 'stringSet':
+            if (!Array.isArray(input) || (field.required && !input.length) || input.some(item => !item.trim() || !plainTextAllowed(item))) {
+                return { state: 'invalid', message: 'Enter valid, non-empty values.' };
+            }
+            return { state: 'value', value: normalizeTags(input) };
         case 'boolean':
             return typeof input === 'boolean'
                 ? { state: 'value', value: input }
@@ -245,7 +247,7 @@ export function computeChanges(
         const stored = Object.hasOwn(baseline.metadata, field.key) ? baseline.metadata[field.key] : undefined;
         if (parsed.state === 'invalid') {
             errors[path] = parsed.message;
-            // A required field without default and value is unchanged when
+            // A required field without a value is unchanged when
             // the baseline has no value either, but it is still invalid.
             if (stored !== undefined || draft.fields[field.key]?.explicit) modified.push(path);
             continue;
@@ -255,8 +257,7 @@ export function computeChanges(
                 metadata[field.key] = null;
                 modified.push(path);
             }
-        } else if (stored === undefined || stored !== parsed.value) {
-            // An explicit value equal to the default is a real change.
+        } else if (!sameValue(stored, parsed.value)) {
             metadata[field.key] = parsed.value;
             modified.push(path);
         }
@@ -267,7 +268,7 @@ export function computeChanges(
 }
 
 /** The explicit state the server should hold after applying `patch` to `baseline`. */
-export function applyPatch(baseline: MetadataDocument, patch: MetadataPatch): Omit<MetadataDocument, 'effectiveMetadata'> {
+export function applyPatch(baseline: MetadataDocument, patch: MetadataPatch): MetadataDocument {
     const metadata = { ...baseline.metadata };
     for (const [key, value] of Object.entries(patch.metadata ?? {})) {
         if (value === null) delete metadata[key];
@@ -281,19 +282,23 @@ export function applyPatch(baseline: MetadataDocument, patch: MetadataPatch): Om
     };
 }
 
+export function sameValue(a: MetadataValue | undefined, b: MetadataValue | undefined): boolean {
+    return a === b || (Array.isArray(a) && Array.isArray(b) && sameList(normalizeTags(a), normalizeTags(b)));
+}
+
 /** Compares the explicit (stored) parts of two representations. */
 export function sameExplicit(
-    a: Omit<MetadataDocument, 'effectiveMetadata'>, b: Omit<MetadataDocument, 'effectiveMetadata'>,
+    a: MetadataDocument, b: MetadataDocument,
 ): boolean {
     const keys = new Set([...Object.keys(a.metadata), ...Object.keys(b.metadata)]);
     return a.title === b.title && a.description === b.description && sameList(a.tags, b.tags) &&
-        [...keys].every(key => a.metadata[key] === b.metadata[key]);
+        [...keys].every(key => sameValue(a.metadata[key], b.metadata[key]));
 }
 
 /**
  * Rebases the locally modified fields of `draft` onto `server`. Fields the
  * user did not modify take the server state. Tags move as a complete set;
- * explicit values, defaults and resets keep their explicit state.
+ * stored values and removals retain their draft state.
  */
 export function rebaseDraft(
     baseline: MetadataDocument, draft: Draft, server: MetadataDocument, fields: readonly MetadataField[],
@@ -315,6 +320,7 @@ export function rebaseDraft(
 /** Display text for a field value, using option labels for selects. */
 export function describeValue(field: MetadataField | undefined, value: MetadataValue | undefined): string {
     if (value === undefined) return 'Not set';
+    if (Array.isArray(value)) return value.length ? value.join(', ') : 'Empty set';
     if (field?.type === 'select') {
         return field.options.find(option => option.value === value)?.label ?? String(value);
     }

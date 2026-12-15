@@ -9,7 +9,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zipfile import BadZipFile, ZipFile
 
-FORMAT_VERSION = 3
+FORMAT_VERSION = 4
 ROOT = "00000000-0000-0000-0000-000000000000"
 
 
@@ -93,7 +93,7 @@ def manifest(path):
             raise ValueError("Backup manifest is too large.")
         info = json.loads(archive.read("manifest.json"))
         if not isinstance(info, dict) or info.get("formatVersion") != FORMAT_VERSION:
-            raise UnsupportedFormat(f"Unsupported backup format in {path}. A new v3 Full is required.")
+            raise UnsupportedFormat(f"Unsupported backup format in {path}. A new v4 Full is required.")
         for key in ('toCursor', 'fromCursor'):
             encoded = info.get(key)
             if key == 'fromCursor' and info.get('type') == 'full' and encoded is None:
@@ -102,7 +102,7 @@ def manifest(path):
                 raise ValueError(f'Invalid backup cursor in {path}.')
             cursor = json.loads(base64.urlsafe_b64decode(encoded + '=' * (-len(encoded) % 4)))
             if not isinstance(cursor, dict) or cursor.get('v') != FORMAT_VERSION:
-                raise UnsupportedFormat(f'Unsupported cursor in {path}. A new v3 Full is required.')
+                raise UnsupportedFormat(f'Unsupported cursor in {path}. A new v4 Full is required.')
         return info
 
 

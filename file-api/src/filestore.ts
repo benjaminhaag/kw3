@@ -1,3 +1,4 @@
+import { initializeMetadata } from "./metadataStore.ts";
 import { createHash, randomUUID } from "node:crypto";
 
 import type { StoredFile } from "./types.ts";
@@ -97,6 +98,7 @@ export async function createFile(
                 })
                 .returning();
 
+            await initializeMetadata(tx, entry.id, type);
             await recordChange(tx, [], await captureMembership(tx, entry.id));
             return {
                 descriptor: {

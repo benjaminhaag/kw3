@@ -1,23 +1,23 @@
 import { createHash } from "node:crypto";
 
+export const userId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
 type Base = { key: string; label: string; description?: string; required?: boolean };
 export type MetadataField = Base & (
     | { type: "string" | "text"; default?: string; minLength?: number; maxLength?: number }
     | { type: "select"; default?: string; options: { value: string; label: string }[] }
     | { type: "number"; default?: number; min?: number; max?: number }
     | { type: "boolean"; default?: boolean }
+    | { type: "stringSet"; valueProvider?: "users"; default?: string[] }
     | { type: "date"; default?: string }
 );
-export type MetadataValue = string | number | boolean;
+export type MetadataValue = string | number | boolean | string[];
 type Values = Record<string, MetadataValue>;
-export interface ExplicitMetadata {
+export interface Metadata {
     title: string | null;
     description: string | null;
     tags: string[];
     metadata: Values;
-}
-export interface Metadata extends ExplicitMetadata {
-    effectiveMetadata: Values;
 }
 
 export class MetadataError extends Error {
@@ -45,6 +45,12 @@ function text(value: unknown): value is string {
 function check(field: MetadataField, value: unknown): MetadataValue {
     const path = "metadata." + field.key;
     switch (field.type) {
+        case "stringSet": {
+            const values = stringSet(value, path);
+            if (field.required && !values.length) invalid(path);
+            if (field.valueProvider === "users" && values.some(id => !userId.test(id))) invalid(path);
+            return values;
+        }
         case "boolean":
             if (typeof value !== "boolean") invalid(path);
             return value;
@@ -76,7 +82,7 @@ function check(field: MetadataField, value: unknown): MetadataValue {
 
 const attributes = {
     string: ["minLength", "maxLength"], text: ["minLength", "maxLength"],
-    number: ["min", "max"], select: ["options"], boolean: [], date: []
+    number: ["min", "max"], select: ["options"], boolean: [], date: [], stringSet: ["valueProvider"]
 };
 
 export function validateFields(fields: readonly MetadataField[]): void {
@@ -90,6 +96,9 @@ export function validateFields(fields: readonly MetadataField[]): void {
         keys.add(field.key);
         const allowed = ["key", "label", "description", "required", "type", "default", ...attributes[field.type]];
         if (Object.keys(field).some(k => !allowed.includes(k))) invalid(field.key);
+        if (field.type === "stringSet" && field.valueProvider !== undefined && field.valueProvider !== "users") {
+            invalid(field.key);
+        }
         if (field.type === "select") {
             if (!Array.isArray(field.options) || !field.options.length ||
                 field.options.some(o => !o || !text(o.value) || !text(o.label) || !o.label.trim() ||
@@ -114,20 +123,20 @@ function plain(value: unknown, key: string): string | null {
     return value.trim() ? value : null;
 }
 
-function tags(value: unknown): string[] {
-    if (!Array.isArray(value)) invalid("tags");
+export function stringSet(value: unknown, path: string): string[] {
+    if (!Array.isArray(value)) invalid(path);
     const unique = new Set<string>();
     for (const tag of value) {
-        if (!text(tag) || !tag.trim()) invalid("tags");
+        if (!text(tag) || !tag.trim()) invalid(path);
         unique.add(tag.trim());
     }
     return [...unique].map(tag => ({ tag, bytes: Buffer.from(tag) }))
         .sort((a, b) => Buffer.compare(a.bytes, b.bytes)).map(item => item.tag);
 }
 
-export const empty: ExplicitMetadata = { title: null, description: null, tags: [], metadata: {} };
+export const empty: Metadata = { title: null, description: null, tags: [], metadata: {} };
 
-export function resolve(fields: readonly MetadataField[], base: ExplicitMetadata, patch: unknown = {}): Metadata {
+export function resolve(fields: readonly MetadataField[], base: Metadata, patch: unknown = {}): Metadata {
     if (!object(patch)) throw new MetadataError(400, "INVALID_METADATA_PATCH");
     for (const key of Object.keys(patch)) {
         if (!Object.hasOwn(empty, key)) invalid(key);
@@ -142,21 +151,17 @@ export function resolve(fields: readonly MetadataField[], base: ExplicitMetadata
         else values.set(key, check(field, value));
     }
     const explicit = new Map<string, MetadataValue>();
-    const effective = new Map<string, MetadataValue>();
     for (const field of fields) {
         const value = values.get(field.key);
         if (value !== undefined) explicit.set(field.key, check(field, value));
-        const result = explicit.get(field.key) ?? field.default;
-        if (result !== undefined) effective.set(field.key, result);
         else if (field.required) invalid("metadata." + field.key);
     }
     if (explicit.size !== values.size) invalid("metadata");
     return {
         title: plain(patch.title === undefined ? base.title : patch.title, "title"),
         description: plain(patch.description === undefined ? base.description : patch.description, "description"),
-        tags: tags(patch.tags === undefined ? base.tags : patch.tags),
-        metadata: Object.fromEntries(explicit),
-        effectiveMetadata: Object.fromEntries(effective)
+        tags: stringSet(patch.tags === undefined ? base.tags : patch.tags, "tags"),
+        metadata: Object.fromEntries(explicit)
     };
 }
 

@@ -49,7 +49,7 @@ function memberStream(zip: ZipFile, entry: Entry): Promise<Readable> {
 export async function withZipMembers<T>(
     request: Readable, abortSignal: AbortSignal,
     operation: (members: Map<string, Member>, signal: AbortSignal) => Promise<T>,
-    maxMembers = 2 * MAX_ARCHIVE_ENTRIES + 3
+    maxMembers = 2 * MAX_ARCHIVE_ENTRIES + 4
 ): Promise<T> {
     return withArchiveDirectory(abortSignal, async (directory, signal) => {
         let compressed = 0;
@@ -89,7 +89,7 @@ export async function withZipMembers<T>(
                 if (normalized.has(key)) throw new ArchiveError(400, "DUPLICATE_ZIP_ENTRY");
                 normalized.add(key);
                 total += entry.uncompressedSize;
-                if (total > MAX_ARCHIVE_BYTES || (path !== "entries.json" && entry.uncompressedSize > MAX_FILE_BYTES) ||
+                if (total > MAX_ARCHIVE_BYTES || (path !== "entries.json" && path !== "users.json" && entry.uncompressedSize > MAX_FILE_BYTES) ||
                     (directoryEntry && entry.uncompressedSize !== 0)) {
                     throw new ArchiveError(413, "ARCHIVE_LIMIT_EXCEEDED");
                 }

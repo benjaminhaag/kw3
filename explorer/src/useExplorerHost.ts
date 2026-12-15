@@ -64,6 +64,16 @@ function isFilter(
     );
 }
 
+function validSearch(value: unknown): boolean {
+    if (value === null) return true;
+    if (!value || typeof value !== 'object') return false;
+    const search = value as Partial<import('./protocol').ExplorerSearch>;
+    return !!search.scope && isDirectoryId(search.scope.directoryId) &&
+        ['workspace', 'children', 'recursive'].includes(search.scope.mode) &&
+        typeof search.text === 'string' && Array.isArray(search.types) && Array.isArray(search.tags) &&
+        Array.isArray(search.fields) && Number.isSafeInteger(search.offset) && Number.isSafeInteger(search.limit);
+}
+
 export function useExplorerHost() {
     const [session, setSession] =
         useState<ExplorerSession | null>(null);
@@ -72,6 +82,7 @@ export function useExplorerHost() {
     const [sessionRevision, setSessionRevision] = useState(0);
     const [clearRequest, setClearRequest] = useState<{ directoryId: string; id: string } | null>(null);
     const [selectionRequest, setSelectionRequest] = useState<SelectionRequest | null>(null);
+    const queryRevision = useRef<number | undefined>(undefined);
     const selectionRevision = useRef(0);
     const hostOriginRef = useRef<string | null>(null);
 
@@ -130,6 +141,8 @@ export function useExplorerHost() {
                         !isDirectoryId(message.directoryId) ||
                         (message.theme !== 'light' &&
                             message.theme !== 'dark') ||
+                        (message.queryRevision !== undefined && !Number.isSafeInteger(message.queryRevision)) ||
+                        (message.search !== undefined && message.search !== null && (message.readOnly || !validSearch(message.search) || message.queryRevision === undefined)) ||
                         !isFilter(message.filter)
                     ) {
                         return;
@@ -139,11 +152,13 @@ export function useExplorerHost() {
 
                     setAccessToken(message.accessToken);
 
+                    queryRevision.current = message.queryRevision;
                     setSessionRevision(n => n + 1);
                     setClearRequest(null);
                     setSelectionRequest(null);
                     setSession({
                         accessToken: message.accessToken,
+                        search: message.search, queryRevision: message.queryRevision,
                         theme: message.theme,
                         directoryId: message.directoryId,
                         readOnly: message.readOnly,
@@ -151,6 +166,14 @@ export function useExplorerHost() {
                     });
                     break;
 
+                case 'setSearch':
+                    if (queryRevision.current === undefined || !Number.isSafeInteger(message.queryRevision) ||
+                        message.queryRevision <= queryRevision.current || !validSearch(message.search)) return;
+                    queryRevision.current = message.queryRevision;
+                    setSelectionRequest(null);
+                    setSession(current => current && !current.readOnly && current.directoryId === message.directoryId
+                        ? { ...current, search: message.search, queryRevision: message.queryRevision } : current);
+                    break;
                 case 'updateAccessToken':
                     if (
                         typeof message.accessToken !== 'string' ||
@@ -264,7 +287,8 @@ export function useExplorerHost() {
             return;
         }
 
-        window.parent.postMessage(event, origin);
+        window.parent.postMessage(session?.queryRevision === undefined ? event
+            : { ...event, queryRevision: session.queryRevision }, origin);
     }
 
     function navigate(directoryId: string): void {

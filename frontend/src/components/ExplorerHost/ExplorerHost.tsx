@@ -9,7 +9,7 @@ import {
 import { authEvents, keycloak } from '@/auth';
 import { useTheme } from '@/theme/ThemeContext';
 import type {
-    ExplorerAction,
+    ExplorerAction, ExplorerSearch,
     ExplorerFilter,
 } from './protocol';
 import { config } from '@/config';
@@ -22,12 +22,14 @@ interface ExplorerHostProps {
     readOnly: boolean;
     filter?: ExplorerFilter;
     refreshRevision: number;
+    search: ExplorerSearch | null;
+    selection: ExplorerEntry | null;
     /** Silently sets the Explorer selection, e.g. after a cancelled change. */
     selectionSync?: { revision: number; directoryId: string; entry: ExplorerEntry | null } | null;
     onDirectoryChanged: (id: string) => void;
-    onSelect: (entry: ExplorerEntry | null) => void;
-    onStatus: (status: ListingStatus) => void;
-    onOpenFile: (id: string, newTab: boolean) => void;
+    onSelect: (entry: ExplorerEntry | null, invalidated?: boolean) => void;
+    onStatus: (status: ListingStatus, hasMore?: boolean, empty?: boolean) => void;
+    onOpenFile: (entry: ExplorerEntry, newTab: boolean) => void;
 }
 
 export function ExplorerHost(props: ExplorerHostProps) {
@@ -53,6 +55,7 @@ export function ExplorerHost(props: ExplorerHostProps) {
     const propsRef = useRef(props);
     const themeRef = useRef(resolvedTheme);
 
+    const queryRevision = useRef(0);
     const verified = useRef(false);
     const initializedRef = useRef(false);
     const directoryIdRef = useRef<string | null>(null);
@@ -88,9 +91,9 @@ export function ExplorerHost(props: ExplorerHostProps) {
 
             if (message.event === 'ready') {
                 verified.current = false;
-                // A new session starts unverified and without selection.
+                // A fresh revision fences off all events from the previous session.
                 current.onStatus('loading');
-                current.onSelect(null);
+                if (!current.search) current.onSelect(null, true);
                 const accessToken = keycloak.token;
 
                 if (!accessToken) {
@@ -105,17 +108,18 @@ export function ExplorerHost(props: ExplorerHostProps) {
                     directoryId: current.directoryId,
                     readOnly: current.readOnly,
                     filter: current.filter,
+                    search: current.search,
+                    queryRevision: ++queryRevision.current,
                 });
 
+                if (current.search && current.selection) sendMessage({ action: 'setSelection', directoryId: current.directoryId, entry: current.selection });
                 initializedRef.current = true;
                 directoryIdRef.current = current.directoryId;
 
                 return;
             }
 
-            if (!initializedRef.current) {
-                return;
-            }
+            if (!initializedRef.current || message.queryRevision !== queryRevision.current) return;
 
             if (directoryIdRef.current !== current.directoryId) return;
             if (message.event === 'directoryChanged') {
@@ -129,18 +133,19 @@ export function ExplorerHost(props: ExplorerHostProps) {
             if (message.directoryId !== current.directoryId) return;
             if (message.event === 'listingStatus') {
                 verified.current = message.status === 'ready';
-                current.onStatus(message.status);
+                current.onStatus(message.status, message.hasMore, message.empty);
                 return;
             }
             const entry = message.entry;
             if (entry && !verified.current) return;
             if (entry && entry.type !== 'directory' && getFileType(entry.type).id !== entry.type) return;
+            if (entry?.id === current.directoryId && !current.search) return;
             if (message.event === 'select') {
-                current.onSelect(entry);
+                current.onSelect(entry, message.invalidated === true);
             } else if (message.entry.type === 'directory') {
                 current.onDirectoryChanged(message.entry.id);
             } else {
-                current.onOpenFile(message.entry.id, message.newTab === true);
+                current.onOpenFile(message.entry, message.newTab === true);
             }
         }
 
@@ -216,15 +221,15 @@ export function ExplorerHost(props: ExplorerHostProps) {
         });
     }, [props.filter]);
 
-    useEffect(() => {
-        if (!initializedRef.current) {
-            return;
-        }
-
-        sendMessage({
-            action: 'refresh',
-        });
-    }, [props.refreshRevision]);
+    useLayoutEffect(() => {
+        if (!initializedRef.current) return;
+        const current = propsRef.current;
+        verified.current = false;
+        current.onStatus('loading');
+        sendMessage({ action: 'setSearch', directoryId: current.directoryId,
+            search: current.search, queryRevision: ++queryRevision.current });
+        sendMessage({ action: 'setSelection', directoryId: current.directoryId, entry: current.selection });
+    }, [props.search, props.refreshRevision]);
 
     const selectionSync = props.selectionSync;
     useEffect(() => {

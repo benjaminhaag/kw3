@@ -50,6 +50,20 @@
       "when": 1797166893152,
       "tag": "0006_entry_metadata",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797332918798,
+      "tag": "0007_metadata_string_set",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797333734991,
+      "tag": "0008_users",
+      "breakpoints": true
     }
   ]
 }

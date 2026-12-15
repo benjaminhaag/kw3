@@ -1,17 +1,42 @@
 # Backup and restore
 
-## Format 3
+## Format 4
 
-After migration, run `python3 backup/backup.py` once for **each scope**.
-Use the same backup location for subsequent incremental runs. Archive
-discovery skips unsupported versions. Explicit restore rejects them. Store
-old archives separately. Neither version 1 nor version 2 cursors, deltas or full backups can be used.
+Create a new full backup per scope after deployment. The File API and Python
+tools require manifest format 4 and cursor version 4. Archive discovery skips
+older formats and explicit restores reject them. Keep older archives separate.
+The Python client reads the latest cursor from stored manifests and requests
+a full backup if no usable chain exists or the API returns 410 for an expired
+cursor. Only the File API accesses application data.
 
-The manifest carries `formatVersion: 3`. Each record in `entries.json` has the
-exact stored name and its immutable `type`, including `directory` or `unknown`.
-Cursor version 3 starts a fresh lineage. The upgrade rotates the source ID
-and invalidates previous restore lineages while retaining local journal
-revisions, scope overlap checks and full replacement confirmation.
+Every archive contains `users.json`, an array of internal UUID, issuer, subject,
+username and displayName records. Protect the archives as personal data.
+The existing authenticated backup and restore routes retain their permissions,
+including access for clients outside the directory allowlist. Only trusted
+callers should have File API access. A backup can reveal external identity
+mappings even though the directory search API omits them. Only restore trusted
+archives. Keycloak data, tokens, credentials and provider configuration are
+outside these backups.
+
+Workspace full backups include all registered identities. Scoped full backups
+include only identities referenced in that subtree. Incremental archives
+include new and changed users within scope, plus every user required for the
+included entries. User-only changes can produce an empty entries array.
+Document and user records share a repeatable-read snapshot and revision counter.
+User registration and profile changes advance users.changed_revision without
+document journal events or retention changes. A missing referenced identity
+stops backup with 409 BACKUP_MISSING_USER_REFERENCE. Repair the mapping or
+explicitly remove the stale reference before retrying.
+
+Restore creates missing identities with their archived UUIDs. Workspace restores
+apply archived profiles for matching identities. Scoped restores preserve
+existing destination profiles, including those used outside the scope.
+Neither restore deletes additional users. Local changes get local revisions.
+Conflicting UUID or issuer/subject mappings fail with 409 RESTORE_IDENTITY_CONFLICT.
+Missing required archive identities fail with 400 MISSING_ARCHIVE_USER.
+Users and documents commit together or roll back together. No imported record
+grants access or changes authentication. Existing scope and chain checks apply.
+
 Use `--confirm-full` when intentionally replacing an existing chain. Even
 with confirmation a type change on an existing UUID fails with HTTP 409
 (`RESTORE_TYPE_CONFLICT`). Invalid types and unsupported formats fail with
@@ -20,7 +45,12 @@ HTTP 400. Neither failure applies the archive.
 Each record also contains `title`, `description`, `tags` and the explicit
 `metadata` object. Restore validates these against the current registry and
 replaces all four, including empty values. It generates fresh local metadata
-revisions. Definitions, resolved defaults and validators are excluded.
+revisions. Creation defaults are stored as ordinary values. Restore never
+fills absent optional fields. Archives missing required values fail validation.
+Registry definitions and validators are excluded.
+Format 4 stores `stringSet` fields as canonical JSON arrays in `metadata`.
+Both full and incremental archives distinguish an absent key from `[]`.
+Restore validates complete sets against the registry and preserves that distinction.
 A metadata-only delta includes the full changed entry and its blob. Applying
 it has the same restore epoch and collaboration effects as any file restore.
 

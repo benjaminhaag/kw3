@@ -23,6 +23,9 @@
     },
     "block": {
         "template": "initial.block",
+        "metadataFields": [
+            { "key": "authors", "label": "Authors", "type": "stringSet", "valueProvider": "users", "required": false }
+        ],
         "label": "Block",
         "icon": "file-text",
         "editor": "${BLOCK_EDITOR_URL}",
@@ -32,14 +35,16 @@
         "template": "initial.publication",
         "metadataFields": [
             {
-                "key": "layout",
+                "key": "publicationType",
                 "type": "select",
-                "label": "Layout",
+                "label": "Publication Type",
                 "required": true,
                 "default": "article",
                 "options": [
                     { "value": "article", "label": "Article" },
+                    { "value": "handout", "label": "Handout" },
                     { "value": "blog", "label": "Blog" },
+                    { "value": "wiki", "label": "Wiki" },
                     { "value": "report", "label": "Report" },
                     { "value": "book", "label": "Book" }
                 ]

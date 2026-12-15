@@ -1,9 +1,11 @@
+import { initialSearch, isActive } from '@/search/query';
+import { SearchBar } from '@/search/SearchBar';
 import { EntryContext, directoryContext } from '@/entryContext';
-import type { ExplorerEntry, ListingStatus } from '@/components/ExplorerHost/protocol';
+import type { ExplorerEntry, ListingStatus, ExplorerSearch } from '@/components/ExplorerHost/protocol';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import {
-    ROOT_ID,
+    ROOT_ID, getEntry,
     createEntry as createEntryRequest,
     WriteLockedError,
 } from '@/api/fileApi';
@@ -25,36 +27,48 @@ type PendingOpen =
 interface PendingSelection {
     entry: ExplorerEntry | null;
     open: PendingOpen | null;
-    timer: number;
-    started: boolean;
 }
 
-// After the host restores the Explorer selection, a clearing select within
-// this window is the Explorer's answer that the entry is no longer valid.
-const SELECTION_SYNC_WINDOW = 1_000;
+// Keyed only by the router's in-memory history entry. Reload starts fresh.
+const historyViews = new Map<string, { query: ExplorerSearch; selected: ExplorerEntry | null }>();
 
 function sameEntry(a: ExplorerEntry | null, b: ExplorerEntry | null): boolean {
     return a?.id === b?.id && a?.type === b?.type;
 }
 
 export default function ExplorerPage() {
+    const { key } = useLocation();
+    return <DirectoryPage key={key} historyKey={key} />;
+}
+
+function DirectoryPage({ historyKey }: { historyKey: string }) {
     const { id = ROOT_ID } = useParams();
+    const restored = historyViews.get(historyKey);
+    const [query, setQuery] = useState<ExplorerSearch>(() => restored?.query ?? initialSearch());
+    const search = isActive(query) ? query : null;
+    const [hasMore, setMore] = useState(false);
+    const [origin, setOrigin] = useState(id === ROOT_ID ? 'Workspace root' : id);
+    const searching = !!search;
+    useEffect(() => {
+        if (!searching || id === ROOT_ID) return;
+        const controller = new AbortController();
+        getEntry(id, controller.signal).then(entry => setOrigin(entry.name)).catch(() => {});
+        return () => controller.abort();
+    }, [id, searching]);
     const navigate = useNavigate();
     const guards = useLeaveGuards();
-    const [selected, setSelected] = useState<ExplorerEntry | null>(null);
+    const [selected, setSelected] = useState<ExplorerEntry | null>(restored?.selected ?? null);
     const [status, setStatus] = useState<ListingStatus>('loading');
-    const [directory, setDirectory] = useState(id);
-    if (directory !== id) {
-        setDirectory(id);
-        setSelected(null);
-        setStatus('loading');
-    }
+    useLayoutEffect(() => {
+        if (search) historyViews.set(historyKey, { query: search, selected });
+        else historyViews.delete(historyKey);
+    }, [historyKey, search, selected]);
 
     // Synchronous mirrors for message handlers. Messages can arrive in bursts.
     const selectedRef = useRef<ExplorerEntry | null>(null);
     const statusRef = useRef<ListingStatus>('loading');
     const pending = useRef<PendingSelection | null>(null);
-    const syncUntil = useRef(0);
+
     const [selectionSync, setSelectionSync] = useState<
         { revision: number; directoryId: string; entry: ExplorerEntry | null } | null
     >(null);
@@ -65,8 +79,6 @@ export default function ExplorerPage() {
     });
 
     useEffect(() => () => {
-        const current = pending.current;
-        if (current) window.clearTimeout(current.timer);
         pending.current = null;
     }, [id]);
 
@@ -89,8 +101,28 @@ export default function ExplorerPage() {
         return () => metadataEvents.removeEventListener('saved', onSaved);
     }, []);
 
+    const refresh = () => setRefreshRevision(value => value + 1);
+    useEffect(() => {
+        const visible = () => { if (!document.hidden) refresh(); };
+        document.addEventListener('visibilitychange', visible);
+        return () => document.removeEventListener('visibilitychange', visible);
+    }, []);
+
+    async function transition(next: ExplorerSearch) {
+        if (pending.current) return false;
+        if (!search && !isActive(next)) {
+            setQuery(next);
+            return true;
+        }
+        const target = { entryId: id };
+        if (guards.wouldBlock(target) && !await guards.request(target)) return false;
+        commitSelection(null);
+        setQuery(next);
+        return true;
+    }
+
     const context = directoryContext(id, selected, status === 'ready');
-    useReportEntryContext(context);
+    useReportEntryContext({ ...context, searching });
 
     async function runAction(operation: (signal: AbortSignal) => Promise<void>, fallback: string) {
         if (action.current) return;
@@ -117,7 +149,7 @@ export default function ExplorerPage() {
     }
 
     function restoreSelection(): void {
-        syncUntil.current = performance.now() + SELECTION_SYNC_WINDOW;
+
         setSelectionSync(previous => ({
             revision: (previous?.revision ?? 0) + 1,
             directoryId: id,
@@ -144,7 +176,6 @@ export default function ExplorerPage() {
     }
 
     async function resolvePending(current: PendingSelection): Promise<void> {
-        current.started = true;
         const proceed = await guards.request({ entryId: current.entry?.id ?? id });
         if (pending.current !== current) return;
         pending.current = null;
@@ -158,13 +189,11 @@ export default function ExplorerPage() {
         if (current.open?.kind === 'directory') navigateToDirectory(current.open.id);
     }
 
-    function handleSelect(entry: ExplorerEntry | null): void {
-        const restoring = performance.now() < syncUntil.current;
-        syncUntil.current = 0;
+    function handleSelect(entry: ExplorerEntry | null, invalidated = false): void {
         // The listing removed the entry (deleted, moved, filtered, 403/404, new
         // session) or rejected a restore. This is not a user choice: follow it.
         // A dirty properties draft stays pinned in the sidebar.
-        if (entry === null && (statusRef.current !== 'ready' || restoring)) {
+        if (entry === null && (statusRef.current !== 'ready' || invalidated)) {
             commitSelection(null);
             return;
         }
@@ -180,25 +209,23 @@ export default function ExplorerPage() {
             commitSelection(entry);
             return;
         }
-        const next: PendingSelection = { entry, open: null, timer: 0, started: false };
+        const next: PendingSelection = { entry, open: null };
         pending.current = next;
-        // A modified activation sends open right after select. Wait for it,
-        // so that select + open produce one decision.
-        next.timer = window.setTimeout(() => void resolvePending(next), 0);
+        void resolvePending(next);
     }
 
-    function handleOpenFile(entryId: string, newTab: boolean): void {
+    function handleOpenFile(entry: ExplorerEntry, newTab: boolean): void {
+        const entryId = entry.id;
         const current = pending.current;
-        if (current && current.entry?.id === entryId) {
-            if (newTab && !current.started) {
-                // A new browser tab does not leave this context: keep the
-                // draft and the current selection, open the tab directly.
-                window.clearTimeout(current.timer);
-                pending.current = null;
-                openFile(entryId, true);
+        if (newTab) {
+            openFile(entryId, true);
+            if (!current && !guards.wouldBlock({ entryId })) {
+                commitSelection(entry);
                 restoreSelection();
-                return;
             }
+            return;
+        }
+        if (current && current.entry?.id === entryId) {
             current.open = { kind: 'file', id: entryId, newTab };
             return;
         }
@@ -219,21 +246,30 @@ export default function ExplorerPage() {
     return (
         <EntryContext.Provider value={context}>
             <div className="flex h-full flex-col overflow-hidden">
-                <div className="flex w-full shrink-0 items-center gap-2 px-4 pt-4">
-                    <NewEntryButton onCreate={entry => {
+                <div className="flex max-h-[50%] w-full shrink-0 flex-wrap items-start gap-2 overflow-auto px-4 pt-3 pb-1">
+                    <NewEntryButton destination={search ? origin : undefined} onCreate={entry => {
                         if (!action.current) setCreateEntry(entry);
                     }} />
+                    <SearchBar query={query} directoryId={id} change={transition} refresh={refresh}
+                        ready={status === 'ready'} hasMore={hasMore} />
                 </div>
 
                 <div className="min-h-0 flex-1">
                     <ExplorerHost
                         directoryId={id}
                         readOnly={false}
+                        search={search}
+                        selection={selected}
                         refreshRevision={refreshRevision}
                         selectionSync={selectionSync}
                         onDirectoryChanged={handleDirectoryChanged}
                         onSelect={handleSelect}
-                        onStatus={next => {
+                        onStatus={(next, more, empty) => {
+                            if (next === 'ready' && empty && search && search.offset > 0) {
+                                setQuery({ ...search, offset: Math.max(0, search.offset - search.limit) });
+                                return;
+                            }
+                            setMore(more === true);
                             statusRef.current = next;
                             setStatus(next);
                         }}

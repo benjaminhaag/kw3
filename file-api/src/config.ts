@@ -21,6 +21,7 @@ export const config = Object.freeze({
     FILE_STORAGE_PATH: requiredEnv("FILE_STORAGE_PATH"),
     BACKUP_JOURNAL_MAX_ENTRIES: positiveIntEnv("BACKUP_JOURNAL_MAX_ENTRIES", 100_000),
 
+    HUMAN_CLIENTS: new Set((process.env.OIDC_HUMAN_CLIENTS ?? "").split(",").map(id => id.trim()).filter(Boolean)),
     OIDC_ISSUER: requiredEnv("OIDC_ISSUER"),
     OIDC_AUDIENCE: requiredEnv("OIDC_AUDIENCE"),
     OIDC_JWKS_URL: requiredEnv("OIDC_JWKS_URL"),

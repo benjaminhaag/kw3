@@ -19,10 +19,10 @@ const defaultText = await readFile(new URL("../file-types.default.json", import.
 const parse = (value, extra) => parseRegistry(typeof value === "string" ? value : JSON.stringify(value), context(extra));
 const base = JSON.parse(defaultText);
 
-test("the bundled default equals the former compiled definitions", () => {
-    const layout = {
-        key: "layout", type: "select", label: "Layout", required: true, default: "article",
-        options: ["article", "blog", "report", "book"].map(value => ({ value, label: value[0].toUpperCase() + value.slice(1) })),
+test("the bundled registry defines the default types and publication options", () => {
+    const publicationType = {
+        key: "publicationType", type: "select", label: "Publication Type", required: true, default: "article",
+        options: ["article", "handout", "blog", "wiki", "report", "book"].map(value => ({ value, label: value[0].toUpperCase() + value.slice(1) })),
     };
     assert.deepEqual(parse(defaultText), {
         unknown: { label: "Unknown", icon: "file", editor: null },
@@ -31,12 +31,23 @@ test("the bundled default equals the former compiled definitions", () => {
             export: { providerUrl: env.DRAWIO_EXPORT_URL, formats: ["svg"], defaultFormat: "svg" },
         },
         cite: { template: "initial.cite", label: "Source", icon: "book-open", editor: env.SOURCE_EDITOR_URL },
-        block: { template: "initial.block", label: "Block", icon: "file-text", editor: env.BLOCK_EDITOR_URL, collaborative: true },
+        block: { template: "initial.block",
+            metadataFields: [{ key: "authors", label: "Authors", type: "stringSet", valueProvider: "users", required: false }],
+            label: "Block", icon: "file-text", editor: env.BLOCK_EDITOR_URL, collaborative: true },
         publication: {
-            template: "initial.publication", metadataFields: [layout], label: "Publication", icon: "library",
+            template: "initial.publication", metadataFields: [publicationType], label: "Publication", icon: "library",
             editor: env.BLOCK_EDITOR_URL, collaborative: true,
         },
     });
+});
+
+test("administrators can replace publication options and the default", () => {
+    const registry = structuredClone(base);
+    const [field] = registry.publication.metadataFields;
+    field.options = [{ value: "manual", label: "Manual" }];
+    assert.throws(() => parse(registry));
+    field.default = "manual";
+    assert.deepEqual(parse(registry).publication.metadataFields, [field]);
 });
 
 test("placeholders: literal values, several and embedded placeholders, no recursion, no names", () => {
@@ -137,5 +148,27 @@ test("startup: complete override, additional editor, restart applies changes, fa
         result = startRegistry({ FILE_API_FILE_TYPES_PATH: file });
         assert.notEqual(result.status, 0, file);
         assert.match(result.stderr, message);
+    }
+});
+
+test("string set defaults use canonical membership and required sets cannot be empty", () => {
+    const field = { key: "names", label: "Names", type: "stringSet", required: true };
+    const register = overrides => parse({ ...base, cite: { ...base.cite,
+        metadataFields: [{ ...field, ...overrides }] } }).cite.metadataFields[0];
+    assert.deepEqual(register({ default: [" b ", "a", "a"] }).default, ["a", "b"]);
+    assert.deepEqual(register({ required: false, default: [] }).default, []);
+    for (const value of [undefined, [], null, "a", [" "], [1], [null], [[]]]) {
+        assert.throws(() => register({ default: value }));
+    }
+});
+
+test("only string sets accept the users provider and its defaults must be UUIDs", () => {
+    const field = { key: "reviewers", label: "Reviewers", type: "stringSet", valueProvider: "users" };
+    const register = overrides => parse({ ...base, cite: { ...base.cite,
+        metadataFields: [{ ...field, ...overrides }] } }).cite.metadataFields[0];
+    const id = "32fd8548-30de-49e3-bb41-2b534cf10980";
+    assert.deepEqual(register({ default: [id, id] }).default, [id]);
+    for (const bad of [{ type: "text" }, { valueProvider: "other" }, { default: ["Alice"] }]) {
+        assert.throws(() => register(bad));
     }
 });

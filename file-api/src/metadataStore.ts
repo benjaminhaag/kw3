@@ -1,15 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { eq, sql, type SQL } from "drizzle-orm";
+import { eq, inArray, sql, type SQL } from "drizzle-orm";
 import { db, type Transaction } from "./db/index.ts";
-import { entries, entryTags, metadataText, metadataNumber, metadataBoolean, metadataDate } from "./db/schema.ts";
+import { entries, entryTags, metadataText, metadataNumber, metadataBoolean, metadataDate, metadataStringSet, users } from "./db/schema.ts";
 import { getEffectiveFileType } from "./filetyperegistry.ts";
-import { empty, MetadataError, resolve, validator, type ExplicitMetadata, type MetadataField,
+import { empty, MetadataError, resolve, validator, type Metadata, type MetadataField,
     type MetadataValue } from "./metadataModel.ts";
 import { assertWritable, coordinated } from "./writeLocks.ts";
 import { captureMembership, recordChange } from "./changeJournal.ts";
 
-const tables = { text: metadataText, number: metadataNumber, boolean: metadataBoolean, date: metadataDate };
+const tables = { text: metadataText, number: metadataNumber, boolean: metadataBoolean, date: metadataDate,
+    stringSet: metadataStringSet };
 function storage(field: MetadataField) {
     return field.type === "select" || field.type === "string" ? "text" : field.type;
 }
@@ -18,11 +19,36 @@ export function fieldsFor(type: string): readonly MetadataField[] {
     return getEffectiveFileType(type).metadataFields ?? [];
 }
 
+export function* userReferences(type: string, data: Metadata) {
+    for (const field of fieldsFor(type)) {
+        const ids = data.metadata[field.key];
+        if (field.type === "stringSet" && field.valueProvider === "users" && Array.isArray(ids)) {
+            yield { key: field.key, ids };
+        }
+    }
+}
+
+async function validateReferences(tx: Transaction, type: string, data: Metadata, before?: Metadata) {
+    for (const { key, ids } of userReferences(type, data)) {
+        const previous = before?.metadata[key];
+        const existing = new Set(Array.isArray(previous) ? previous : []);
+        const added = ids.filter(id => !existing.has(id));
+        for (let i = 0; i < added.length; i += 1000) {
+            const batch = added.slice(i, i + 1000);
+            const found = await tx.select({ id: users.id }).from(users).where(inArray(users.id, batch));
+            if (found.length !== batch.length) {
+                throw new MetadataError(422, "UNKNOWN_USER_REFERENCE", "metadata." + key);
+            }
+        }
+    }
+}
+
 // Avoid fetching unbounded values for an entire subtree, or issuing per-row
-// metadata queries for the common case of entries with only implicit defaults.
+// metadata queries for the common case of entries without metadata.
 export function hasExplicitMetadata(alias: SQL) {
     return sql`(${alias}.title IS NOT NULL OR ${alias}.description IS NOT NULL OR
         EXISTS (SELECT FROM entry_tags WHERE entry_id = ${alias}.id) OR
+        EXISTS (SELECT FROM entry_metadata_string_set WHERE entry_id = ${alias}.id) OR
         EXISTS (SELECT FROM entry_metadata_text WHERE entry_id = ${alias}.id) OR
         EXISTS (SELECT FROM entry_metadata_number WHERE entry_id = ${alias}.id) OR
         EXISTS (SELECT FROM entry_metadata_date WHERE entry_id = ${alias}.id) OR
@@ -49,19 +75,46 @@ export async function readMetadata(tx: Transaction, id: string, type: string) {
     return resolve(fields, { ...row, tags: tags.map(t => t.tag), metadata: Object.fromEntries(values) });
 }
 
+export async function initializeMetadata(tx: Transaction, id: string, type: string) {
+    const fields = fieldsFor(type);
+    if (!fields.length) return;
+    const defaults = new Map<string, MetadataValue>();
+    for (const field of fields) {
+        if (field.default !== undefined) defaults.set(field.key, field.default);
+    }
+    const data = resolve(fields, { ...empty, metadata: Object.fromEntries(defaults) });
+    await validateReferences(tx, type, data);
+    await insertValues(tx, id, fields, data.metadata);
+}
+
+async function insertValues(tx: Transaction, id: string, fields: readonly MetadataField[], metadata: Metadata["metadata"]) {
+    for (const [key, value] of Object.entries(metadata)) {
+        const field = fields.find(f => f.key === key)!;
+        if (Array.isArray(value)) {
+            await tx.insert(metadataStringSet).values({ entryId: id, key, value });
+            continue;
+        }
+        const table = tables[storage(field)];
+        await tx.execute(sql`INSERT INTO ${table} (entry_id, key, value) VALUES
+            (${id}, ${key}, ${typeof value === "number" ? JSON.stringify(value) : value})`);
+    }
+}
+
 // PATCH, recursive copy and restore all validate and replace through this path.
 // No content columns, generation or journal counters are touched here.
-export async function replaceMetadata(tx: Transaction, id: string, type: string, input: ExplicitMetadata,
-    modified = false) {
+export async function replaceMetadata(tx: Transaction, id: string, type: string, input: Metadata,
+    before?: Metadata) {
     const fields = fieldsFor(type);
     const data = resolve(fields, input);
+    await validateReferences(tx, type, data, before);
     const revision = randomUUID();
     await tx.update(entries).set({
         title: data.title, description: data.description, metadataRevision: revision,
-        ...(modified ? { modifiedDate: sql`clock_timestamp()` } : {})
+        ...(before ? { modifiedDate: sql`clock_timestamp()` } : {})
     }).where(eq(entries.id, id));
     await tx.execute(sql`
         WITH removed_text AS (DELETE FROM entry_metadata_text WHERE entry_id = ${id}),
+             removed_sets AS (DELETE FROM entry_metadata_string_set WHERE entry_id = ${id}),
              removed_number AS (DELETE FROM entry_metadata_number WHERE entry_id = ${id}),
              removed_date AS (DELETE FROM entry_metadata_date WHERE entry_id = ${id}),
              removed_boolean AS (DELETE FROM entry_metadata_boolean WHERE entry_id = ${id})
@@ -71,12 +124,7 @@ export async function replaceMetadata(tx: Transaction, id: string, type: string,
         await tx.execute(sql`INSERT INTO entry_tags (entry_id, tag)
             SELECT ${id}::uuid, value FROM json_array_elements_text(${JSON.stringify(data.tags)}::json)`);
     }
-    for (const [key, value] of Object.entries(data.metadata)) {
-        const field = fields.find(f => f.key === key)!;
-        const table = tables[storage(field)];
-        await tx.execute(sql`INSERT INTO ${table} (entry_id, key, value) VALUES
-            (${id}, ${key}, ${typeof value === "number" ? JSON.stringify(value) : value})`);
-    }
+    await insertValues(tx, id, fields, data.metadata);
     return { data, etag: validator(id, revision, fields) };
 }
 
@@ -107,7 +155,7 @@ export function patchMetadata(id: string, match: string, patch: unknown) {
         const before = await readMetadata(tx, id, type);
         const data = resolve(fieldsFor(type), before, patch);
         if (isDeepStrictEqual(before, data)) return { data, etag };
-        const result = await replaceMetadata(tx, id, type, data, true);
+        const result = await replaceMetadata(tx, id, type, data, before);
         const scopes = await captureMembership(tx, id);
         await recordChange(tx, scopes, scopes);
         return result;

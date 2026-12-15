@@ -16,15 +16,16 @@ import {
     type Draft,
 } from '../src/properties/metadataModel.ts';
 
-const layout = {
-    key: 'layout', type: 'select', label: 'Layout', required: true, default: 'article',
+const publicationType = {
+    key: 'publicationType', type: 'select', label: 'Publication Type', required: true, default: 'article',
     options: [
-        { value: 'article', label: 'Article' }, { value: 'blog', label: 'Blog' },
+        { value: 'article', label: 'Article' }, { value: 'handout', label: 'Handout' },
+        { value: 'blog', label: 'Blog' }, { value: 'wiki', label: 'Wiki' },
         { value: 'report', label: 'Report' }, { value: 'book', label: 'Book' },
     ],
 } as const;
 const fields = [
-    layout,
+    publicationType,
     { key: 'pages', type: 'number', label: 'Pages', min: 0, max: 1000 },
     { key: 'draft', type: 'boolean', label: 'Draft', default: true },
     { key: 'due', type: 'date', label: 'Due' },
@@ -32,7 +33,7 @@ const fields = [
     { key: 'abstract', type: 'text', label: 'Abstract', minLength: 2 },
 ] as never[];
 
-const empty = { title: null, description: null, tags: [], metadata: {}, effectiveMetadata: { layout: 'article', draft: true } };
+const empty = { title: null, description: null, tags: [], metadata: { publicationType: 'article' } };
 
 function edit(change: (draft: Draft) => void, base = empty) {
     const draft = draftFromDocument(base, fields);
@@ -76,14 +77,14 @@ test('tags are trimmed, deduplicated case-sensitively and ordered by UTF-8 bytes
     assert.deepEqual(edit(draft => { draft.tags = []; }, { ...empty, tags: ['x'] }).patch, { tags: [] });
 });
 
-test('explicit value equal to the default is a change; reset sends null', () => {
-    let changes = edit(draft => { draft.fields.layout = { explicit: true, input: 'article' }; });
-    assert.deepEqual(changes.patch, { metadata: { layout: 'article' } });
-    const stored = { ...empty, metadata: { layout: 'book' }, effectiveMetadata: { layout: 'book', draft: true } };
-    changes = edit(draft => { draft.fields.layout = { explicit: false }; }, stored);
-    assert.deepEqual(changes.patch, { metadata: { layout: null } });
-    changes = edit(draft => { draft.fields.layout = { explicit: true, input: 'blog' }; }, stored);
-    assert.deepEqual(changes.patch, { metadata: { layout: 'blog' } });
+test('defaults are ordinary values and only optional fields can be removed', () => {
+    const stored = { ...empty, metadata: { publicationType: 'book', draft: true } };
+    const reset = edit(draft => { draft.fields.publicationType = { explicit: true, input: 'article' }; }, stored);
+    assert.deepEqual(reset.patch, { metadata: { publicationType: 'article' } });
+    const removed = edit(draft => { draft.fields.publicationType = { explicit: false }; }, stored);
+    assert.ok(removed.errors['metadata.publicationType']);
+    const cleared = edit(draft => { draft.fields.draft = { explicit: false }; }, stored);
+    assert.deepEqual(cleared.patch, { metadata: { draft: null } });
 });
 
 test('zero and false are real values', () => {
@@ -92,7 +93,7 @@ test('zero and false are real values', () => {
         draft.fields.draft = { explicit: true, input: false };
     });
     assert.deepEqual(changes.patch, { metadata: { pages: 0, draft: false } });
-    const base = { ...empty, metadata: { pages: 0, draft: false } };
+    const base = { ...empty, metadata: { publicationType: 'article', pages: 0, draft: false } };
     assert.equal(edit(() => undefined, base).dirty, false);
     assert.equal(parseField(fields[1], { explicit: true, input: '-0' }).state, 'value');
     assert.ok(Object.is((parseField(fields[1], { explicit: true, input: '-0' }) as { value: number }).value, 0));
@@ -120,7 +121,7 @@ test('dates are calendar dates without timezone conversion', () => {
 });
 
 test('select options use stable values, strings check code point length', () => {
-    assert.equal(parseField(layout as never, { explicit: true, input: 'Book' }).state, 'invalid');
+    assert.equal(parseField(publicationType as never, { explicit: true, input: 'Book' }).state, 'invalid');
     assert.equal(parseField(fields[4], { explicit: true, input: '\u{1F600}\u{1F600}\u{1F600}' }).state, 'value');
     assert.equal(parseField(fields[4], { explicit: true, input: 'abcd' }).state, 'invalid');
     assert.equal(parseField(fields[5], { explicit: true, input: 'a' }).state, 'invalid');
@@ -142,25 +143,40 @@ test('unsupported registry fields are surfaced, not edited', () => {
 
 test('lost responses reconcile by comparing the explicit result', () => {
     const base = { ...empty, title: 'A', tags: ['x'] };
-    const patch = { title: 'B', tags: ['y', ' x'], metadata: { layout: 'book', pages: null } };
+    const patch = { title: 'B', tags: ['y', ' x'], metadata: { publicationType: 'book', pages: null } };
     const expected = applyPatch({ ...base, metadata: { pages: 3 } }, patch);
-    assert.deepEqual(expected, { title: 'B', description: null, tags: ['x', 'y'], metadata: { layout: 'book' } });
-    assert.ok(sameExplicit(expected, { ...expected, effectiveMetadata: {} } as never));
+    assert.deepEqual(expected, { title: 'B', description: null, tags: ['x', 'y'], metadata: { publicationType: 'book' } });
+    assert.ok(sameExplicit(expected, structuredClone(expected)));
     assert.equal(sameExplicit(expected, { ...expected, tags: ['x'] }), false);
 });
 
 test('rebase keeps only locally modified fields, tags as a set, explicit state per key', () => {
-    const base = { ...empty, title: 'A', tags: ['a'], metadata: { layout: 'book' } };
+    const base = { ...empty, title: 'A', tags: ['a'], metadata: { publicationType: 'book' } };
     const draft = draftFromDocument(base, fields);
     draft.tags = ['a', 'mine'];
-    draft.fields.layout = { explicit: false };
-    const server = { ...empty, title: 'Server', description: 'D', tags: ['a', 'theirs'], metadata: { layout: 'blog', pages: 4 } };
+    draft.fields.publicationType = { explicit: true, input: 'article' };
+    const server = { ...empty, title: 'Server', description: 'D', tags: ['a', 'theirs'], metadata: { publicationType: 'blog', pages: 4 } };
     const rebased = rebaseDraft(base, draft, server, fields);
     assert.equal(rebased.title, 'Server');
     assert.equal(rebased.description, 'D');
     assert.deepEqual(rebased.tags, ['a', 'mine']);
-    assert.deepEqual(rebased.fields.layout, { explicit: false });
+    assert.deepEqual(rebased.fields.publicationType, { explicit: true, input: 'article' });
     assert.deepEqual(rebased.fields.pages, { explicit: true, input: '4' });
     assert.deepEqual(computeChanges(server, rebased, fields).patch,
-        { tags: ['a', 'mine'], metadata: { layout: null } });
+        { tags: ['a', 'mine'], metadata: { publicationType: 'article' } });
+});
+
+test('string sets compare by normalized membership and distinguish removal from empty', () => {
+    const sets = [{ key: 'people', type: 'stringSet', label: 'People' }] as never[];
+    const base = { ...empty, metadata: { people: ['A', 'a', 'é'] } };
+    const draft = draftFromDocument(base, sets);
+    draft.fields.people = { explicit: true, input: ['é', ' a ', 'A', 'a'] };
+    assert.equal(computeChanges(base, draft, sets).dirty, false);
+    assert.ok(sameExplicit(base, structuredClone(base)));
+    draft.fields.people = { explicit: true, input: [' '] };
+    assert.ok(computeChanges(base, draft, sets).errors['metadata.people']);
+    draft.fields.people = { explicit: true, input: [] };
+    assert.deepEqual(computeChanges(base, draft, sets).patch, { metadata: { people: [] } });
+    draft.fields.people = { explicit: false };
+    assert.deepEqual(computeChanges(base, draft, sets).patch, { metadata: { people: null } });
 });

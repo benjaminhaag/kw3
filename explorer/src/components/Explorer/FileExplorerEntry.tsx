@@ -77,7 +77,7 @@ export function FileExplorerEntry({
                 ? event => onDrop(event, entry.id)
                 : undefined
             }
-            className={`flex w-28 flex-col items-center gap-2
+            className={`flex ${entry.location ? 'w-full text-left' : 'w-28 flex-col'} items-center gap-2
                 rounded-lg p-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4
                 ${selected
                     ? 'bg-blue-100 ring-2 ring-blue-600 dark:bg-blue-950 dark:ring-blue-400'
@@ -88,10 +88,13 @@ export function FileExplorerEntry({
                 }
             `}
         >
-            <Icon aria-label={isDirectory ? "Folder" : getFileType(entry.type).label} size={64} strokeWidth={1.2} />
+            <Icon aria-label={isDirectory ? "Folder" : getFileType(entry.type).label} className="shrink-0" size={entry.location ? 28 : 64} strokeWidth={1.2} />
 
-            <span className="w-full break-all text-center text-sm">
-                {displayName}
+            <span className={entry.location ? 'min-w-0 break-all text-sm' : 'w-full break-all text-center text-sm'}>
+                <span>{displayName}</span>
+                {entry.location && <span className="block text-xs text-muted-foreground">
+                    {isDirectory ? 'Folder' : getFileType(entry.type).label} · /{entry.location.map(parent => parent.name).join(' / ')}
+                </span>}
             </span>
         </button>
     );

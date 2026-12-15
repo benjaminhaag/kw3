@@ -1,6 +1,8 @@
+import { getFileType } from '@/lib/fileTypes';
+import { ExplorerLoading } from '@/components/Explorer/ExplorerLoading';
 
 import {
-    listDirectory,
+    listDirectory, searchEntries,
     ROOT_ID,
     type EntryMetadata,
     renameEntry as renameEntryRequest,
@@ -15,7 +17,7 @@ import { FileExplorerEntry } from '@/components/Explorer/FileExplorerEntry';
 import { DeleteEntryDialog } from '@/components/Explorer/DeleteEntryDialog';
 import { RenameEntryDialog } from '@/components/Explorer/RenameEntryDialog';
 import { toast } from 'sonner';
-import type { ExplorerEntry, ExplorerEvent, ExplorerFilter } from '@/protocol';
+import type { ExplorerEntry, ExplorerEvent, ExplorerFilter, ExplorerSearch } from '@/protocol';
 import { matchesEntryFilter } from '@/lib/entryFilter';
 import type { SelectionRequest } from '@/useExplorerHost';
 
@@ -23,6 +25,8 @@ interface ExplorerPageProps {
     directoryId: string;
     readOnly: boolean;
     refreshRevision: number;
+    search?: ExplorerSearch | null;
+    queryRevision?: number;
     filter?: ExplorerFilter;
     onNavigate: (id: string) => void;
     onEvent: (event: ExplorerEvent) => void;
@@ -33,7 +37,7 @@ interface ExplorerPageProps {
 export default function ExplorerPage({
     directoryId: id,
     readOnly,
-    refreshRevision,
+    refreshRevision, search, queryRevision,
     filter,
     onNavigate,
     onEvent,
@@ -41,8 +45,8 @@ export default function ExplorerPage({
     selectionRequest = null,
 }: ExplorerPageProps) {
     const [listing, setListing] = useState<
-        | { version: number; entries: EntryMetadata[]; parentId: string | null }
-        | { version: number; error: string }
+        | { version: string; entries: EntryMetadata[]; hasMore?: boolean; parentId: string | null }
+        | { version: string; error: string }
     >();
 
     const [deleteEntry, setDeleteEntry] =
@@ -53,7 +57,7 @@ export default function ExplorerPage({
 
     const [revision, setRevision] = useState(0);
     // Both counters only increase for the lifetime of this directory view.
-    const version = revision + refreshRevision;
+    const version = `${queryRevision}:${revision + refreshRevision}`;
     const currentListing = listing?.version === version ? listing : undefined;
     const [mutating, setMutating] = useState(false);
     const mutation = useRef<AbortController | null>(null);
@@ -111,6 +115,11 @@ export default function ExplorerPage({
 
     function handleActivate(row: EntryMetadata, immediate: boolean, newTab: boolean): void {
         const entry = { id: row.id, type: row.type };
+        // The main host handles new tabs without changing a dirty selection.
+        if (queryRevision !== undefined && newTab && entry.type !== 'directory') {
+            onEvent({ event: 'open', directoryId: id, entry, newTab: true });
+            return;
+        }
         if (immediate || selected.current?.id !== entry.id) {
             select(entry);
             if (!immediate) return;
@@ -184,15 +193,22 @@ export default function ExplorerPage({
         let cancelled = false;
         emit.current({ event: 'listingStatus', directoryId: id, status: 'loading' });
 
-        Promise.all([
-            listDirectory(id),
-            id === ROOT_ID
-                ? Promise.resolve(null)
-                : getEntry(id),
-        ])
-            .then(([entries, directory]) => {
+        const controller = new AbortController();
+        const load = search ? searchEntries(search, controller.signal).then(result => ({
+            ...result,
+            parentId: null,
+            // Only the presentation and selection use the registry fallback.
+            entries: result.entries.map(row => row.type === 'directory' || getFileType(row.type).id === row.type
+                ? row : { ...row, type: 'unknown' }),
+        }))
+            : Promise.all([
+                listDirectory(id),
+                id === ROOT_ID ? Promise.resolve(null) : getEntry(id),
+            ]).then(([entries, directory]) => ({ entries, parentId: directory?.parentId ?? null }));
+        load
+            .then(result => {
                 if (!cancelled) {
-                    setListing({ version, entries, parentId: directory?.parentId ?? null });
+                    setListing({ version, ...result });
                 }
             })
             .catch(error => {
@@ -208,8 +224,9 @@ export default function ExplorerPage({
 
         return () => {
             cancelled = true;
+            controller.abort();
         };
-    }, [id, version, select]);
+    }, [id, version, select, search]);
 
     // The host sets the selection silently, e.g. to restore its own context
     // after a cancelled change. A request waits for a successful listing.
@@ -225,21 +242,23 @@ export default function ExplorerPage({
         const valid = !target || currentListing.entries.some(entry => entry.id === target.id &&
             entry.type === target.type && matchesEntryFilter(entry, filter));
         selectSilently(valid ? target : null);
-        if (!valid) emit.current({ event: 'select', directoryId: id, entry: null });
-    }, [selectionRequest, currentListing, filter, id, selectSilently]);
+        if (!valid) emit.current({ event: 'select', directoryId: id, entry: null, ...(queryRevision !== undefined ? { invalidated: true as const } : {}) });
+    }, [selectionRequest, currentListing, filter, id, queryRevision, selectSilently]);
 
     useLayoutEffect(() => {
         if (!currentListing || 'error' in currentListing) return;
         const current = selected.current;
         if (current && !currentListing.entries.some(entry => entry.id === current.id &&
             entry.type === current.type && matchesEntryFilter(entry, filter))) {
-            select(null);
+            selectSilently(null);
+            emit.current({ event: 'select', directoryId: id, entry: null, ...(queryRevision !== undefined ? { invalidated: true as const } : {}) });
         }
-        emit.current({ event: 'listingStatus', directoryId: id, status: 'ready' });
-    }, [currentListing, filter, id, select]);
+        emit.current({ event: 'listingStatus', directoryId: id, status: 'ready',
+            ...(search ? { hasMore: currentListing.hasMore, empty: !currentListing.entries.length } : {}) });
+    }, [currentListing, filter, id, search, queryRevision, selectSilently]);
 
     if (!currentListing) {
-        return <div className="p-4">Loading...</div>;
+        return <ExplorerLoading />;
     }
 
     if ('error' in currentListing) {
@@ -251,6 +270,14 @@ export default function ExplorerPage({
     }
 
     const { entries, parentId } = currentListing;
+    if ((search || id === ROOT_ID) && entries.length === 0) {
+        return (
+            <div role="status" className="flex h-full items-center justify-center p-4 text-sm text-muted-foreground">
+                {search ? 'No matching entries.' : 'The root folder is empty.'}
+            </div>
+        );
+    }
+
     const visibleEntries = entries.filter(
         entry => matchesEntryFilter(entry, filter),
     );
@@ -259,7 +286,7 @@ export default function ExplorerPage({
         <div className="h-full overflow-auto p-4" onClick={event => {
             if (event.target === event.currentTarget) select(null);
         }}>
-            <div className="flex flex-wrap content-start gap-4" onClick={event => {
+            <div className={search ? 'flex flex-col gap-1' : 'flex flex-wrap content-start gap-4'} onClick={event => {
                 if (event.target === event.currentTarget) select(null);
             }}>
                 {id !== ROOT_ID && parentId && (

@@ -1,3 +1,4 @@
+import type { Profile } from "./users.ts";
 import { createRemoteJWKSet, customFetch, errors, jwtVerify } from "jose";
 import { config } from "./config.ts";
 
@@ -29,8 +30,7 @@ const JWKS = createRemoteJWKSet(
 
 export interface AuthenticatedUser {
     id: string;
-    username: string;
-    displayName: string;
+    profile?: Profile;
 }
 
 export async function authenticate(
@@ -48,21 +48,12 @@ export async function authenticate(
         throw new Error("Missing user identity");
     }
 
-    const username =
-        typeof payload.preferred_username === "string" &&
-        payload.preferred_username.trim()
-            ? payload.preferred_username
-            : payload.sub;
-
-    const displayName =
-        typeof payload.name === "string" &&
-        payload.name.trim()
-            ? payload.name
-            : username;
-
+    const name = (value: unknown) => typeof value === "string" && value.trim() &&
+        value.isWellFormed() && !value.includes("\0") ? value.trim() : null;
+    const human = typeof payload.azp === "string" && config.HUMAN_CLIENTS.has(payload.azp);
     return {
         id: payload.sub,
-        username,
-        displayName
+        profile: human ? { issuer: ISSUER, subject: payload.sub,
+            username: name(payload.preferred_username), displayName: name(payload.name) } : undefined
     };
 }

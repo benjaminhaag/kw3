@@ -1,3 +1,4 @@
+import { ExplorerLoading } from '@/components/Explorer/ExplorerLoading';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { Toaster } from 'sonner';
 import { useExplorerHost } from './useExplorerHost';
@@ -66,7 +67,7 @@ function ExplorerSessionView({
     }, []);
 
     if (loading) {
-        return <div className="p-4">Loading explorer...</div>;
+        return <ExplorerLoading />;
     }
 
     if (error) {
@@ -83,6 +84,8 @@ function ExplorerSessionView({
                 readOnly={session.readOnly}
                 refreshRevision={refreshRevision}
                 filter={session.filter}
+                search={session.search}
+                queryRevision={session.queryRevision}
                 onNavigate={onNavigate}
                 onEvent={onEvent}
             />

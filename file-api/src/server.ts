@@ -1,3 +1,5 @@
+import { searchRoutes } from "./search.ts";
+import { directoryRoutes } from "./users.ts";
 import { getMetadata, patchMetadata, rootMetadata } from "./metadataStore.ts";
 import { healthReporter, probeDatabase, probeStorage } from "./serviceHealth.ts";
 import { httpStatusFor, runProbe } from "./health.ts";
@@ -88,6 +90,8 @@ app.get('/health/details', async (_req, res) => {
     res.status(httpStatusFor(details.status)).json(details);
 });
 app.use(express.json({ limit: "50mb" }));
+directoryRoutes(app);
+searchRoutes(app);
 
 app.post("/write-locks", async (req, res) => {
     const { entryId, reason, seconds } = req.body ?? {};
@@ -720,7 +724,8 @@ const errorHandler: ErrorRequestHandler = (
         return;
     }
 
-    console.error(error);
+    if (_req.path.startsWith("/users/") || _req.path.startsWith("/search")) console.error("Invalid API request");
+    else console.error(error);
 
     res.sendStatus(
         error.status === 400 ? 400 :

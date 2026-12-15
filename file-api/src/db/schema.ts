@@ -138,3 +138,20 @@ export const metadataDate = pgTable("entry_metadata_date", {
     primaryKey({ columns: [table.entryId, table.key] }),
     index("entry_metadata_date_value_idx").on(table.key, table.value, table.entryId)
 ]);
+
+export const metadataStringSet = pgTable("entry_metadata_string_set", {
+    ...fieldColumns(),
+    value: text("value").array().notNull()
+}, table => [
+    primaryKey({ columns: [table.entryId, table.key] }),
+    check("entry_metadata_string_set_no_null", sql`array_position(${table.value}, NULL) IS NULL`)
+]);
+
+export const users = pgTable("users", {
+    id: uuid("id").defaultRandom().primaryKey(),
+    issuer: text("issuer").notNull(),
+    subject: text("subject").notNull(),
+    username: text("username"),
+    displayName: text("display_name"),
+    changedRevision: bigint("changed_revision", { mode: "bigint" }).notNull()
+}, table => [unique("users_identity_unique").on(table.issuer, table.subject)]);

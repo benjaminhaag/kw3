@@ -15,6 +15,7 @@ export function clearAccessToken(): void {
 export const ROOT_ID = '00000000-0000-0000-0000-000000000000';
 
 export interface EntryMetadata {
+  location?: { id: string; name: string }[];
   id: string;
   name: string;
   title: string | null;
@@ -176,6 +177,7 @@ export type MetadataField = FieldBase & (
     | { type: 'number'; default?: number; min?: number; max?: number }
     | { type: 'boolean'; default?: boolean }
     | { type: 'date'; default?: string }
+    | { type: 'stringSet'; valueProvider?: 'users'; default?: string[] }
 );
 
 export interface PublicFileTypeConfig {
@@ -191,4 +193,11 @@ export type FileTypeRegistry = Record<string, PublicFileTypeConfig>;
 
 export function getFileTypes(): Promise<FileTypeRegistry> {
     return request<FileTypeRegistry>('/file-types');
+}
+
+export function searchEntries(query: import('../protocol').ExplorerSearch, signal: AbortSignal) {
+    return request<{ entries: EntryMetadata[]; hasMore: boolean }>('/search', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(query), signal,
+    });
 }

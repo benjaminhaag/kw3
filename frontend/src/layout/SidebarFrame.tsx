@@ -120,8 +120,8 @@ export function SidebarFrame(props: SidebarFrameProps) {
     }
 
     const header = (
-        <div className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
-            <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{label}</h2>
+        <div className={`flex h-12 shrink-0 items-center gap-2 border-b px-3 ${side == "right" && "flex-row-reverse"}`}>
+            <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-center">{label}</h2>
             <Button
                 variant="ghost"
                 size="icon-sm"

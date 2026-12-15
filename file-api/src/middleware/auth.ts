@@ -1,3 +1,4 @@
+import { register } from "../users.ts";
 import type { RequestHandler } from "express";
 import { authenticate, isIdentityProviderUnavailable } from "../auth.ts";
 
@@ -26,5 +27,13 @@ export const requireAuth: RequestHandler = async (req, res, next) => {
         return;
     }
 
+    if (res.locals.user.profile) {
+        try {
+            await register(res.locals.user.profile);
+        } catch {
+            res.status(503).json({ code: "USER_REGISTRATION_UNAVAILABLE" });
+            return;
+        }
+    }
     next();
 };

@@ -20,7 +20,7 @@ if (!phase) {
     const directory = await mkdtemp(join(tmpdir(), "kw3-data-test-"));
     await admin.connect();
     try {
-        for (const step of ["source", "target", "partial", "metadata"]) {
+        for (const step of ["source", "target", "partial", "metadata", "search"]) {
             const name = `kw3_test_${randomUUID().replaceAll("-", "")}`;
             await admin.query(`CREATE DATABASE "${name}"`);
             try {
@@ -154,13 +154,23 @@ async function checkHttp(fileId) {
         }
         assert.equal((await call(`/files/${ROOT_ID}/backup`)).status, 401);
         assert.equal((await call(`/files/${ROOT_ID}/backup`, "invalid-token")).status, 401);
+        const scope = { mode: "workspace", directoryId: ROOT_ID };
+        const post = (path, body, token) => call(path, token, { method: "POST",
+            headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        for (const [path, body] of [["/search", { scope, text: "Docs" }],
+            ["/search/values", { scope, source: { kind: "tags" } }]]) {
+            assert.equal((await post(path, body)).status, 401);
+            assert.equal((await post(path, body, user)).status, 200);
+            assert.equal((await post(path, { ...body, offset: -1 }, user)).status, 400);
+            assert.equal((await post(path, { ...body, scope: { mode: "children", directoryId: randomUUID() } }, user)).status, 404);
+        }
         const registry = await call("/file-types", user);
         const types = await registry.json();
         assert.equal(types.cite.editor, process.env.SOURCE_EDITOR_URL);
         assert.equal(types.unknown.editor, null);
-        const [layout] = types.publication.metadataFields;
-        assert.equal(layout.default, "article");
-        assert.deepEqual(layout.options.map(o => o.value), ["article", "blog", "report", "book"]);
+        const [publicationType] = types.publication.metadataFields;
+        assert.equal(publicationType.default, "article");
+        assert.deepEqual(publicationType.options.map(o => o.value), ["article", "handout", "blog", "wiki", "report", "book"]);
         assert.deepEqual(types.drawio.exportFormats, ["svg"]);
         assert.doesNotMatch(JSON.stringify(types), /hideExtension|template|providerUrl/);
         const minimalHealth = await call("/health");
@@ -242,7 +252,7 @@ async function checkHttp(fileId) {
         assert.equal((await send(path + "/copy", { parentId: ROOT_ID, type: "block" })).status, 400);
         const metadata = path + "/metadata";
         const root = "/files/" + ROOT_ID + "/metadata";
-        const blank = { title: null, description: null, tags: [], metadata: {}, effectiveMetadata: {} };
+        const blank = { title: null, description: null, tags: [], metadata: {} };
         assert.deepEqual(await (await call(root, user)).json(), blank);
         assert.equal((await send(root, {}, "PATCH")).status, 403);
         assert.equal((await call(metadata)).status, 401);
@@ -260,9 +270,9 @@ async function checkHttp(fileId) {
         assert.equal((await patch({}, "W/" + match)).status, 400);
         assert.equal((await patch({}, match, "text/plain")).status, 415);
         assert.equal((await patch([])).status, 400);
-        const invalid = await patch({ title: "never", metadata: { layout: "book" } });
+        const invalid = await patch({ title: "never", metadata: { publicationType: "book" } });
         assert.equal(invalid.status, 422);
-        assert.equal((await invalid.json()).field, "metadata.layout");
+        assert.equal((await invalid.json()).field, "metadata.publicationType");
         const title = "z".repeat(90000);
         const result = await patch({ title, tags: ["A", "A"] });
         assert.equal(result.status, 200);
@@ -365,12 +375,12 @@ async function checkBackupTypes() {
     const archive = await snapshot(ROOT_ID);
     const manifest = JSON.parse(await zipMember(archive, "manifest.json"));
     const [entry] = JSON.parse(await zipMember(archive, "entries.json"));
-    assert.equal(manifest.formatVersion, 3);
+    assert.equal(manifest.formatVersion, 4);
     assert.equal(entry.name, "Source.block");
     assert.equal(entry.type, "cite");
     const old = JSON.parse(Buffer.from(manifest.toCursor, "base64url"));
-    assert.equal(old.v, 3);
-    old.v = 2;
+    assert.equal(old.v, 4);
+    old.v = 3;
     await assert.rejects(snapshot(ROOT_ID, Buffer.from(JSON.stringify(old)).toString("base64url")),
         { message: "INVALID_BACKUP_CURSOR" });
     const state = async () => (await db.execute(sql`
@@ -378,11 +388,12 @@ async function checkBackupTypes() {
             (SELECT count(*) FROM write_locks) AS locks FROM change_state
     `)).rows;
     const before = await state();
-    for (const [formatVersion, type, status] of [[1, "file", 400], [2, "cite", 400], [3, "file", 400],
-        [3, "bogus", 400], [3, "directory", 400], [3, "drawio", 409]]) {
+    for (const [formatVersion, type, status] of [[1, "file", 400], [2, "cite", 400], [3, "cite", 400], [4, "file", 400],
+        [4, "bogus", 400], [4, "directory", 400], [4, "drawio", 409]]) {
         const zip = new ZipFile();
         zip.addBuffer(Buffer.from(JSON.stringify({ ...manifest, formatVersion })), "manifest.json");
         zip.addBuffer(Buffer.from(JSON.stringify([{ ...entry, type }])), "entries.json");
+        zip.addBuffer(await zipMember(archive, "users.json"), "users.json");
         zip.addBuffer(sourceDraft, entry.contentPath);
         const output = buffer(zip.outputStream);
         zip.end();
@@ -441,7 +452,9 @@ async function checkCollaborativeTypes(parentId) {
 try {
     if (phase === "source") await checkLegacyMigration();
     else await migrate(db, { migrationsFolder: "./drizzle" });
-    if (phase === "metadata") {
+    if (phase === "search") {
+        await (await import("./search.mjs")).testSearch();
+    } else if (phase === "metadata") {
         const { testMetadata } = await import("./metadata.mjs");
         await testMetadata({ snapshot, zipMember, cursor, signal });
     } else if (phase === "source") {

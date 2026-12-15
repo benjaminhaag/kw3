@@ -239,14 +239,70 @@ Deploy the File API, clients and backup scripts together after a consistent
 offline backup of PostgreSQL and the file volume. Drizzle migration
 `0006_entry_metadata` preserves the existing entries, timestamps, journal
 revisions and blobs. It initializes empty metadata and replaces the backup
-lineage. Create a **new v3 full backup per scope** before resuming incremental
+lineage. Create a **new v4 full backup per scope** before resuming incremental
 jobs. See [the upgrade instructions](backup/README.md).
 
 Every JSON entry descriptor includes nullable `title`. Use the separate
 [metadata endpoints](file-api/METADATA.md) for descriptions, tags and typed
-fields. A publication resolves `layout` to `article` until explicitly set.
-Layouts do not change rendering. Citation keys and internal link text are
-independent of these attributes.
+fields. The File API saves configured defaults in the creation transaction.
+Every required field needs a valid default. New publications store
+`publicationType` as `article`. Changing a default affects future creations only.
+Copies and restores preserve stored values, including absent optional fields.
+The registry offers Article, Handout, Blog, Wiki, Report and Book by default.
+Administrators can replace these choices. Publication Type describes the intended
+use only and has no publishing or rendering effects.
+Citation keys and internal link text are independent of these attributes.
+
+## Local directory and block authors
+
+Migration `0007_metadata_string_set` adds storage for unordered sets of strings.
+Migration `0008_users` adds a local directory owned by the File API. Users become
+selectable after their first successfully authenticated File API request from
+a configured human client. No external account list is imported.
+
+Compose passes `FILE_API_OIDC_HUMAN_CLIENTS` to the File API as
+`OIDC_HUMAN_CLIENTS`. It defaults to `FRONTEND_OIDC_CLIENT_ID` in Compose.
+Use a comma-separated list of exact client IDs. An empty list disables
+registration and directory access. Standalone deployments must set it explicitly.
+Only include clients exclusively used for human sign-in with service accounts
+disabled. A verified `azp` identifies a client and cannot prove that the caller
+is human. Configure the provider to supply `azp`, `preferred_username` and
+`name` in access tokens. Use non-email profile names.
+
+The File API verifies tokens before using claims. The verified issuer and
+subject identify one persistent internal UUID. A changed name updates the
+profile on the next request without rewriting documents. Missing claims preserve
+known values. Logout, external account deletion and account suspension do not
+remove directory entries. Directory membership grants no access. Matching names
+never merge accounts. There is no background sync or local login.
+
+The optional **Authors** field on blocks uses this registry definition.
+
+```json
+{"key":"authors","label":"Authors","type":"stringSet","valueProvider":"users","required":false}
+```
+
+Search by display name or username in Properties. Use the arrow keys and Enter
+to toggle a result, or click it. Escape closes the list. Remove chips individually
+or unset the whole field. Removing the last chip leaves an empty set. Save and
+Discard apply to the entire draft. Unknown references remain visible until
+removed. A failed lookup can be retried without losing the selection.
+The current user is never added automatically. Publications do not aggregate authors.
+Other registered types may use the same provider. Omitting it keeps free-text input.
+
+See [directory API](file-api/METADATA.md#user-directory) and
+[archive privacy and restore](backup/README.md#format-4). Use a new format 4
+full backup for every scope before resuming incremental backups.
+
+## Workspace search
+
+On the main Explorer page, search by name, title or description, or open
+Filters to select types, tags and registry fields. Search covers persisted
+metadata only. Choose the entire workspace (default), descendants of the
+starting directory or just its children. A scope alone leaves browsing active.
+Clear all returns to the starting directory. See the [search contract and
+navigation guide](file-api/SEARCH.md) for filter rules, pagination, history,
+iframe messages and database plans.
 
 ## Explorer selection and navigation
 
@@ -263,7 +319,8 @@ move focus. Enter or Space activate the focused entry like a click.
 
 Folders always open in the current Explorer. The up button, browser history
 and host navigation change directories without opening a file. A directory
-change or a new iframe session starts with no selection. Refresh, reorder
+change or a new browsing iframe session starts with no selection. In search,
+the host restores a still-visible selection after iframe initialization. Refresh, reorder
 and rename keep a visible selection by UUID. Changing the theme or renewing
 a token leaves it intact. Losing access (403/404), moving out, deleting or
 filtering out the entry clears it. During loading or a temporary failure
@@ -284,7 +341,9 @@ shape. Messages express intent only. File API permissions still apply.
   navigation and refresh actions remain available.
 - `{ event: 'select', directoryId, entry }` carries `{ id, type }` or null.
   `{ event: 'open', directoryId, entry }` always carries an entry and can
-  include `newTab: true` for files. Modified activation emits both in order.
+  include `newTab: true` for files. Pickers emit both in order on modified
+  activation. For a new tab the main Explorer sends only open so that the host
+  can retain an unsaved selection in the original tab.
 - `listingStatus` carries `directoryId` and `status` (loading, ready or error).
   The up button sends `directoryChanged` with `previousDirectoryId` and
   `directoryId`. The host commits navigation and sends `navigate` back.
@@ -343,11 +402,12 @@ changes keep the draft and never save.
 
 **Fields.** Tags are trimmed, nonempty, case-sensitive, deduplicated and
 ordered by UTF-8 bytes, like the server. Whitespace-only titles and
-descriptions are stored as null. A typed field is either explicit or uses its
-default, shown as such. Choosing a value equal to the default stores it
-explicitly. The reset button removes the explicit value (null in the PATCH),
-except for required fields without a default. Empty text in a free-form field
-means "no explicit value". Numbers keep invalid text locally and must be finite.
+descriptions are stored as null. The sidebar shows stored values. Select options appear once each.
+The suffix `(Default)` marks the current creation default. Choosing it or using
+Reset puts that value in the draft. Save writes the changes and Discard cancels
+them. Required fields must keep a valid value. Optional fields can be cleared
+even if they have a default. They stay unset until assigned again.
+Numbers keep invalid text locally and must be finite.
 Dates are calendar days without time zone. Unsupported field types and unknown
 stored keys are listed read-only and never sent.
 

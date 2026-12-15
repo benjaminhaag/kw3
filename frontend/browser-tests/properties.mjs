@@ -21,6 +21,8 @@ const registry = {
     block: {
         label: 'Block', icon: 'file-text', editor: origin + '/fake-editor', exportFormats: [],
         metadataFields: [
+            { key: 'authors', type: 'stringSet', label: 'Authors', valueProvider: 'users', required: false },
+            { key: 'keywords', type: 'stringSet', label: 'Keywords', required: false },
             { key: 'pages', type: 'number', label: 'Pages', min: 0 },
             { key: 'draft', type: 'boolean', label: 'Draft', default: true, description: 'Not yet final.' },
             { key: 'due', type: 'date', label: 'Due' },
@@ -31,8 +33,8 @@ const registry = {
     publication: {
         label: 'Publication', icon: 'library', editor: origin + '/fake-editor', exportFormats: [],
         metadataFields: [{
-            key: 'layout', type: 'select', label: 'Layout', required: true, default: 'article',
-            options: [['article', 'Article'], ['blog', 'Blog'], ['report', 'Report'], ['book', 'Book']]
+            key: 'publicationType', type: 'select', label: 'Publication Type', required: true, default: 'article',
+            options: [['article', 'Article'], ['handout', 'Handout'], ['blog', 'Blog'], ['wiki', 'Wiki'], ['report', 'Report'], ['book', 'Book']]
                 .map(([value, label]) => ({ value, label })),
         }],
     },
@@ -43,7 +45,9 @@ const now = new Date('2026-12-01T10:00:00Z').toISOString();
 const entry = (name, type, extra = {}) => ({
     id: randomUUID(), parentId: root, name, type, title: null, modifiedDate: now,
     ...(type === 'directory' ? {} : { size: 2048 }),
-    meta: { title: null, description: null, tags: [], metadata: {} }, revision: randomUUID(), ...extra,
+    meta: { title: null, description: null, tags: [], metadata: Object.fromEntries(
+        (registry[type]?.metadataFields ?? []).filter(f => f.default !== undefined).map(f => [f.key, f.default]),
+    ) }, revision: randomUUID(), ...extra,
 });
 const pub = entry('Pub', 'publication');
 const notes = entry('Notes', 'block');
@@ -53,15 +57,6 @@ const folder = entry('Folder', 'directory');
 const store = new Map([pub, notes, other, slow, folder].map(item => [item.id, item]));
 
 const etag = item => '"' + createHash('sha256').update(item.id + item.revision).digest('hex') + '"';
-const fieldsOf = type => registry[type]?.metadataFields ?? [];
-function representation(item) {
-    const effective = {};
-    for (const field of fieldsOf(item.type)) {
-        const value = item.meta.metadata[field.key] ?? field.default;
-        if (value !== undefined) effective[field.key] = value;
-    }
-    return { ...item.meta, effectiveMetadata: effective };
-}
 const utf8 = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b));
 function applyServerPatch(item, body) {
     const plain = value => value === null || !value.trim() ? null : value;
@@ -82,6 +77,14 @@ function applyServerPatch(item, body) {
 }
 const descriptor = ({ meta: _meta, revision: _revision, ...rest }) => ({ ...rest, title: rest.title ?? null });
 
+const people = ['alice', 'bob'].map(username => ({ id: randomUUID(), displayName: 'Alex Doe', username }));
+let failLookup = false;
+let lookups = 0;
+const searches = [];
+const operations = [];
+const elsewhere = { id: randomUUID(), name: "Elsewhere" };
+let excluded = false;
+let lastPage = true;
 const patches = [];
 let patchMode = 'ok';
 let patchDelay = 0;
@@ -114,6 +117,34 @@ try {
         const request = route.request();
         const path = new URL(request.url()).pathname.replace(/^\/api\/files/, '');
         const json = (status, body, headers = {}) => route.fulfill({ status, json: body, headers });
+        if (path === '/users/search') {
+            const { query } = request.postDataJSON();
+            if (query === 'offline') return json(503, {});
+            if (query === 'slow') await new Promise(resolve => setTimeout(resolve, 600));
+            return json(200, { users: people.filter(p => p.username.includes(query)), hasMore: false });
+        }
+        if (path === '/users/resolve') {
+            lookups++;
+            if (failLookup) return json(503, {});
+            const { ids } = request.postDataJSON();
+            return json(200, { users: people.filter(p => ids.includes(p.id)),
+                missingIds: ids.filter(id => !people.some(p => p.id === id)) });
+        }
+        if (path === '/search/values') return json(200, { values: ['Demo'], hasMore: false });
+        if (path === '/search') {
+            assert.notEqual(request.frame(), page.mainFrame());
+            const q = request.postDataJSON();
+            searches.push(q);
+            if (q.text === 'error') return json(500, {});
+            if (q.text === 'old') await new Promise(resolve => setTimeout(resolve, 900));
+            const matches = q.text === 'old' ? [other] : q.text === 'empty' ? [] :
+                q.offset ? (lastPage ? [other] : []) : excluded ? [folder] : [folder, notes];
+            const parent = q.text === "operations" ? elsewhere : folder;
+            return json(200, { entries: matches.map(item => ({ ...descriptor(item),
+                parentId: item === notes ? parent.id : root,
+                location: item === notes ? [{ id: parent.id, name: parent.name }] : [] })),
+                hasMore: !q.offset && lastPage });
+        }
         if (path === '/file-types') return json(200, registry);
         const children = /^\/files\/([^/]+)\/children$/.exec(path);
         if (children) {
@@ -125,13 +156,13 @@ try {
             if (request.method() === 'GET') {
                 if (id === slow.id && slowGate) await slowGate;
                 if (id === root) {
-                    return json(200, { title: null, description: null, tags: [], metadata: {}, effectiveMetadata: {} },
+                    return json(200, { title: null, description: null, tags: [], metadata: {} },
                         { ETag: '"' + 'f'.repeat(64) + '"' });
                 }
                 const item = store.get(id);
                 if (!item) return json(404, { code: 'ENTRY_NOT_FOUND' });
                 try {
-                    return await json(200, representation(item), { ETag: etag(item), 'Cache-Control': 'no-store' });
+                    return await json(200, item.meta, { ETag: etag(item), 'Cache-Control': 'no-store' });
                 } catch {
                     return undefined; // The page aborted a superseded request.
                 }
@@ -150,7 +181,11 @@ try {
             if (patchMode === 'invalid') return json(422, { code: 'INVALID_METADATA_VALUE', field: 'title' });
             applyServerPatch(item, body);
             if (patchMode === 'lost') return route.abort('failed');
-            return json(200, representation(item), { ETag: etag(item) });
+            return json(200, item.meta, { ETag: etag(item) });
+        }
+        if (path === '/files' || (path === '/files/' + notes.id && request.method() !== 'GET')) {
+            operations.push([request.method(), path, request.postDataJSON()]);
+            return request.method() === 'DELETE' ? route.fulfill({ status: 204 }) : json(200, descriptor(notes));
         }
         const file = /^\/files\/([^/]+)$/.exec(path);
         if (file) {
@@ -190,14 +225,173 @@ try {
     assert.equal(await title.count(), 0);
     assert.equal(await status.count(), 0);
 
+    const search = page.getByRole('searchbox', { name: 'Search workspace' });
+    const scope = page.getByLabel('Search scope');
+    const next = page.getByRole('button', { name: 'Next results' });
+    const refresh = page.getByRole('button', { name: 'Refresh entries' });
+    const clear = page.getByRole('button', { name: 'Clear all', exact: true });
+    await scope.selectOption('children');
+    await settle();
+    assert.equal(searches.length, 0);
+    await search.fill('old');
+    await page.waitForTimeout(500);
+    await search.fill('match');
+    await explorer.getByText(/Block · \/Folder/).waitFor();
+    await page.waitForTimeout(750);
+    assert.equal(searches.at(-1).scope.mode, 'children');
+    assert.equal(await row('Other').count(), 0);
+    assert.equal(page.url(), origin + '/files');
+    await row('Notes').click();
+    await uuid(notes.id).waitFor();
+    await title.fill('Draft in results');
+    await search.fill('cancel');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await settle();
+    assert.equal(await search.inputValue(), 'match');
+    assert.equal(await title.inputValue(), 'Draft in results');
+    assert.equal(await pressed('Notes'), true);
+    await next.click();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    assert.equal(await pressed('Notes'), true);
+    excluded = true;
+    await refresh.click();
+    await sidebar.getByText(/no longer in these results/).waitFor();
+    assert.equal(await title.inputValue(), 'Draft in results');
+    await save.click();
+    await uuid(root).waitFor();
+    assert.equal(notes.meta.title, 'Draft in results');
+    excluded = false;
+    await refresh.click();
+    await row('Notes').waitFor();
+    await next.click();
+    await row('Other').waitFor();
+    assert.equal(searches.at(-1).offset, 50);
+    lastPage = false;
+    await refresh.click();
+    await row('Notes').waitFor();
+    assert.equal(searches.at(-1).offset, 0);
+    await row('Notes').click();
+    await row('Notes').press('Enter');
+    await page.waitForURL(origin + '/editor/' + notes.id);
+    await uuid(notes.id).waitFor();
+    await page.evaluate(() => { window.editorLeaveStatus = 'saved'; });
+    await page.goBack();
+    await row('Notes').waitFor();
+    await uuid(notes.id).waitFor();
+    assert.equal(await pressed('Notes'), true);
+    assert.equal(await search.inputValue(), 'match');
+    await row('Folder').click();
+    await row('Folder').click();
+    await page.waitForURL(origin + '/files/' + folder.id);
+    await explorer.getByText('..', { exact: true }).waitFor();
+    assert.equal(await search.inputValue(), '');
+    await page.goBack();
+    await row('Notes').waitFor();
+    assert.equal(await search.inputValue(), 'match');
+    await page.goForward();
+    await page.waitForURL(origin + '/files/' + folder.id);
+    await explorer.getByText('..', { exact: true }).waitFor();
+    await page.goBack();
+    await row('Notes').waitFor();
+    await search.fill('empty');
+    await explorer.getByText('No matching entries.').waitFor();
+    await search.fill('error');
+    await explorer.getByText(/HTTP 500/).waitFor();
+    await clear.click();
+    await row('Pub').waitFor();
+    await page.getByRole('button', { name: 'Filters', exact: true }).click();
+    const choose = page.getByLabel('Choose filter');
+    await page.setViewportSize({ width: 420, height: 720 });
+    await choose.selectOption({ label: 'Authors' });
+    const userFilter = page.locator('#filter-users');
+    await userFilter.click();
+    await page.getByRole('option', { name: /alice/ }).waitFor();
+    await userFilter.press('Enter');
+    await explorer.getByText(/Block · \/Folder/).waitFor();
+    assert.deepEqual(searches.at(-1).fields, [{ type: 'block', key: 'authors', values: [people[0].id] }]);
+    await userFilter.press('Escape');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByRole('button', { name: 'Change theme' }).click();
+    await page.getByRole('menuitem', { name: 'Dark' }).click();
+    await clear.click();
+    await row('Pub').waitFor();
+    await page.getByRole('button', { name: 'Filters', exact: true }).click();
+    await choose.selectOption('tags');
+    await page.getByLabel('Demo', { exact: true }).check();
+    await row('Notes').waitFor();
+    assert.deepEqual(searches.at(-1).tags, ['Demo']);
+    await choose.selectOption({ label: 'Publication Type' });
+    await page.getByLabel('Book', { exact: true }).check();
+    await settle();
+    assert.equal(searches.at(-1).fields[0].key, 'publicationType');
+    assert.equal(await choose.locator('option').filter({ hasText: 'Authors' }).isDisabled(), true);
+    await choose.selectOption('types');
+    await page.getByLabel('Block', { exact: true }).first().check();
+    await page.getByRole('alert').filter({ hasText: 'exclude' }).waitFor();
+    await page.getByRole('button', { name: 'Remove Block', exact: true }).click();
+    await clear.click();
+    await row('Pub').waitFor();
+    await search.fill('match');
+    await explorer.getByText(/Block · \/Folder/).waitFor();
+    await search.fill('operations');
+    await explorer.getByText(/Block · \/Elsewhere/).waitFor();
+    await row('Notes').click();
+    await uuid(notes.id).waitFor();
+    await page.evaluate(({root, folder}) => {
+        for (const event of ['listingStatus', 'select', 'open']) {
+            dispatchEvent(new MessageEvent('message', {
+                origin: location.origin, source: document.querySelector('iframe[title="File explorer"]').contentWindow,
+                data: { event, directoryId: root, queryRevision: 1, status: 'error', entry: folder },
+            }));
+        }
+    }, { root, folder: { id: folder.id, type: 'directory' } });
+    await settle();
+    assert.equal(await uuid(notes.id).isVisible(), true);
+    const refreshed = async action => {
+        await Promise.all([page.waitForResponse(r => r.url().endsWith('/api/files/search')), action()]);
+        await explorer.getByText(/Block · \/Elsewhere/).waitFor();
+        assert.equal(searches.at(-1).text, 'operations');
+    };
+    await refreshed(() => page.evaluate(() =>
+        document.querySelector('iframe[title="File explorer"]').contentWindow.location.reload()));
+    await explorer.locator('button[aria-pressed=true]').filter({hasText:'Notes'}).waitFor();
+    await row('Notes').click({ button: 'right' });
+    await explorer.getByRole('menuitem', { name: 'Rename' }).click();
+    await explorer.getByLabel('Name', { exact: true }).fill('Renamed');
+    await refreshed(() => explorer.getByRole('button', { name: 'Rename', exact: true }).click());
+    await refreshed(() => row('Notes').dragTo(row('Folder')));
+    await row('Notes').click({ button: 'right' });
+    await explorer.getByRole('menuitem', { name: 'Delete' }).click();
+    await refreshed(() => explorer.getByRole('button', { name: 'Delete', exact: true }).click());
+    await page.getByRole('button', { name: 'New in Workspace root' }).click();
+    await page.getByRole('menuitem', { name: 'Folder' }).click();
+    await page.getByLabel('Name', { exact: true }).fill('Created');
+    await refreshed(() => page.getByRole('button', { name: 'Create', exact: true }).click());
+    assert.deepEqual(operations, [
+        ['PATCH', '/files/' + notes.id, { name: 'Renamed' }],
+        ['PATCH', '/files/' + notes.id, { parentId: folder.id }],
+        ['DELETE', '/files/' + notes.id, null],
+        ['POST', '/files', { name: 'Created', type: 'directory', parentId: root }],
+    ]);
+    await page.reload();
+    await row('Pub').waitFor();
+    assert.equal(await search.inputValue(), '');
+    await page.getByRole('button', { name: 'Change theme' }).click();
+    await page.getByRole('menuitem', { name: 'Light' }).click();
+    notes.meta.title = null;
+    notes.title = null;
+    patches.length = 0;
+    console.log('Search transitions, guards, stale results, paging, filters and history passed.');
+
     // Explorer selection: technical information and registry fields.
     await row('Pub').click();
     await uuid(pub.id).waitFor();
     await sidebar.getByText('Publication (publication)').waitFor();
-    const layout = sidebar.getByRole('combobox', { name: /^Layout/ });
-    assert.equal(await layout.inputValue(), '');
-    assert.equal(await layout.locator('option').first().textContent(), 'Default (Article)');
-    await sidebar.getByText('Uses the default: Article').waitFor();
+    const publicationType = sidebar.getByRole('combobox', { name: /^Publication Type/ });
+    assert.equal(await publicationType.inputValue(), 'article');
+    assert.deepEqual(await publicationType.locator('option').allTextContents(),
+        ['Article (Default)', 'Handout', 'Blog', 'Wiki', 'Report', 'Book']);
     assert.equal(await save.isDisabled(), true);
     assert.equal(await discard.isDisabled(), true);
 
@@ -226,7 +420,9 @@ try {
     await title.fill('');
     await status.getByText('No unsaved changes.').waitFor();
     await title.fill('Draft title');
+    await publicationType.selectOption('wiki');
     await discard.click();
+    assert.equal(await publicationType.inputValue(), 'article');
     assert.equal(await title.inputValue(), '');
     assert.equal(patches.length, 0);
 
@@ -242,8 +438,7 @@ try {
     await sidebar.getByRole('button', { name: 'Add', exact: true }).click();
     await sidebar.getByText('A tag cannot be empty.').waitFor();
     assert.deepEqual(await tagList.locator('li').allTextContents(), ['KW3', 'Methods', 'é']);
-    await layout.selectOption('article');
-    await sidebar.getByText('Explicit', { exact: true }).waitFor();
+    await publicationType.selectOption('book');
     patchDelay = 300;
     await save.dblclick();
     await status.getByText('Saved.').waitFor();
@@ -251,7 +446,7 @@ try {
     assert.equal(patches.length, 1, 'duplicate submissions are prevented');
     assert.deepEqual(patches[0], {
         id: pub.id, ifMatch: before, type: 'application/json',
-        body: { title: 'Workshop', tags: ['KW3', 'Methods', 'é'], metadata: { layout: 'article' } },
+        body: { title: 'Workshop', tags: ['KW3', 'Methods', 'é'], metadata: { publicationType: 'book' } },
     });
     assert.equal(await save.isDisabled(), true);
     assert.ok(!await page.evaluate(() => {
@@ -260,11 +455,13 @@ try {
         return event.defaultPrevented;
     }));
 
-    // Reset to default sends null for the key only.
-    await sidebar.getByRole('button', { name: 'Reset Layout to default' }).click();
+    // Reset edits the draft until Save.
+    await sidebar.getByRole('button', { name: 'Reset Publication Type to default' }).click();
+    assert.equal(await publicationType.inputValue(), 'article');
+    assert.equal(patches.length, 1);
     await save.click();
     await status.getByText('Saved.').waitFor();
-    assert.deepEqual(patches.at(-1).body, { metadata: { layout: null } });
+    assert.deepEqual(patches.at(-1).body, { metadata: { publicationType: 'article' } });
     assert.notEqual(patches.at(-1).ifMatch, before, 'the PATCH response ETag is the new baseline');
 
     // Registry field types: number text, zero, false, date, unsupported type.
@@ -283,6 +480,79 @@ try {
     await status.getByText('Saved.').waitFor();
     assert.deepEqual(patches.at(-1).body, { metadata: { pages: 0, draft: false, due: '2024-02-29' } });
     assert.deepEqual(notes.meta.metadata, { pages: 0, draft: false, due: '2024-02-29' });
+
+    const keywords = sidebar.locator('[data-field="keywords"]');
+    const author = keywords.getByRole('textbox', { name: 'Keywords' });
+    await keywords.getByText('Not set').waitFor();
+    for (const name of [' Bob ', 'Alice', 'Alice']) {
+        await author.fill(name);
+        await author.press('Enter');
+    }
+    assert.deepEqual(await keywords.locator('li').allTextContents(), ['Alice', 'Bob']);
+    assert.equal(notes.meta.metadata.keywords, undefined);
+    await discard.click();
+    await keywords.getByText('Not set').waitFor();
+    await author.fill(' Alice ');
+    await keywords.getByRole('button', { name: 'Add Keywords' }).click();
+    await save.click();
+    await status.getByText('Saved.').waitFor();
+    assert.deepEqual(notes.meta.metadata.keywords, ['Alice']);
+    await keywords.getByRole('button', { name: 'Remove Keywords Alice' }).click();
+    await keywords.getByText('Empty set').waitFor();
+    await save.click();
+    await status.getByText('Saved.').waitFor();
+    assert.deepEqual(notes.meta.metadata.keywords, []);
+    await keywords.getByRole('button', { name: 'Unset Keywords' }).click();
+    await save.click();
+    await status.getByText('Saved.').waitFor();
+    assert.deepEqual(patches.at(-1).body, { metadata: { keywords: null } });
+
+    const authors = sidebar.locator('[data-field="authors"]');
+    const picker = authors.getByRole('combobox');
+    await picker.click();
+    await authors.getByRole('option', { name: /alice/ }).waitFor();
+    await picker.press('ArrowDown');
+    await picker.press('Enter');
+    await authors.getByRole('option', { name: /alice/ }).click();
+    await picker.press('Escape');
+    assert.equal(await authors.getByRole('button', { name: /^Remove/ }).count(), 2);
+    assert.equal(notes.meta.metadata.authors, undefined);
+    await discard.click();
+    await authors.getByText('Not set').waitFor();
+    await picker.fill('offline');
+    await authors.getByText('Search failed. Retry').waitFor();
+    await picker.fill('missing');
+    await authors.getByText('No users found.').waitFor();
+    await picker.fill('slow');
+    await page.waitForTimeout(280);
+    await picker.fill('ali');
+    await authors.getByRole('option', { name: /alice/ }).waitFor();
+    await page.waitForTimeout(500);
+    await picker.press('Enter');
+    await picker.press('Escape');
+    await save.click();
+    await status.getByText('Saved.').waitFor();
+    assert.deepEqual(notes.meta.metadata.authors, [people[0].id]);
+    const unresolved = randomUUID();
+    notes.meta.metadata.authors.push(unresolved);
+    failLookup = true;
+    await page.reload();
+    await row('Notes').click();
+    await uuid(notes.id).waitFor();
+    await authors.getByText('Retry user lookup').waitFor();
+    failLookup = false;
+    await authors.getByText('Retry user lookup').click();
+    await authors.getByText(/Unknown user/).waitFor();
+    await authors.getByText(/Alex Doe/).waitFor();
+    const resolved = lookups;
+    await title.fill('Still selected');
+    await page.waitForTimeout(250);
+    assert.equal(lookups, resolved);
+    await discard.click();
+    await authors.getByRole('button', { name: /Remove Unknown/ }).click();
+    await save.click();
+    await status.getByText('Saved.').waitFor();
+    assert.deepEqual(notes.meta.metadata.authors, [people[0].id]);
 
     // Long values do not overflow horizontally.
     await sidebar.getByPlaceholder('Add a tag').fill('x'.repeat(400));
@@ -494,7 +764,7 @@ try {
     await row('Folder').click();
     await uuid(folder.id).waitFor();
     await sidebar.getByText('Folder (directory)').waitFor();
-    assert.equal(await sidebar.getByRole('combobox', { name: /^Layout/ }).count(), 0);
+    assert.equal(await sidebar.getByRole('combobox', { name: /^Publication Type/ }).count(), 0);
 
     // Preferences persist; collapse and resize never save.
     const separator = page.getByRole('separator', { name: 'Resize properties sidebar' });
@@ -502,6 +772,7 @@ try {
     await separator.press('ArrowLeft');
     assert.equal(Number(await separator.getAttribute('aria-valuenow')), width + 16);
     await sidebar.getByRole('button', { name: 'Hide properties' }).click();
+    registry.publication.metadataFields[0].default = 'wiki';
     await page.reload();
     await row('Pub').waitFor();
     assert.equal(await title.count(), 0);
@@ -516,6 +787,9 @@ try {
     // selection and the stored desktop layout survive.
     await row('Pub').click();
     await uuid(pub.id).waitFor();
+    assert.equal(await publicationType.inputValue(), 'article');
+    assert.deepEqual(await publicationType.locator('option').allTextContents(),
+        ['Article', 'Handout', 'Blog', 'Wiki (Default)', 'Report', 'Book']);
     await title.fill('Narrow draft');
     const preferences = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage)
         .filter(([key]) => key.includes('Sidebar'))));

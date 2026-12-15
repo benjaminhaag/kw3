@@ -2,7 +2,7 @@ import { createReadStream } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import { ArchiveError } from "./archiveSnapshot.ts";
-import { empty, MetadataError, resolve, type ExplicitMetadata } from "./metadataModel.ts";
+import { empty, MetadataError, resolve, type Metadata } from "./metadataModel.ts";
 import { fieldsFor } from "./metadataStore.ts";
 
 const invalid = () => new ArchiveError(400, "INVALID_BACKUP_ARCHIVE");
@@ -52,18 +52,18 @@ export async function* entryObjects(path: string, signal: AbortSignal) {
     if (depth || state !== "end") throw invalid();
 }
 
-export async function stageMetadata(path: string, data: ExplicitMetadata) {
+export async function stageMetadata(path: string, data: Metadata) {
     const { title, description, tags, metadata } = data;
     if (title === null && description === null && !tags.length && !Object.keys(metadata).length) return;
     await writeFile(path, JSON.stringify({ title, description, tags, metadata }), { flag: "wx", mode: 0o600 });
     return path;
 }
 
-export async function loadMetadata(path: string | undefined, signal: AbortSignal): Promise<ExplicitMetadata> {
+export async function loadMetadata(path: string | undefined, signal: AbortSignal): Promise<Metadata> {
     return path ? JSON.parse(await readFile(path, { signal, encoding: "utf8" })) : empty;
 }
 
-export function validateArchiveMetadata(type: string, input: ExplicitMetadata) {
+export function validateArchiveMetadata(type: string, input: Metadata) {
     try {
         const { title, description, tags, metadata } = resolve(fieldsFor(type), empty, input);
         if (!isDeepStrictEqual(input, { title, description, tags, metadata })) throw invalid();

@@ -166,6 +166,7 @@ export type MetadataField = FieldBase & (
     | { type: 'number'; default?: number; min?: number; max?: number }
     | { type: 'boolean'; default?: boolean }
     | { type: 'date'; default?: string }
+    | { type: 'stringSet'; valueProvider?: 'users'; default?: string[] }
 );
 
 export interface PublicFileTypeConfig {
@@ -183,14 +184,13 @@ export function getFileTypes(): Promise<FileTypeRegistry> {
     return request<FileTypeRegistry>('/file-types');
 }
 
-export type MetadataValue = string | number | boolean;
+export type MetadataValue = string | number | boolean | string[];
 
 export interface MetadataDocument {
     title: string | null;
     description: string | null;
     tags: string[];
     metadata: Record<string, MetadataValue>;
-    effectiveMetadata: Record<string, MetadataValue>;
 }
 
 export interface MetadataPatch {
@@ -221,7 +221,8 @@ export class MetadataRequestError extends Error {
 
 function metadataValues(value: unknown): value is Record<string, MetadataValue> {
     return !!value && typeof value === 'object' && !Array.isArray(value) &&
-        Object.values(value).every(item => ['string', 'number', 'boolean'].includes(typeof item));
+        Object.values(value).every(item => ['string', 'number', 'boolean'].includes(typeof item) ||
+            (Array.isArray(item) && item.every(value => typeof value === 'string')));
 }
 
 function isMetadataDocument(value: unknown): value is MetadataDocument {
@@ -230,7 +231,7 @@ function isMetadataDocument(value: unknown): value is MetadataDocument {
     return (data.title === null || typeof data.title === 'string') &&
         (data.description === null || typeof data.description === 'string') &&
         Array.isArray(data.tags) && data.tags.every(tag => typeof tag === 'string') &&
-        metadataValues(data.metadata) && metadataValues(data.effectiveMetadata);
+        metadataValues(data.metadata);
 }
 
 function strongValidator(response: Response): string | null {
@@ -275,5 +276,34 @@ export function patchEntryMetadata(
         headers: { 'Content-Type': 'application/json', 'If-Match': etag },
         body: JSON.stringify(patch),
         signal,
+    });
+}
+
+export interface DirectoryUser {
+    id: string;
+    username: string | null;
+    displayName: string;
+}
+
+export function searchUsers(query: string, offset: number, signal: AbortSignal) {
+    return request<{ users: DirectoryUser[]; hasMore: boolean }>('/users/search', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query, offset, limit: 25 }), signal,
+    });
+}
+
+export function resolveUsers(ids: string[], signal: AbortSignal) {
+    return request<{ users: DirectoryUser[]; missingIds: string[] }>('/users/resolve', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids }), signal,
+    });
+}
+
+export type ValueSource = { kind: 'tags' } | { kind: 'field'; type: string; key: string };
+export function searchValues(scope: import('@/components/ExplorerHost/protocol').ExplorerSearch['scope'],
+    source: ValueSource, query: string, offset: number, signal: AbortSignal) {
+    return request<{ values: string[]; hasMore: boolean }>('/search/values', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scope, source, query, offset }), signal,
     });
 }

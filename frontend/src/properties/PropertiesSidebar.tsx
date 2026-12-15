@@ -1,3 +1,4 @@
+import { UserSetInput } from './UserSetInput';
 import { useId, useState, type ReactNode } from 'react';
 import { RotateCcw, X } from 'lucide-react';
 import { cn } from 'cn';
@@ -8,11 +9,12 @@ import { getFileType } from '@/lib/fileTypes';
 import { useProperties, type SessionView } from './context';
 import {
     addTag,
-    canReset,
+    inputFor,
     describeValue,
     parseField,
     plainText,
     removeTag,
+    sameValue,
     type Draft,
     type FieldDraft,
 } from './metadataModel';
@@ -147,14 +149,14 @@ function Notice({ tone = 'info', children }: { tone?: 'info' | 'warning' | 'erro
 }
 
 function Notices({ view }: { view: SessionView }) {
-    const { reload, reviewConflict, discard, checkSaveOutcome } = useProperties();
+    const { reload, reviewConflict, discard, checkSaveOutcome, active } = useProperties();
     const { session } = view;
     const name = session.descriptor?.name || session.entryId;
     return (
         <>
             {view.pinned && (
                 <Notice tone="warning">
-                    <p>These unsaved properties belong to “{name}”, which is no longer the current selection.
+                    <p>These unsaved properties belong to “{name}”, which {active?.searching ? 'is no longer in these results.' : 'is no longer the current selection.'}
                         Save or discard them to continue.</p>
                 </Notice>
             )}
@@ -274,11 +276,11 @@ function ConflictRow({ path, view, server }: {
         const field = view.fields.find(item => item.key === key);
         label = field?.label ?? key;
         const describe = (explicit: Record<string, MetadataValue>) =>
-            explicit[key] === undefined ? 'Default' : describeValue(field, explicit[key]);
+            explicit[key] === undefined ? 'Not set' : describeValue(field, explicit[key]);
         original = describe(baseline.metadata);
         const parsed = field ? parseField(field, draft.fields[key]) : null;
         mine = !parsed ? '' : parsed.state === 'value' ? describeValue(field, parsed.value)
-            : parsed.state === 'unset' ? 'Default' : 'Invalid';
+            : parsed.state === 'unset' ? 'Not set' : 'Invalid';
         theirs = describe(server.metadata);
     }
     return (
@@ -304,26 +306,70 @@ function FieldError({ id, message }: { id: string; message?: string }) {
     return <p id={id} className={cn('text-xs text-destructive', wrap)}>{message}</p>;
 }
 
+function StringSetInput({ id, label, values, onChange, error, tags = false, required, descriptionId }: {
+    id: string;
+    label: string;
+    values: string[];
+    onChange: (values: string[]) => void;
+    error?: string;
+    tags?: boolean;
+    required?: boolean;
+    descriptionId?: string;
+}) {
+    const [input, setInput] = useState('');
+    const [localError, setLocalError] = useState<string>();
+    const message = localError ?? error;
+    function submit() {
+        const result = addTag(values, input, tags ? 'tag' : 'value');
+        if ('error' in result) return setLocalError(result.error);
+        setLocalError(undefined);
+        setInput('');
+        onChange(result.tags);
+    }
+    return (
+        <>
+            {values.length > 0 && (
+                <ul aria-label={label} className="flex flex-wrap gap-1.5">
+                    {values.map(item => (
+                        <li key={item} className="flex max-w-full min-w-0 items-center gap-1 rounded-md bg-muted py-0.5 pr-0.5 pl-2 text-xs">
+                            <span className={cn('min-w-0', wrap)}>{item}</span>
+                            <Button type="button" variant="ghost" size="icon-xs"
+                                aria-label={`Remove ${tags ? 'tag' : label} ${item}`}
+                                onClick={() => onChange(removeTag(values, item))}>
+                                <X />
+                            </Button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <div className="flex gap-1.5">
+                <Input id={id} value={input} placeholder={tags ? 'Add a tag' : 'Add a value'}
+                    aria-invalid={!!message} aria-required={required}
+                    aria-describedby={[descriptionId, message && id + 'error'].filter(Boolean).join(' ') || undefined}
+                    onChange={event => {
+                        setInput(event.target.value);
+                        setLocalError(undefined);
+                    }}
+                    onKeyDown={event => {
+                        if (event.key === 'Enter') {
+                            event.preventDefault();
+                            submit();
+                        }
+                    }}
+                />
+                <Button type="button" variant="outline" aria-label={tags ? 'Add' : `Add ${label}`} onClick={submit}>Add</Button>
+            </div>
+            <FieldError id={id + 'error'} message={message} />
+        </>
+    );
+}
+
 function GenericFields({ view }: { view: SessionView }) {
     const { updateDraft } = useProperties();
     const draft = view.session.draft!;
     const id = useId();
-    const [tag, setTag] = useState('');
-    const [tagError, setTagError] = useState<string | null>(null);
     const titleError = errorFor(view, 'title');
     const descriptionError = errorFor(view, 'description');
-    const tagsError = tagError ?? errorFor(view, 'tags');
-
-    function submitTag() {
-        const result = addTag(draft.tags, tag);
-        if ('error' in result) {
-            setTagError(result.error);
-            return;
-        }
-        setTagError(null);
-        setTag('');
-        updateDraft(current => ({ ...current, tags: result.tags }));
-    }
 
     return (
         <>
@@ -359,48 +405,9 @@ function GenericFields({ view }: { view: SessionView }) {
             </div>
             <div className="space-y-1.5">
                 <Label htmlFor={id + 'tag'}>Tags</Label>
-                {draft.tags.length > 0 && (
-                    <ul aria-label="Tags" className="flex flex-wrap gap-1.5">
-                        {draft.tags.map(item => (
-                            <li
-                                key={item}
-                                className="flex max-w-full min-w-0 items-center gap-1 rounded-md bg-muted py-0.5 pr-0.5 pl-2 text-xs"
-                            >
-                                <span className={cn('min-w-0', wrap)}>{item}</span>
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon-xs"
-                                    aria-label={`Remove tag ${item}`}
-                                    onClick={() => updateDraft(current => ({ ...current, tags: removeTag(current.tags, item) }))}
-                                >
-                                    <X />
-                                </Button>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-                <div className="flex gap-1.5">
-                    <Input
-                        id={id + 'tag'}
-                        value={tag}
-                        placeholder="Add a tag"
-                        aria-invalid={!!tagsError}
-                        aria-describedby={tagsError ? id + 'tag-error' : undefined}
-                        onChange={event => {
-                            setTag(event.target.value);
-                            setTagError(null);
-                        }}
-                        onKeyDown={event => {
-                            if (event.key === 'Enter') {
-                                event.preventDefault();
-                                submitTag();
-                            }
-                        }}
-                    />
-                    <Button type="button" variant="outline" onClick={submitTag}>Add</Button>
-                </div>
-                <FieldError id={id + 'tag-error'} message={tagsError} />
+                <StringSetInput id={id + 'tag'} label="Tags" values={draft.tags} tags
+                    error={errorFor(view, 'tags')}
+                    onChange={tags => updateDraft(current => ({ ...current, tags }))} />
             </div>
         </>
     );
@@ -413,7 +420,7 @@ function FieldEditor({ field, view }: { field: MetadataField; view: SessionView 
     const state = draft.fields[field.key] ?? { explicit: false };
     const parsed = parseField(field, state);
     const error = errorFor(view, 'metadata.' + field.key);
-    const resettable = canReset(field);
+    const optional = !field.required;
     const hasDefault = field.default !== undefined;
     const describedBy = [field.description ? id + 'help' : null, error ? id + 'error' : null]
         .filter(Boolean).join(' ') || undefined;
@@ -430,28 +437,44 @@ function FieldEditor({ field, view }: { field: MetadataField; view: SessionView 
         'aria-required': field.required === true,
     };
     const text = state.explicit && typeof state.input === 'string' ? state.input : '';
-    const placeholder = hasDefault ? describeValue(field, field.default) : undefined;
-    const unsetLabel = hasDefault ? `Default (${describeValue(field, field.default)})` : 'Not set';
-
     let control: ReactNode;
     switch (field.type) {
-        case 'select':
+        case 'stringSet': {
+            const SetInput = field.valueProvider === 'users' ? UserSetInput : StringSetInput;
+            const values = state.explicit && Array.isArray(state.input) ? state.input : [];
+            control = (
+                <>
+                    {!values.length && <p className="text-xs text-muted-foreground">{state.explicit ? 'Empty set' : 'Not set'}</p>}
+                    <SetInput id={common.id} label={field.label} values={values} error={error}
+                        required={field.required} descriptionId={field.description ? id + 'help' : undefined}
+                        onChange={input => set({ explicit: true, input })} />
+                </>
+            );
+            break;
+        }
+        case 'select': {
+            // The registry permits an empty string as an option value.
+            let unset = '';
+            while (field.options.some(option => option.value === unset)) unset += '_';
             control = (
                 <select
                     {...common}
                     className={cn(controlClass, 'h-8')}
-                    value={state.explicit ? String(state.input) : ''}
-                    onChange={event => set(event.target.value === ''
+                    value={state.explicit ? String(state.input) : unset}
+                    onChange={event => set(event.target.value === unset
                         ? { explicit: false }
                         : { explicit: true, input: event.target.value })}
                 >
-                    {(resettable || !state.explicit) && <option value="">{unsetLabel}</option>}
+                    {optional && <option value={unset}>Not set</option>}
                     {field.options.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
+                        <option key={option.value} value={option.value}>
+                            {option.label}{option.value === field.default ? ' (Default)' : ''}
+                        </option>
                     ))}
                 </select>
             );
             break;
+        }
         case 'boolean':
             control = (
                 <select
@@ -462,7 +485,7 @@ function FieldEditor({ field, view }: { field: MetadataField; view: SessionView 
                         ? { explicit: false }
                         : { explicit: true, input: event.target.value === 'true' })}
                 >
-                    {(resettable || !state.explicit) && <option value="">{unsetLabel}</option>}
+                    {optional && <option value="">Not set</option>}
                     <option value="true">Yes</option>
                     <option value="false">No</option>
                 </select>
@@ -475,7 +498,6 @@ function FieldEditor({ field, view }: { field: MetadataField; view: SessionView 
                     rows={3}
                     className={cn(controlClass, 'min-h-14 resize-y')}
                     value={text}
-                    placeholder={placeholder}
                     onChange={event => setText(event.target.value)}
                 />
             );
@@ -486,7 +508,6 @@ function FieldEditor({ field, view }: { field: MetadataField; view: SessionView 
                     {...common}
                     inputMode="decimal"
                     value={text}
-                    placeholder={placeholder}
                     onChange={event => setText(event.target.value)}
                 />
             );
@@ -505,21 +526,24 @@ function FieldEditor({ field, view }: { field: MetadataField; view: SessionView 
             break;
         default:
             control = (
-                <Input {...common} value={text} placeholder={placeholder} onChange={event => setText(event.target.value)} />
+                <Input {...common} value={text} onChange={event => setText(event.target.value)} />
             );
     }
 
-    const effective = parsed.state === 'value' ? parsed.value : field.default;
+    const showReset = hasDefault
+        ? parsed.state !== 'value' || !sameValue(parsed.value, field.default)
+        : optional && state.explicit;
     return (
         <div className="space-y-1.5" data-field={field.key}>
             <div className="flex min-w-0 items-center gap-2">
                 <Label htmlFor={id + 'input'}>
                     {field.label}{field.required && <span aria-hidden="true"> *</span>}
                 </Label>
-                <span className="text-xs text-muted-foreground" data-testid="field-state">
-                    {state.explicit ? 'Explicit' : hasDefault ? 'Default' : 'Not set'}
-                </span>
-                {state.explicit && resettable && (
+                {field.type === 'stringSet' && optional && hasDefault && state.explicit && (
+                    <Button type="button" variant="ghost" size="icon-xs" aria-label={`Unset ${field.label}`}
+                        onClick={() => set({ explicit: false })}><X /></Button>
+                )}
+                {showReset && (
                     <Button
                         type="button"
                         variant="ghost"
@@ -527,7 +551,9 @@ function FieldEditor({ field, view }: { field: MetadataField; view: SessionView 
                         className="ml-auto"
                         aria-label={hasDefault ? `Reset ${field.label} to default` : `Unset ${field.label}`}
                         title={hasDefault ? 'Reset to default' : 'Unset'}
-                        onClick={() => set({ explicit: false })}
+                        onClick={() => set(field.default === undefined
+                            ? { explicit: false }
+                            : { explicit: true, input: inputFor(field, field.default) })}
                     >
                         <RotateCcw />
                     </Button>
@@ -537,12 +563,7 @@ function FieldEditor({ field, view }: { field: MetadataField; view: SessionView 
             {field.description && (
                 <p id={id + 'help'} className={cn('text-xs text-muted-foreground', wrap)}>{field.description}</p>
             )}
-            {!state.explicit && hasDefault && (
-                <p className={cn('text-xs text-muted-foreground', wrap)}>
-                    Uses the default: {describeValue(field, effective)}
-                </p>
-            )}
-            <FieldError id={id + 'error'} message={error} />
+            {field.type !== 'stringSet' && <FieldError id={id + 'error'} message={error} />}
         </div>
     );
 }
@@ -551,15 +572,8 @@ function Unsupported({ view }: { view: SessionView }) {
     const { session } = view;
     const known = new Set(view.fields.map(field => field.key));
     const unknownStored = Object.keys(session.baseline?.metadata ?? {}).filter(key => !known.has(key));
-    const unknownEffective = Object.keys(session.baseline?.effectiveMetadata ?? {})
-        .filter(key => !known.has(key) && !unknownStored.includes(key));
-    if (!view.unsupported.length && !unknownStored.length && !unknownEffective.length) return null;
-    const value = (key: string) => {
-        const stored = session.baseline?.metadata[key];
-        const effective = session.baseline?.effectiveMetadata[key];
-        return stored !== undefined ? `${JSON.stringify(stored)} (explicit)`
-            : effective !== undefined ? `${JSON.stringify(effective)} (default)` : 'not set';
-    };
+    if (!view.unsupported.length && !unknownStored.length) return null;
+    const value = (key: string) => JSON.stringify(session.baseline?.metadata[key]) ?? 'not set';
     return (
         <Notice tone="warning">
             <p>Some fields cannot be edited here. They are kept unchanged and never sent.</p>
@@ -567,7 +581,7 @@ function Unsupported({ view }: { view: SessionView }) {
                 {view.unsupported.map(item => (
                     <li key={'u' + item.key}>{item.key}: unsupported type “{item.type}”, {value(item.key)}</li>
                 ))}
-                {[...unknownStored, ...unknownEffective]
+                {unknownStored
                     .filter(key => !view.unsupported.some(item => item.key === key))
                     .map(key => <li key={'k' + key}>{key}: unknown field, {value(key)}</li>)}
             </ul>

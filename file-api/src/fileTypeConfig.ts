@@ -1,6 +1,6 @@
 // Loads and validates the declarative file type registry (JSON).
 // Pure apart from the injected environment and template lookup, so it can be tested.
-import { MetadataError, validateFields, type MetadataField } from "./metadataModel.ts";
+import { MetadataError, stringSet, validateFields, type MetadataField } from "./metadataModel.ts";
 
 export interface FileExportConfig {
     providerUrl: string;
@@ -146,7 +146,9 @@ function validateType(context: Context, id: string, value: unknown): FileTypeCon
         }
         const required = fields.find(field => field.required && field.default === undefined);
         if (required) fail(context, at("metadataFields"), `required field ${required.key} needs a default for creation`);
-        config.metadataFields = fields;
+        config.metadataFields = fields.map(field => field.type === "stringSet" && field.default !== undefined
+            ? { ...field, default: stringSet(field.default, "metadata." + field.key) }
+            : field);
     }
 
     if (value.export !== undefined) {

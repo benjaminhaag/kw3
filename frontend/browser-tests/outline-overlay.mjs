@@ -32,7 +32,7 @@ const entry = (name, type) => ({
 const doc = entry('Doc', 'outlined');
 const plain = entry('Plain', 'plain');
 const entries = new Map([doc, plain].map(item => [item.id, item]));
-const meta = { title: null, description: null, tags: [], metadata: {}, effectiveMetadata: {} };
+const meta = { title: null, description: null, tags: [], metadata: {} };
 const patches = [];
 
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
