@@ -1,4 +1,4 @@
 {
   "publicReleaseApproved": false,
-  "reason": "Public release is pending upstream asset redistribution clearance, the security policy reassessment required before the public beta and explicit maintainer approval."
+  "reason": "Public release is pending asset-specific decisions, version-specific component review, verified corresponding source, the security policy reassessment required before the public beta and explicit maintainer approval."
 }

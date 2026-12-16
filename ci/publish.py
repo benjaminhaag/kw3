@@ -1,12 +1,15 @@
 """Publish verified OCI archives, then promote aliases and finalize the GitHub release."""
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+import corresponding_source
+import licenses
 from images import ROOT, inventory, sbom_filename, validate_image_inventory, validate_runtime_inventory
 from registry import DIGEST, PLATFORM, digest, inspect_raw, run, version_key
 
@@ -128,7 +131,7 @@ def stable_releases():
     return stable_versions(tag[1:] for tag in response if tag.startswith("v"))
 
 
-def announce(manifest, directory):
+def announce(manifest, directory, evidence, publish):
     tag = manifest["gitTag"]
     version = manifest["version"]
     versions = stable_releases()
@@ -136,6 +139,10 @@ def announce(manifest, directory):
         existing = run("gh", "release", "download", tag, "--pattern", "release-manifest.json", "--output", "-", capture=True)
         if json.loads(existing) != manifest:
             raise ValueError(f"Existing GitHub Release {tag} has a different manifest")
+        assets = json.loads(run("gh", "release", "view", tag, "--json", "assets", capture=True))["assets"]
+        if missing := {path.name for path in evidence} - {asset["name"] for asset in assets}:
+            raise ValueError(f"Existing GitHub Release {tag} is missing licensing assets: {', '.join(sorted(missing))}")
+        publish()
         return
 
     # A draft and any uploaded assets survive an interrupted GitHub operation.
@@ -148,7 +155,8 @@ def announce(manifest, directory):
             raise RuntimeError(result.stderr.strip())
         notes = [
             f"Commit `{manifest['revision']}` · built {manifest['builtAt']} · {PLATFORM}",
-            "", f"Corresponding kw3 source: https://github.com/benjaminhaag/kw3/tree/{manifest['revision']}",
+            "", f"Download `kw3-{tag}-source.tar.gz` for the exact kw3 revision.",
+            "Download `SOURCE-ACCESS.md` and `source-manifest.json` for third-party source, checksums and extraction instructions.",
             "", "Images (the release manifest also records upstream digests and SBOMs):",
         ]
         notes.extend(
@@ -160,10 +168,52 @@ def announce(manifest, directory):
     elif result.stdout.strip() != "true":
         raise ValueError(f"GitHub Release {tag} already exists in an unexpected state")
 
-    assets = [directory / "release-manifest.json", *(directory / image["sbom"] for image in manifest["images"])]
+    assets = [directory / "release-manifest.json", *(directory / image["sbom"] for image in manifest["images"]),
+              *evidence]
     run("gh", "release", "upload", tag, "--clobber", *map(str, assets))
+    publish()
     latest = "true" if not versions or version_key(version) > max(map(version_key, versions)) else "false"
     run("gh", "release", "edit", tag, "--draft=false", f"--latest={latest}")
+
+
+def license_evidence(directory, manifest, images, source_materials, kw3_archive):
+    """Return the licensing reports to attach; refuse anything but a passed check of this release."""
+    names = ["license-summary.json", "license-summary.md", "corresponding-source.json",
+             "diagram-editor-image.json", "diagram-editor-image.md"]
+    paths = [directory / name for name in names]
+    missing = [path.name for path in paths if not path.is_file() or path.stat().st_size == 0]
+    if missing:
+        raise ValueError(f"Licensing evidence is missing: {', '.join(missing)}")
+    summary = json.loads(paths[0].read_text(encoding="utf-8"))
+    editor = json.loads(paths[3].read_text(encoding="utf-8"))
+    if (summary.get("passed") is not True or summary.get("findings") != []
+            or editor.get("passed") is not True or editor.get("findings") != [] or editor.get("command") != "verify-image"):
+        raise ValueError("Licensing evidence does not record a passed check")
+    if any(summary.get(key) != value for key, value in corresponding_source.release_identity(manifest).items()):
+        raise ValueError("Licensing evidence belongs to a different release")
+    if editor.get("image", {}).get("sha256") != corresponding_source.file_digest(images / "diagram-editor.tar"):
+        raise ValueError("Diagram Editor licensing evidence belongs to a different OCI archive")
+    policy = licenses.load_policy()
+    _, components = licenses.read_images(images, policy)
+    findings, requirements, _ = licenses.evaluate(policy, licenses.load(licenses.INVENTORY), components)
+    if findings:
+        raise ValueError(f"Component licensing verification failed: {findings[0]}")
+    if requirements != summary.get("correspondingSource") or requirements != licenses.load(paths[2]):
+        raise ValueError("Corresponding-source requirements do not match the validated images")
+    document, files = corresponding_source.plan(manifest, requirements, licenses.load(corresponding_source.LOCK))
+    corresponding_source.record_kw3_archive(document, kw3_archive)
+    return paths + corresponding_source.verify(source_materials, document, files)
+
+
+def verify_kw3_source(archive, tag, revision):
+    name = f"kw3-{tag}-source.tar.gz"
+    if archive.name != name or not archive.is_file():
+        raise ValueError(f"Corresponding kw3 source archive {name} is missing")
+    with subprocess.Popen(["git", "archive", "--format=tar.gz", f"--prefix=kw3-{tag}/", revision],
+                          cwd=ROOT, stdout=subprocess.PIPE) as git:
+        expected = hashlib.file_digest(git.stdout, "sha256").hexdigest()
+        if git.wait() or expected != corresponding_source.file_digest(archive):
+            raise ValueError("Corresponding kw3 source archive does not match the release revision")
 
 
 def main():
@@ -171,12 +221,21 @@ def main():
     parser.add_argument("--tag", required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--images", type=Path, required=True)
+    parser.add_argument("--license-reports", type=Path, required=True,
+                        help="Passed licensing reports, attached to the release")
+    parser.add_argument("--source-archive", type=Path, required=True,
+                        help="git archive of the release revision, attached as corresponding source")
+    parser.add_argument("--source-materials", type=Path, required=True,
+                        help="Verified third-party source manifest, instructions and archive parts")
     args = parser.parse_args()
     policy = json.loads((ROOT / "ci/publication-policy.json").read_text(encoding="utf-8"))
     if policy.get("publicReleaseApproved") is not True:
         raise SystemExit(policy["reason"])
     manifest = json.loads((args.images / "release-manifest.json").read_text(encoding="utf-8"))
     validate_artifact(manifest, args.images, args.tag, args.revision)
+    evidence = license_evidence(args.license_reports, manifest, args.images, args.source_materials, args.source_archive)
+    verify_kw3_source(args.source_archive, args.tag, args.revision)
+    evidence.append(args.source_archive)
     if run("gh", "repo", "view", "--json", "visibility", "--jq", ".visibility", capture=True).strip() != b"PUBLIC":
         raise ValueError("The corresponding source and GitHub Release must be publicly accessible before image publication")
     username, token = os.environ.get("DOCKERHUB_USERNAME"), os.environ.get("DOCKERHUB_TOKEN")
@@ -189,9 +248,11 @@ def main():
             (image, f"oci-archive:{args.images / (image['service'] + '.tar')}")
             for image in manifest["images"]
         ]
-        publish_images(records)
-        promote_aliases([image["repository"] for image, _ in records], manifest["version"])
-        announce(manifest, args.images)
+        def publish():
+            publish_images(records)
+            promote_aliases([image["repository"] for image, _ in records], manifest["version"])
+
+        announce(manifest, args.images, evidence, publish)
 
 
 if __name__ == "__main__":

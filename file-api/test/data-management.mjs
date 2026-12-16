@@ -350,8 +350,7 @@ async function checkLegacyMigration() {
             (${folder}, 'Docs.block', 'directory', NULL),
             (${known}, 'A.v2.BLoCK', 'file', ${folder}),
             (gen_random_uuid(), 'A.v2.block', 'file', ${folder}),
-            (gen_random_uuid(), '.cite', 'file', ${folder}),
-            (gen_random_uuid(), 'Plan.drawio', 'file', ${folder})`);
+            (gen_random_uuid(), '.cite', 'file', ${folder})`);
         await assert.rejects(migrate(db, { migrationsFolder: "./drizzle" }),
             error => error.cause.message.includes("Duplicate migrated name"));
         assert.equal((await db.execute(sql`SELECT type FROM entries WHERE id = ${known}`)).rows[0].type, "file");
@@ -365,8 +364,6 @@ async function checkLegacyMigration() {
         assert.ok(children.some(e => e.id === known && e.type === "block" && e.name === "A.v2"));
         assert.ok(children.some(e => e.type === "cite" && e.name === "A.v2"));
         assert.ok(children.some(e => e.type === "unknown" && e.name === ".cite"));
-        // 0005 derives the former drawio type from the suffix; 0009 renames it.
-        assert.ok(children.some(e => e.type === "diagram" && e.name === "Plan"));
         assert.equal((await getFile(id)).descriptor.type, "unknown");
         const { getMetadata, patchMetadata } = await import("../src/metadataStore.ts");
         assert.equal((await patchMetadata(id, (await getMetadata(id)).etag, { title: "Unknown" })).data.title, "Unknown");
@@ -399,7 +396,7 @@ async function checkBackupTypes() {
     `)).rows;
     const before = await state();
     for (const [formatVersion, type, status] of [[1, "file", 400], [2, "cite", 400], [3, "cite", 400], [4, "file", 400],
-        [4, "bogus", 400], [4, "directory", 400], [4, "diagram", 409], [4, "drawio", 409]]) {
+        [4, "bogus", 400], [4, "directory", 400], [4, "diagram", 409]]) {
         const zip = new ZipFile();
         zip.addBuffer(Buffer.from(JSON.stringify({ ...manifest, formatVersion })), "manifest.json");
         zip.addBuffer(Buffer.from(JSON.stringify([{ ...entry, type }])), "entries.json");

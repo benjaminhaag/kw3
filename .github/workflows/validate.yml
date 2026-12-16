@@ -85,11 +85,45 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           python3 ci/scan.py --images "$RUNNER_TEMP/kw3-images" --reports "$RUNNER_TEMP/image-reports"
+      - name: Verify licensing compliance of the release archives
+        if: ${{ !cancelled() }}
+        run: |
+          python3 diagram-editor/licensing/assets.py verify-image "$RUNNER_TEMP/kw3-images/diagram-editor.tar" \
+            --report "$RUNNER_TEMP/license-reports/diagram-editor-image"
+          python3 diagram-editor/licensing/assets.py validate-report \
+            "$RUNNER_TEMP/license-reports/diagram-editor-image.json"
+          python3 ci/licenses.py check --images "$RUNNER_TEMP/kw3-images" \
+            --reports "$RUNNER_TEMP/license-reports"
+      - name: Collect and verify corresponding source for the tagged release
+        if: ${{ inputs.tag != '' }}
+        env:
+          KW3_RELEASE_TAG: ${{ inputs.tag }}
+          KW3_RELEASE_REVISION: ${{ inputs.revision }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/kw3-sources"
+          git archive --format=tar.gz --prefix="kw3-$KW3_RELEASE_TAG/" \
+            --output "$RUNNER_TEMP/kw3-sources/kw3-$KW3_RELEASE_TAG-source.tar.gz" "$KW3_RELEASE_REVISION"
+          python3 ci/corresponding_source.py collect --reports "$RUNNER_TEMP/license-reports" \
+            --output "$RUNNER_TEMP/kw3-sources"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ success() && inputs.tag != '' }}
+        with:
+          name: validated-release-sources
+          path: ${{ runner.temp }}/kw3-sources
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: image-reports-${{ github.run_attempt }}
           path: ${{ runner.temp }}/image-reports
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: license-reports-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/license-reports
           if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()

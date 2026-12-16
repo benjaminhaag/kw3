@@ -24,7 +24,8 @@ ARG UPSTREAM_DRAWIO_REVISION
 RUN apk add --no-cache \
     git \
     openjdk21 \
-    apache-ant
+    apache-ant \
+    python3
 
 RUN git clone \
     --depth 1 \
@@ -36,11 +37,21 @@ RUN test -z "$UPSTREAM_DRAWIO_REVISION" || test "$(git -C /src/drawio rev-parse 
 RUN test "$(git -C /src/drawio rev-parse HEAD)" = f411a11f4f6b8994d869bdbc45f4d4d9e2284f34 \
     || { echo "Review the upstream distribution and refresh the kw3 branding patch for this draw.io revision." >&2; exit 1; }
 
+# Licensing gate: the pristine checkout must match the reviewed inventory.
+COPY licensing/ /opt/kw3-licensing/
+RUN python3 /opt/kw3-licensing/assets.py verify-upstream /src/drawio \
+    --require-final-dispositions \
+    --report /kw3/licensing/verify-upstream
+
 # Patch the drawio source code
 COPY patches/ /tmp/patches/
 
 RUN git -C /src/drawio apply --check /tmp/patches/*.patch
 RUN git -C /src/drawio apply /tmp/patches/*.patch
+
+# Remove excluded assets before anything is compiled or copied.
+RUN python3 /opt/kw3-licensing/assets.py filter /src/drawio \
+    --record /kw3/licensing/filter.json
 
 # Both the app and the standalone bundles need the supplied fallback mark.
 COPY --from=kw3-branding /kw3-diagram-editor-light.svg /tmp/kw3-diagram-editor.svg
@@ -59,10 +70,23 @@ RUN grep -q RT_CURSOR_SEND_INTERVAL \
     /src/drawio/src/main/webapp/js/app.min.js
 RUN grep -q 'kw3 Diagram Editor' /src/drawio/src/main/webapp/js/app.min.js
 RUN grep -q 'kw3 Diagram Editor' /src/drawio/src/main/webapp/js/integrate.min.js
+RUN grep -q 'kw3-github-link' /src/drawio/src/main/webapp/js/app.min.js
 
-# Remove Java web application metadata
-RUN rm -rf /src/drawio/src/main/webapp/WEB-INF \
-    /src/drawio/src/main/webapp/META-INF
+# Assemble the complete web root, then verify exactly what the image receives.
+WORKDIR /src/drawio/src/main/webapp
+COPY NOTICE upstream-notices/kw3-NOTICE
+RUN cp /src/drawio/LICENSE /src/drawio/README.md upstream-notices/ \
+    && mkdir -p licenses/third-party \
+    && cp /opt/kw3-licensing/THIRD-PARTY-NOTICES.md licenses/ \
+    && cp /opt/kw3-licensing/evidence/third-party/AGPL-3.0.txt licenses/ \
+    && cp /opt/kw3-licensing/evidence/third-party/*.txt licenses/third-party/ \
+    && rm licenses/third-party/AGPL-3.0.txt
+COPY --from=kw3-branding /kw3-diagram-editor* branding/
+COPY config/branding.js branding/identity.js
+COPY config/PostConfig.js js/PostConfig.js
+COPY plugins/ plugins/
+RUN python3 /opt/kw3-licensing/assets.py verify-dist /src/drawio/src/main/webapp \
+    --report /kw3/licensing/verify-dist
 
 
 FROM nginx:1.31-alpine AS runtime
@@ -81,28 +105,14 @@ LABEL org.opencontainers.image.title="kw3 Diagram Editor" \
 
 RUN apk add --no-cache jq
 
+# The verified web root, including notices, branding and plugins, in one layer.
 COPY --from=drawio-builder \
     /src/drawio/src/main/webapp/ \
     /usr/share/nginx/html/
-
-# Remove superseded application artwork. Keep provider art and diagram libraries.
-RUN cd /usr/share/nginx/html && rm favicon.ico images/drawlogo* images/logo-flat*.png \
-    images/logo.png images/logo-white.png images/logo-small.gif \
-    images/apple-touch-icon.png images/icon-192*.png images/icon-512*.png
-
-COPY --from=drawio-builder /src/drawio/LICENSE /src/drawio/README.md /usr/share/nginx/html/upstream-notices/
-COPY NOTICE /usr/share/nginx/html/upstream-notices/kw3-NOTICE
-COPY --from=kw3-branding /kw3-diagram-editor* /usr/share/nginx/html/branding/
-COPY config/branding.js /usr/share/nginx/html/branding/identity.js
+COPY --from=drawio-builder /kw3/licensing/ /kw3/licensing/
 
 # Runtime configuration template
 COPY config/PreConfig.js /opt/kw3/config/PreConfig.js
-
-# Custom post configuration
-COPY config/PostConfig.js /usr/share/nginx/html/js/PostConfig.js
-
-# Custom plugins
-COPY plugins/ /usr/share/nginx/html/plugins/
 
 # NGINX configuration
 COPY docker/default.conf /etc/nginx/conf.d/default.conf

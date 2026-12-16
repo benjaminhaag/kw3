@@ -18,7 +18,7 @@ configuration.
 | --- | --- | --- | --- |
 | block-editor | Yes | Oxlint, Vite project build and test config | All `test/*.test.ts` and browsers `citation`, `numbering`, `outline`, `pickers`, `publication` |
 | block-editor-backend | Yes | Oxlint, full TypeScript project and production build | All `test/*.test.ts` plus standalone `reproduce-undo.mjs` |
-| diagram-editor | Yes | Oxlint for configuration and plugins, upstream Ant production build | Integrated editor and API are exercised through the existing stack |
+| diagram-editor | Yes | Oxlint for configuration and plugins, upstream Ant production build with the [asset gate](LICENSING.md#diagram-editor-asset-compliance) (`verify-upstream`, `filter`, `verify-dist`; `verify-image` on the release archive) | Integrated editor and API are exercised through the existing stack |
 | diagram-adapter | Yes | Oxlint and Vite project build | Production container readiness |
 | diagram-backend | Yes | Oxlint, full TypeScript project and production build | Production container readiness |
 | diagram-export | Yes | Oxlint from the locked diagram-backend toolchain, TypeScript through the production build | Provides existing Chromium runner; readiness checks its browser |
@@ -28,7 +28,8 @@ configuration.
 | source-editor | Yes | Oxlint, Vite project build and test config | All `test/*.test.ts` and browser `source.mjs` |
 | backup | Python standard library | Python bytecode compilation | `file-api/test/directory.mjs` invokes both Python CLIs in disposable environments |
 | keycloak, proxy | — | Pinned upstream images and separate Trivy reports | Service readiness, Keycloak login and File API authorization in authenticated Chromium smoke |
-| CI tooling | — | actionlint with ShellCheck, inventory and Git whitespace checks | `ci/test_release.py`, `ci/test_branding.py`, `ci/test_security.py` |
+| CI tooling | — | actionlint with ShellCheck, inventory and Git whitespace checks | `ci/test_release.py`, `ci/test_branding.py`, `ci/test_security.py`, `ci/test_licensing.py` |
+| Release licensing | — | `ci/licenses.py check` on the ten release archives, blocking | Reports in `license-reports-*`; see [release image license gate](LICENSING.md#release-image-license-gate) |
 
 File API data-management tests invoke the metadata, search and crash-worker
 suites. The test scripts create disposable databases, signed test identities
@@ -53,7 +54,7 @@ The existing service names and development image tags are used in both shells.
 
 Use a unique Compose project name for each concurrent isolated run. Open
 logs for each failed job from the Actions run, then download
-`dependency-reports-*`, `image-reports-*` or `development-image-reports-*` as applicable. Security reports identify
+`dependency-reports-*`, `image-reports-*`, `license-reports-*` or `development-image-reports-*` as applicable. Security reports identify
 the scanned project or digest and include package versions, severity and
 fixed versions when available. Local runs print the same vulnerability
 summary that CI writes to the job summary. CI uses Node 26 images, the repository
@@ -106,8 +107,7 @@ the seeded OIDC audience `kw3-diagram-backend`. Keycloak skips startup
 imports for an existing realm. An existing realm with the previous
 audience needs a separately coordinated OIDC change before use with the
 renamed backend. The `.drawio` file extension and the diagram content keep
-their existing format. The File API type id is `diagram`, formerly `drawio`.
-See the [upgrade notes](../README.md#upgrade-to-the-diagram-type-id). [Keycloak realm import behavior](https://www.keycloak.org/server/importExport)
+their existing format. The File API type id is `diagram`. [Keycloak realm import behavior](https://www.keycloak.org/server/importExport)
 
 Create a protected GitHub environment named `dockerhub-release` with
 required reviewers. Add `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` to that
@@ -171,15 +171,21 @@ base image manifests for the build and records them. The draw.io source tag
 and peeled Git revision are recorded and the build verifies the checkout.
 Smoke tests use the exact image configs and layers imported from the archives.
 Trivy scans the OCI archives, then generates CycloneDX SBOMs from them. The
-publisher copies those archives with digest preservation.
+publisher copies those archives with digest preservation. The tagged images
+carry an `io.zyberbase.kw3.corresponding-source` label pointing to the release
+page. Download the exact kw3 archive and follow `SOURCE-ACCESS.md` there
+for third-party source. The workflow verifies the versioned license approvals,
+source manifest and source archive parts before publishing.
+[Licensing and corresponding source](LICENSING.md)
 
 The publisher checks all exact tags for conflicts before writing any. It
 copies missing tags, verifies the complete set from the registry, then moves
 aliases. For `1.2.3`, the aliases are `1.2`, `1` and `latest`. Each alias
 tracks the greatest complete matching stable version in numeric version order.
 The registry can expose a partial set of exact tags during an interrupted
-publication. The GitHub Release is finalized after exact tags and aliases
-have been verified. GitHub latest-release selection uses the same stable
+publication. The publisher uploads the verified source and reports to the GitHub draft
+before writing image tags. It finalizes the release after verifying the exact
+tags and aliases. GitHub latest-release selection uses the same stable
 version order.
 
 For a transient publication error, rerun the **failed publication job** of the

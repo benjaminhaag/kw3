@@ -1,0 +1,3973 @@
+{
+  "schemaVersion": 1,
+  "upstream": {
+    "repository": "https://github.com/jgraph/drawio",
+    "version": "v32.7.4",
+    "revision": "f411a11f4f6b8994d869bdbc45f4d4d9e2284f34"
+  },
+  "decisions": {
+    "implicit-asset-license": {
+      "record": "evidence/decisions.md",
+      "status": "PENDING"
+    },
+    "vendor-symbol-risk": {
+      "record": "evidence/decisions.md",
+      "status": "PENDING"
+    },
+    "vendor-default-exclusion": {
+      "record": "evidence/decisions.md",
+      "status": "REJECTED"
+    },
+    "bundled-library-risk": {
+      "record": "evidence/decisions.md",
+      "status": "PENDING"
+    }
+  },
+  "licenseTexts": [
+    {
+      "path": "/LICENSE",
+      "license": "Apache-2.0",
+      "evidence": "evidence/upstream/LICENSE",
+      "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+    },
+    {
+      "path": "img/LICENSE",
+      "license": "draw.io library terms",
+      "evidence": "evidence/upstream/img-LICENSE",
+      "sha256": "55f8931a59e1f6e3ffff6c950c44339981c4806925ac0d97517a71164b0ca2ea"
+    },
+    {
+      "path": "shapes/LICENSE",
+      "license": "draw.io library terms",
+      "evidence": "evidence/upstream/shapes-LICENSE",
+      "sha256": "55f8931a59e1f6e3ffff6c950c44339981c4806925ac0d97517a71164b0ca2ea"
+    },
+    {
+      "path": "stencils/LICENSE",
+      "license": "draw.io library terms",
+      "evidence": "evidence/upstream/stencils-LICENSE",
+      "sha256": "f4098ff053b5954abbf69b15811ef06cd277847ca49934beda355c3d841ebdac"
+    },
+    {
+      "path": "templates/LICENSE",
+      "license": "CC-BY-4.0",
+      "evidence": "evidence/upstream/templates-LICENSE",
+      "sha256": "ee8790799bd0e807be1058ab1db714b61d5908ded4f8ed3c239f9827c52c1076"
+    },
+    {
+      "path": "js/libavoid-js/LICENSE",
+      "license": "LGPL-2.1",
+      "evidence": "evidence/upstream/libavoid-LICENSE",
+      "sha256": "6da7ddf40cfea6f568961825b14478e879875f6ad033fad57889ae5bd52103f4"
+    }
+  ],
+  "distribution": {
+    "notices": "licenses/THIRD-PARTY-NOTICES.md",
+    "requiredFiles": [
+      "licenses/THIRD-PARTY-NOTICES.md",
+      "licenses/AGPL-3.0.txt",
+      "upstream-notices/LICENSE",
+      "upstream-notices/README.md",
+      "upstream-notices/kw3-NOTICE",
+      "img/LICENSE",
+      "shapes/LICENSE",
+      "stencils/LICENSE",
+      "templates/LICENSE"
+    ],
+    "requiredFilesWhenDistributed": {
+      "sw-libavoid": ["js/libavoid-js/LICENSE"]
+    },
+    "generated": [
+      "js/app.min.js",
+      "js/viewer.min.js",
+      "js/viewer-static.min.js",
+      "js/extensions.min.js",
+      "js/integrate.min.js",
+      "js/shapes-14-6-5.min.js",
+      "js/orgchart.min.js",
+      "js/stencils.min.js",
+      "js/diagramly/sidebar/Sidebar*.js",
+      "templates/index.xml",
+      "js/diagramly/Editor.js",
+      "clear.html",
+      "images/browserconfig.xml",
+      "images/manifest.json",
+      "index.html",
+      "js/diagramly/App.js",
+      "js/diagramly/EditorUi.js",
+      "js/diagramly/HomeDialog.js",
+      "js/diagramly/LightboxModern.js",
+      "js/diagramly/Menus.js",
+      "js/diagramly/OmniboxIndex.js",
+      "js/diagramly/Pages.js",
+      "js/diagramly/P2PCollab.js",
+      "js/grapheditor/Dialogs.js",
+      "resources/dia*.txt",
+      "service-worker.js",
+      "styles/grapheditor.css"
+    ],
+    "local": [
+      "branding/*",
+      "plugins/collaboration.js",
+      "plugins/fileProvider.js",
+      "plugins/theme.js",
+      "js/PostConfig.js",
+      "upstream-notices/*",
+      "licenses/*"
+    ],
+    "baseImage": [
+      "50x.html"
+    ]
+  },
+  "families": [
+    {
+      "id": "lib-general",
+      "name": "General, Misc, Advanced and UML palettes",
+      "assetType": "sidebar-palette",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Advanced.js",
+          "images/sidebar-general.png",
+          "images/sidebar-uml.png"
+        ],
+        "stencils": []
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "general",
+        "uml",
+        "search"
+      ]
+    },
+    {
+      "id": "lib-basic",
+      "name": "Basic",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Basic.js",
+          "shapes/mxBasic.js",
+          "images/sidebar-basic.png"
+        ],
+        "stencils": [
+          "basic.xml"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "basic"
+      ]
+    },
+    {
+      "id": "lib-arrows",
+      "name": "Arrows",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Arrows2.js",
+          "shapes/mxArrows.js",
+          "images/sidebar-arrows.png",
+          "images/sidebar-arrows2.png"
+        ],
+        "stencils": [
+          "arrows.xml"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "arrows",
+        "arrows2"
+      ]
+    },
+    {
+      "id": "lib-flowchart",
+      "name": "Flowchart",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [
+        "lib-arrows"
+      ],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Flowchart.js",
+          "shapes/mxFlowchart.js",
+          "images/sidebar-flowchart.png"
+        ],
+        "stencils": [
+          "flowchart.xml"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "flowchart"
+      ]
+    },
+    {
+      "id": "lib-er",
+      "name": "Entity Relationship",
+      "assetType": "shape-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-ER.js",
+          "shapes/er/*",
+          "images/sidebar-er.png"
+        ],
+        "stencils": []
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "er"
+      ]
+    },
+    {
+      "id": "lib-uml25",
+      "name": "UML 2.5",
+      "assetType": "shape-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [
+        "lib-infographic",
+        "lib-lean-mapping"
+      ],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-UML25.js",
+          "shapes/mxUML25.js",
+          "images/sidebar-uml25.png"
+        ],
+        "stencils": []
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "uml25"
+      ]
+    },
+    {
+      "id": "lib-c4",
+      "name": "C4",
+      "assetType": "shape-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-C4.js",
+          "shapes/mxC4.js",
+          "images/sidebar-c4.png"
+        ],
+        "stencils": []
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "c4"
+      ]
+    },
+    {
+      "id": "lib-dfd",
+      "name": "Data Flow Diagrams",
+      "assetType": "shape-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-DFD.js",
+          "shapes/mxDFD.js",
+          "images/sidebar-dfd.png"
+        ],
+        "stencils": []
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "dfd"
+      ]
+    },
+    {
+      "id": "lib-cabinets",
+      "name": "Cabinets",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Cabinet.js",
+          "shapes/mxCabinets.js",
+          "images/sidebar-cabinets.png"
+        ],
+        "stencils": [
+          "cabinets.xml"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "cabinets"
+      ]
+    },
+    {
+      "id": "lib-floorplan",
+      "name": "Floorplan",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Floorplan.js",
+          "shapes/mxFloorplan.js",
+          "images/sidebar-floorplans.png"
+        ],
+        "stencils": [
+          "floorplan.xml"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "floorplan"
+      ]
+    },
+    {
+      "id": "lib-bpmn",
+      "name": "BPMN",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [
+        "lib-basic",
+        "lib-flowchart"
+      ],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-BPMN.js",
+          "shapes/bpmn/*",
+          "images/sidebar-bpmn.png"
+        ],
+        "stencils": [
+          "bpmn.xml"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "bpmn2"
+      ]
+    },
+    {
+      "id": "lib-sysml",
+      "name": "SysML",
+      "assetType": "shape-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [
+        "lib-lean-mapping"
+      ],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Sysml.js",
+          "shapes/mxSysML.js",
+          "images/sidebar-sysml.png"
+        ],
+        "stencils": []
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "sysml"
+      ]
+    },
+    {
+      "id": "lib-archimate",
+      "name": "ArchiMate",
+      "assetType": "shape-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "ArchiMate is a registered trademark of The Open Group; used descriptively for the notation.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [
+        "lib-basic"
+      ],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-ArchiMate.js",
+          "js/diagramly/sidebar/Sidebar-ArchiMate3.js",
+          "js/diagramly/sidebar/Sidebar-ArchiMate4.js",
+          "shapes/mxArchiMate*.js",
+          "images/sidebar-archimate.png",
+          "images/sidebar-archimate3.png",
+          "images/sidebar-archimate4.png"
+        ],
+        "stencils": []
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "archimate",
+        "archimate3",
+        "archimate4"
+      ]
+    },
+    {
+      "id": "lib-eip",
+      "name": "Enterprise Integration Patterns",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-EIP.js",
+          "shapes/mxEip.js",
+          "images/sidebar-eip.png"
+        ],
+        "stencils": [
+          "eip.xml"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "eip"
+      ]
+    },
+    {
+      "id": "lib-electrical",
+      "name": "Electrical",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [
+        "lib-arrows"
+      ],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Electrical.js",
+          "shapes/mxElectrical.js",
+          "images/sidebar-electrical.png"
+        ],
+        "stencils": [
+          "electrical/*"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "electrical"
+      ]
+    },
+    {
+      "id": "lib-fluid-power",
+      "name": "Fluid Power",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-FluidPower.js",
+          "images/sidebar-fluid_power.png"
+        ],
+        "stencils": [
+          "fluid_power.xml"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "fluid_power"
+      ]
+    },
+    {
+      "id": "lib-pid",
+      "name": "Piping and Instrumentation (PID)",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-PID.js",
+          "shapes/pid2/*",
+          "images/sidebar-pid.png"
+        ],
+        "stencils": [
+          "pid/*"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "pid",
+        "pid2"
+      ]
+    },
+    {
+      "id": "lib-lean-mapping",
+      "name": "Lean Mapping",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-LeanMapping.js",
+          "shapes/mxLeanMap.js",
+          "images/sidebar-leanmapping.png"
+        ],
+        "stencils": [
+          "lean_mapping.xml"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "lean_mapping"
+      ]
+    },
+    {
+      "id": "lib-network",
+      "name": "Network",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Network.js",
+          "js/diagramly/sidebar/Sidebar-Network2.js",
+          "shapes/mxNetworks.js",
+          "shapes/mxNetworks2.js",
+          "images/sidebar-network.png",
+          "images/sidebar-network2.png"
+        ],
+        "stencils": [
+          "networks.xml",
+          "networks2.xml"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "network",
+        "network2"
+      ]
+    },
+    {
+      "id": "lib-rack-cisco",
+      "name": "Rack: Cisco device fronts",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "notice:cisco",
+        "decision:vendor-symbol-risk",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "Cisco product designs and marks; nominative use, no endorsement implied.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content. Cisco icon terms prohibit altering the icons.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Evidence establishing redistribution rights for this symbol set is pending.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [],
+        "stencils": [
+          "rack/cisco.xml"
+        ]
+      },
+      "decision": "vendor-symbol-risk"
+    },
+    {
+      "id": "lib-rack-vendors",
+      "name": "Rack: APC, Dell, F5, HP, HPE Aruba, IBM and Oracle device fronts",
+      "assetType": "stencil-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor device fronts on the existing exclusion list. The Cisco rack family is tracked separately.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [],
+        "stencils": [
+          "rack/apc.xml",
+          "rack/dell.xml",
+          "rack/f5.xml",
+          "rack/hp.xml",
+          "rack/hpe_aruba/*",
+          "rack/ibm.xml",
+          "rack/oracle.xml"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-rack",
+      "name": "Rack (generic)",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [
+        "lib-rack-cisco"
+      ],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Rack.js",
+          "shapes/rack/*",
+          "images/sidebar-rack.png"
+        ],
+        "stencils": [
+          "rack/general.xml"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "rack"
+      ],
+      "stub": [
+        "addRackF5Palette",
+        "addRackDellPalette",
+        "addRackHPEArubaGatewaysControllersPalette",
+        "addRackHPEArubaSecurityPalette",
+        "addRackHPEArubaSwitchesPalette"
+      ],
+      "replace": [
+        {
+          "file": "js/diagramly/sidebar/Sidebar.js",
+          "old": "Sidebar.prototype.rack = ['General', 'APC', 'Cisco', 'Dell', 'F5', 'HP', 'HPE Aruba Gateways Controllers', 'HPE Aruba Security', 'HPE Aruba Switches', 'IBM', 'Oracle'];",
+          "new": "Sidebar.prototype.rack = ['General', 'Cisco'];"
+        }
+      ]
+    },
+    {
+      "id": "lib-mockup",
+      "name": "Mockup",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [
+        "lib-bootstrap"
+      ],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Mockup.js",
+          "shapes/mockup/mxMockup[!i]*.js",
+          "images/sidebar-mockups.png"
+        ],
+        "stencils": [
+          "mockup/*"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "mockups"
+      ]
+    },
+    {
+      "id": "dep-mscae-intune",
+      "name": "Microsoft Intune stencils (dependency of Infographic)",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "notice:microsoft",
+        "decision:vendor-symbol-risk",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "Microsoft product icon style and marks; no endorsement implied.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Evidence establishing redistribution rights for this symbol set is pending.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [],
+        "stencils": [
+          "mscae/intune.xml"
+        ]
+      },
+      "decision": "vendor-symbol-risk"
+    },
+    {
+      "id": "lib-infographic",
+      "name": "Infographic",
+      "assetType": "shape-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [
+        "lib-arrows",
+        "lib-basic",
+        "lib-mockup",
+        "dep-mscae-intune"
+      ],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Infographic.js",
+          "shapes/mxInfographic.js",
+          "images/sidebar-infographic.png"
+        ],
+        "stencils": []
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "infographic"
+      ]
+    },
+    {
+      "id": "lib-signs",
+      "name": "Signs",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Signs.js",
+          "images/sidebar-signs.png"
+        ],
+        "stencils": [
+          "signs/*"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "signs"
+      ]
+    },
+    {
+      "id": "lib-sitemap",
+      "name": "Sitemap",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Sitemap.js",
+          "images/sidebar-sitemap.png"
+        ],
+        "stencils": [
+          "sitemap.xml"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "sitemap"
+      ]
+    },
+    {
+      "id": "lib-threat-modeling",
+      "name": "Threat Modeling",
+      "assetType": "shape-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-ThreatModeling.js",
+          "images/sidebar-threatmodeling.png"
+        ],
+        "stencils": []
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "threatModeling"
+      ]
+    },
+    {
+      "id": "lib-emoji",
+      "name": "Emoji",
+      "assetType": "shape-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "shapes/emoji/*"
+        ],
+        "stencils": []
+      },
+      "decision": "implicit-asset-license"
+    },
+    {
+      "id": "lib-kubernetes",
+      "name": "Kubernetes",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md",
+        "evidence/web-sources.md",
+        "evidence/third-party/kubernetes-icons-README.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE",
+        "notice:kubernetes"
+      ],
+      "attribution": "Kubernetes icons by The Kubernetes Authors, licensed CC BY 4.0 (or Apache-2.0).",
+      "trademark": "Kubernetes is a registered trademark of The Linux Foundation; the logo-based icons are used descriptively under the Linux Foundation trademark usage guidelines; no endorsement implied.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Kubernetes.js",
+          "shapes/mxKubernetes.js",
+          "images/sidebar-kubernetes.png"
+        ],
+        "stencils": [
+          "kubernetes.xml",
+          "kubernetes2.xml"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "kubernetes"
+      ]
+    },
+    {
+      "id": "dep-ios7-misc",
+      "name": "Apple iOS 7 misc stencils (dependency of Bootstrap)",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "notice:apple",
+        "decision:vendor-symbol-risk",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "iPhone and iPad are trademarks of Apple Inc.; the device outlines are used descriptively; no endorsement implied.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Evidence establishing redistribution rights for this symbol set is pending.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [],
+        "stencils": [
+          "ios7/misc.xml"
+        ]
+      },
+      "decision": "vendor-symbol-risk"
+    },
+    {
+      "id": "lib-bootstrap",
+      "name": "Bootstrap",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md",
+        "evidence/web-sources.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "decision:implicit-asset-license",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE",
+        "notice:bootstrap"
+      ],
+      "attribution": "UI mockup shapes modelled on Bootstrap components; Bootstrap is MIT licensed by The Bootstrap Authors.",
+      "trademark": "The bootstrap.xml family contains a Bootstrap logo shape; used descriptively, no endorsement.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [
+        "lib-basic",
+        "dep-ios7-misc"
+      ],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Redistribution terms for this draw.io library family remain under review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Bootstrap.js",
+          "shapes/mxBootstrap.js",
+          "images/sidebar-bootstrap.png"
+        ],
+        "stencils": [
+          "bootstrap.xml"
+        ]
+      },
+      "decision": "implicit-asset-license",
+      "sidebarIds": [
+        "bootstrap"
+      ]
+    },
+    {
+      "id": "lib-cisco",
+      "name": "Cisco",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md",
+        "evidence/web-sources.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "notice:cisco",
+        "decision:vendor-symbol-risk",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "Cisco network topology icons and marks; nominative use, no endorsement implied.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content. Cisco icon terms prohibit altering the icons.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Evidence establishing redistribution rights for this symbol set is pending.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Cisco.js",
+          "images/sidebar-cisco.png"
+        ],
+        "stencils": [
+          "cisco/*"
+        ]
+      },
+      "decision": "vendor-symbol-risk",
+      "sidebarIds": [
+        "cisco"
+      ]
+    },
+    {
+      "id": "lib-cisco19",
+      "name": "Cisco 2019",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md",
+        "evidence/web-sources.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "notice:cisco",
+        "decision:vendor-symbol-risk",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "Cisco network topology icons and marks; nominative use, no endorsement implied.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content. Cisco icon terms prohibit altering the icons.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Evidence establishing redistribution rights for this symbol set is pending.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Cisco19.js",
+          "shapes/mxCisco19.js",
+          "images/sidebar-cisco19.png"
+        ],
+        "stencils": [
+          "cisco19.xml"
+        ]
+      },
+      "decision": "vendor-symbol-risk",
+      "sidebarIds": [
+        "cisco19"
+      ]
+    },
+    {
+      "id": "lib-cisco-safe",
+      "name": "Cisco SAFE",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md",
+        "evidence/web-sources.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "notice:cisco",
+        "decision:vendor-symbol-risk",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "Cisco SAFE icons and marks; nominative use, no endorsement implied.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content. Cisco icon terms prohibit altering the icons.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Evidence establishing redistribution rights for this symbol set is pending.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-CiscoSafe.js",
+          "shapes/mxCiscoSafe.js",
+          "images/sidebar-cisco_safe.png"
+        ],
+        "stencils": [
+          "cisco_safe/*"
+        ]
+      },
+      "decision": "vendor-symbol-risk",
+      "sidebarIds": [
+        "cisco_safe"
+      ]
+    },
+    {
+      "id": "lib-openstack",
+      "name": "OpenStack",
+      "assetType": "stencil-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md",
+        "evidence/web-sources.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "notice:openstack",
+        "decision:vendor-symbol-risk",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "OpenStack is a trademark of the OpenInfra Foundation; the icons contain no OpenStack logo.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Evidence establishing redistribution rights for this symbol set is pending.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-OpenStack.js",
+          "images/sidebar-openstack.png"
+        ],
+        "stencils": [
+          "openstack.xml"
+        ]
+      },
+      "decision": "vendor-symbol-risk",
+      "sidebarIds": [
+        "openstack"
+      ]
+    },
+    {
+      "id": "lib-active-directory",
+      "name": "Active Directory",
+      "assetType": "image-library",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0 as stated by the upstream README, subject to the library terms in img/LICENSE, shapes/LICENSE and stencils/LICENSE",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md",
+        "evidence/web-sources.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "notice:drawio-libraries",
+        "notice:microsoft",
+        "decision:vendor-symbol-risk",
+        "license-text:img/LICENSE",
+        "license-text:shapes/LICENSE",
+        "license-text:stencils/LICENSE"
+      ],
+      "attribution": "draw.io shape libraries, JGraph Ltd and draw.io AG; retain the library terms beside the assets.",
+      "trademark": "Visio-style Microsoft directory icons including Windows logos; no endorsement implied.",
+      "modification": "Atlassian restriction: the libraries and their derivatives may not be used as software assets in, distributed for use with, or incorporated into Atlassian products or products distributed through the Atlassian marketplace or plugin ecosystem without explicit written permission. End-user diagram output is exempt. Distributed unmodified; kw3 only removes excluded content.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Evidence establishing redistribution rights for this symbol set is pending.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-ActiveDirectory.js",
+          "img/lib/active_directory/*",
+          "images/sidebar-active_directory.png"
+        ],
+        "stencils": []
+      },
+      "decision": "vendor-symbol-risk",
+      "sidebarIds": [
+        "active_directory"
+      ]
+    },
+    {
+      "id": "lib-alibaba",
+      "name": "Alibaba Cloud",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-AlibabaCloud.js",
+          "images/sidebar-alibaba_cloud.png"
+        ],
+        "stencils": [
+          "alibaba_cloud.xml"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-allied-telesis",
+      "name": "Allied Telesis",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-AlliedTelesis.js",
+          "img/lib/allied_telesis/*",
+          "images/sidebar-allied_telesis.png"
+        ],
+        "stencils": []
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-android",
+      "name": "Android",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Android.js",
+          "shapes/mxAndroid.js",
+          "images/sidebar-android.png"
+        ],
+        "stencils": [
+          "android/*"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-atlassian",
+      "name": "Atlassian",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Atlassian.js",
+          "js/diagramly/sidebar/Sidebar-Atlassian2.js",
+          "shapes/mxAtlassian*.js",
+          "img/lib/atlassian/*",
+          "images/sidebar-atlassian.png",
+          "images/sidebar-atlassian2.png"
+        ],
+        "stencils": [
+          "atlassian.xml",
+          "atlassian2.xml"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-aws",
+      "name": "AWS",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-AWS.js",
+          "js/diagramly/sidebar/Sidebar-AWS3.js",
+          "js/diagramly/sidebar/Sidebar-AWS3D.js",
+          "js/diagramly/sidebar/Sidebar-AWS4.js",
+          "js/diagramly/sidebar/Sidebar-AWS4b.js",
+          "shapes/mxAWS*.js",
+          "images/sidebar-aws.png",
+          "images/sidebar-aws3.png",
+          "images/sidebar-aws3d.png",
+          "images/sidebar-aws4.png",
+          "images/sidebar-aws4b.png",
+          "images/sidebar-aws4r.png"
+        ],
+        "stencils": [
+          "aws/*",
+          "aws2/*",
+          "aws3.xml",
+          "aws3d.xml",
+          "aws4.xml"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-azure",
+      "name": "Azure",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Azure.js",
+          "js/diagramly/sidebar/Sidebar-Azure2.js",
+          "img/lib/azure2/*",
+          "images/sidebar-azure.png"
+        ],
+        "stencils": [
+          "azure.xml"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-mscae",
+      "name": "Microsoft Cloud and Enterprise",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-MSCAE.js",
+          "img/lib/mscae/*",
+          "images/sidebar-mscae.png"
+        ],
+        "stencils": [
+          "mscae/*"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-dynamics365",
+      "name": "Microsoft Dynamics 365",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Dynamics365.js",
+          "img/lib/dynamics365/*",
+          "images/sidebar-dynamics365.png"
+        ],
+        "stencils": []
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-office",
+      "name": "Microsoft Office",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Office.js",
+          "images/sidebar-office.png"
+        ],
+        "stencils": [
+          "office/*"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-gcp",
+      "name": "Google Cloud",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-GCP.js",
+          "js/diagramly/sidebar/Sidebar-GCP2.js",
+          "js/diagramly/sidebar/Sidebar-GCP3.js",
+          "js/diagramly/sidebar/Sidebar-GCPIcons.js",
+          "shapes/mxGCP2.js",
+          "images/sidebar-gcp.png",
+          "images/sidebar-gcp19.png",
+          "images/sidebar-gcp2.png",
+          "images/sidebar-gcp3.png",
+          "images/sidebar-gcpicons.png"
+        ],
+        "stencils": [
+          "gcp/*",
+          "gcp2.xml",
+          "gcp3.xml"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-gmdl",
+      "name": "Google Material Design",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Gmdl.js",
+          "shapes/mxGmdl.js",
+          "images/sidebar-gmdl.png"
+        ],
+        "stencils": [
+          "gmdl.xml"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-ibm",
+      "name": "IBM and IBM Cloud",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-IBM.js",
+          "js/diagramly/sidebar/Sidebar-IBMCloud.js",
+          "shapes/mxIBM.js",
+          "img/lib/ibm/*",
+          "images/sidebar-ibm.png",
+          "images/sidebar-ibmcloud.png"
+        ],
+        "stencils": [
+          "ibm.xml",
+          "ibm_cloud.xml"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-sap",
+      "name": "SAP",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-SAP.js",
+          "shapes/mxSAP.js",
+          "img/lib/sap/*",
+          "images/sidebar-sap.png"
+        ],
+        "stencils": []
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-citrix",
+      "name": "Citrix",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Citrix.js",
+          "js/diagramly/sidebar/Sidebar-Citrix2.js",
+          "images/sidebar-citrix.png",
+          "images/sidebar-citrix2.png"
+        ],
+        "stencils": [
+          "citrix.xml",
+          "citrix2.xml"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-cumulus",
+      "name": "Cumulus",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Cumulus.js",
+          "img/lib/cumulus/*",
+          "images/sidebar-cumulus.png"
+        ],
+        "stencils": []
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-salesforce",
+      "name": "Salesforce",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Salesforce.js",
+          "images/sidebar-salesforce.png"
+        ],
+        "stencils": [
+          "salesforce.xml"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-veeam",
+      "name": "Veeam",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Veeam.js",
+          "js/diagramly/sidebar/Sidebar-Veeam2.js",
+          "images/sidebar-veeam.png"
+        ],
+        "stencils": [
+          "veeam/*"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-vmware",
+      "name": "VMware Validated Design",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-VVD.js",
+          "images/sidebar-vvd.png"
+        ],
+        "stencils": [
+          "vvd.xml"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-ios",
+      "name": "Apple iOS",
+      "assetType": "vendor-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Vendor collection on the WP12.3 default removal list. Redistribution rights for the vendor graphics were not established; maintainer decision vendor-default-exclusion.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-Ios.js",
+          "js/diagramly/sidebar/Sidebar-Ios7.js",
+          "shapes/ios7/*",
+          "shapes/mockup/mxMockupiOS.js",
+          "images/sidebar-ios.png"
+        ],
+        "stencils": [
+          "ios7/icons.xml"
+        ]
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "lib-webicons",
+      "name": "Web Icons and Web Logos",
+      "assetType": "logo-collection",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Collections of third-party brand logos. Maintainer decision 2026-12-16: not distributed.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "js/diagramly/sidebar/Sidebar-WebIcons.js",
+          "images/sidebar-webIcons.png"
+        ],
+        "stencils": [
+          "webicons.xml",
+          "weblogos.xml"
+        ]
+      },
+      "decision": "vendor-symbol-risk"
+    },
+    {
+      "id": "lib-clipart",
+      "name": "Clip Art",
+      "assetType": "image-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Unknown.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Clip art of undocumented origin (WP12.3 default removal list).",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "img/clipart/*",
+          "img/computers/*",
+          "img/finance/*",
+          "img/networking/*",
+          "img/people/*",
+          "img/telecommunication/*",
+          "img/lib/clip_art/*",
+          "stencils/clipart/*",
+          "images/sidebar-clipart.png"
+        ],
+        "stencils": []
+      },
+      "decision": "vendor-default-exclusion",
+      "cut": [
+        {
+          "file": "js/diagramly/sidebar/Sidebar.js",
+          "start": "\t\tthis.setCurrentSearchEntryLibrary('clipart', 'computer');",
+          "end": "\t\tthis.addFlowchartPalette();"
+        }
+      ],
+      "markers": [
+        "Clipart / Computer",
+        "Clipart / Telecommunication"
+      ]
+    },
+    {
+      "id": "lib-google-app",
+      "name": "Google app icons",
+      "assetType": "image-library",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Google product icons (vendor marks).",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "img/google-app/*"
+        ],
+        "stencils": []
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "tpl-withdrawn",
+      "name": "Withdrawn templates",
+      "assetType": "diagram-template",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "CC-BY-4.0",
+      "evidence": [
+        "evidence/upstream/templates-LICENSE",
+        "evidence/upstream/README.md",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "See reason.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Templates that embed images of undocumented origin, load remote icons or fonts, or depend on excluded libraries. Their previews are withdrawn with them.",
+      "compatibility": "Not offered in the template dialog.",
+      "match": {
+        "files": [
+          "templates/basic/erd.png",
+          "templates/basic/erd.xml",
+          "templates/basic/mindmap.png",
+          "templates/basic/mindmap.xml",
+          "templates/basic/orgchart.png",
+          "templates/basic/orgchart.xml",
+          "templates/basic/placeholder.png",
+          "templates/basic/placeholder.xml",
+          "templates/business/business_model_1.png",
+          "templates/business/business_model_1.xml",
+          "templates/business/business_model_canvas_1.png",
+          "templates/business/business_model_canvas_1.xml",
+          "templates/network/active_directory.png",
+          "templates/network/active_directory.xml",
+          "templates/network/arista.png",
+          "templates/network/arista.xml",
+          "templates/network/citrix.png",
+          "templates/network/citrix.xml",
+          "templates/network/enterprise_1.png",
+          "templates/network/enterprise_1.xml",
+          "templates/network/fortinet.png",
+          "templates/network/fortinet.xml",
+          "templates/network/network.png",
+          "templates/network/network.xml",
+          "templates/network/telecomm.png",
+          "templates/network/telecomm.xml",
+          "templates/network/veeam.png",
+          "templates/network/veeam.xml",
+          "templates/network/wireless_home_network.png",
+          "templates/network/wireless_home_network.xml",
+          "templates/other/delivery_diagram.png",
+          "templates/other/delivery_diagram.xml",
+          "templates/other/infographic_1.png",
+          "templates/other/infographic_1.xml",
+          "templates/other/infographic_3.png",
+          "templates/other/infographic_3.xml",
+          "templates/other/infographic_4.png",
+          "templates/other/infographic_4.xml",
+          "templates/wireframes/home_page_hero_video_1.png",
+          "templates/wireframes/home_page_hero_video_1.xml"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "tpl-basic",
+      "name": "Templates: basic",
+      "assetType": "diagram-template",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "CC-BY-4.0",
+      "evidence": [
+        "evidence/upstream/templates-LICENSE",
+        "evidence/upstream/README.md",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio-templates",
+        "license-text:templates/LICENSE"
+      ],
+      "attribution": "Diagram templates by JGraph Ltd / draw.io, CC BY 4.0; kw3 distributes a filtered selection.",
+      "trademark": "No third-party marks identified.",
+      "modification": "CC BY 4.0: indicate changes. Templates are distributed unchanged; the catalog is filtered.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Upstream templates under CC BY 4.0 without embedded images, remote resources or references to excluded libraries. New or changed templates require review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "templates/basic/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "tpl-business",
+      "name": "Templates: business",
+      "assetType": "diagram-template",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "CC-BY-4.0",
+      "evidence": [
+        "evidence/upstream/templates-LICENSE",
+        "evidence/upstream/README.md",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio-templates",
+        "license-text:templates/LICENSE"
+      ],
+      "attribution": "Diagram templates by JGraph Ltd / draw.io, CC BY 4.0; kw3 distributes a filtered selection.",
+      "trademark": "No third-party marks identified.",
+      "modification": "CC BY 4.0: indicate changes. Templates are distributed unchanged; the catalog is filtered.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Upstream templates under CC BY 4.0 without embedded images, remote resources or references to excluded libraries. New or changed templates require review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "templates/business/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "tpl-charts",
+      "name": "Templates: charts",
+      "assetType": "diagram-template",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "CC-BY-4.0",
+      "evidence": [
+        "evidence/upstream/templates-LICENSE",
+        "evidence/upstream/README.md",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio-templates",
+        "license-text:templates/LICENSE"
+      ],
+      "attribution": "Diagram templates by JGraph Ltd / draw.io, CC BY 4.0; kw3 distributes a filtered selection.",
+      "trademark": "No third-party marks identified.",
+      "modification": "CC BY 4.0: indicate changes. Templates are distributed unchanged; the catalog is filtered.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Upstream templates under CC BY 4.0 without embedded images, remote resources or references to excluded libraries. New or changed templates require review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "templates/charts/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "tpl-engineering",
+      "name": "Templates: engineering",
+      "assetType": "diagram-template",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "CC-BY-4.0",
+      "evidence": [
+        "evidence/upstream/templates-LICENSE",
+        "evidence/upstream/README.md",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio-templates",
+        "license-text:templates/LICENSE"
+      ],
+      "attribution": "Diagram templates by JGraph Ltd / draw.io, CC BY 4.0; kw3 distributes a filtered selection.",
+      "trademark": "No third-party marks identified.",
+      "modification": "CC BY 4.0: indicate changes. Templates are distributed unchanged; the catalog is filtered.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Upstream templates under CC BY 4.0 without embedded images, remote resources or references to excluded libraries. New or changed templates require review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "templates/engineering/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "tpl-flowcharts",
+      "name": "Templates: flowcharts",
+      "assetType": "diagram-template",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "CC-BY-4.0",
+      "evidence": [
+        "evidence/upstream/templates-LICENSE",
+        "evidence/upstream/README.md",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio-templates",
+        "license-text:templates/LICENSE"
+      ],
+      "attribution": "Diagram templates by JGraph Ltd / draw.io, CC BY 4.0; kw3 distributes a filtered selection.",
+      "trademark": "No third-party marks identified.",
+      "modification": "CC BY 4.0: indicate changes. Templates are distributed unchanged; the catalog is filtered.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Upstream templates under CC BY 4.0 without embedded images, remote resources or references to excluded libraries. New or changed templates require review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "templates/flowcharts/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "tpl-layout",
+      "name": "Templates: layout",
+      "assetType": "diagram-template",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "CC-BY-4.0",
+      "evidence": [
+        "evidence/upstream/templates-LICENSE",
+        "evidence/upstream/README.md",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio-templates",
+        "license-text:templates/LICENSE"
+      ],
+      "attribution": "Diagram templates by JGraph Ltd / draw.io, CC BY 4.0; kw3 distributes a filtered selection.",
+      "trademark": "No third-party marks identified.",
+      "modification": "CC BY 4.0: indicate changes. Templates are distributed unchanged; the catalog is filtered.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Upstream templates under CC BY 4.0 without embedded images, remote resources or references to excluded libraries. New or changed templates require review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "templates/layout/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "tpl-maps",
+      "name": "Templates: maps",
+      "assetType": "diagram-template",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "CC-BY-4.0",
+      "evidence": [
+        "evidence/upstream/templates-LICENSE",
+        "evidence/upstream/README.md",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio-templates",
+        "license-text:templates/LICENSE"
+      ],
+      "attribution": "Diagram templates by JGraph Ltd / draw.io, CC BY 4.0; kw3 distributes a filtered selection.",
+      "trademark": "No third-party marks identified.",
+      "modification": "CC BY 4.0: indicate changes. Templates are distributed unchanged; the catalog is filtered.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Upstream templates under CC BY 4.0 without embedded images, remote resources or references to excluded libraries. New or changed templates require review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "templates/maps/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "tpl-network",
+      "name": "Templates: network",
+      "assetType": "diagram-template",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "CC-BY-4.0",
+      "evidence": [
+        "evidence/upstream/templates-LICENSE",
+        "evidence/upstream/README.md",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio-templates",
+        "license-text:templates/LICENSE"
+      ],
+      "attribution": "Diagram templates by JGraph Ltd / draw.io, CC BY 4.0; kw3 distributes a filtered selection.",
+      "trademark": "No third-party marks identified.",
+      "modification": "CC BY 4.0: indicate changes. Templates are distributed unchanged; the catalog is filtered.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Upstream templates under CC BY 4.0 without embedded images, remote resources or references to excluded libraries. New or changed templates require review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "templates/network/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "tpl-other",
+      "name": "Templates: other",
+      "assetType": "diagram-template",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "CC-BY-4.0",
+      "evidence": [
+        "evidence/upstream/templates-LICENSE",
+        "evidence/upstream/README.md",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio-templates",
+        "license-text:templates/LICENSE"
+      ],
+      "attribution": "Diagram templates by JGraph Ltd / draw.io, CC BY 4.0; kw3 distributes a filtered selection.",
+      "trademark": "No third-party marks identified.",
+      "modification": "CC BY 4.0: indicate changes. Templates are distributed unchanged; the catalog is filtered.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Upstream templates under CC BY 4.0 without embedded images, remote resources or references to excluded libraries. New or changed templates require review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "templates/other/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "tpl-software",
+      "name": "Templates: software",
+      "assetType": "diagram-template",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "CC-BY-4.0",
+      "evidence": [
+        "evidence/upstream/templates-LICENSE",
+        "evidence/upstream/README.md",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio-templates",
+        "license-text:templates/LICENSE"
+      ],
+      "attribution": "Diagram templates by JGraph Ltd / draw.io, CC BY 4.0; kw3 distributes a filtered selection.",
+      "trademark": "No third-party marks identified.",
+      "modification": "CC BY 4.0: indicate changes. Templates are distributed unchanged; the catalog is filtered.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Upstream templates under CC BY 4.0 without embedded images, remote resources or references to excluded libraries. New or changed templates require review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "templates/software/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "tpl-tables",
+      "name": "Templates: tables",
+      "assetType": "diagram-template",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "CC-BY-4.0",
+      "evidence": [
+        "evidence/upstream/templates-LICENSE",
+        "evidence/upstream/README.md",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio-templates",
+        "license-text:templates/LICENSE"
+      ],
+      "attribution": "Diagram templates by JGraph Ltd / draw.io, CC BY 4.0; kw3 distributes a filtered selection.",
+      "trademark": "No third-party marks identified.",
+      "modification": "CC BY 4.0: indicate changes. Templates are distributed unchanged; the catalog is filtered.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Upstream templates under CC BY 4.0 without embedded images, remote resources or references to excluded libraries. New or changed templates require review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "templates/tables/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "tpl-uml",
+      "name": "Templates: uml",
+      "assetType": "diagram-template",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "CC-BY-4.0",
+      "evidence": [
+        "evidence/upstream/templates-LICENSE",
+        "evidence/upstream/README.md",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio-templates",
+        "license-text:templates/LICENSE"
+      ],
+      "attribution": "Diagram templates by JGraph Ltd / draw.io, CC BY 4.0; kw3 distributes a filtered selection.",
+      "trademark": "No third-party marks identified.",
+      "modification": "CC BY 4.0: indicate changes. Templates are distributed unchanged; the catalog is filtered.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Upstream templates under CC BY 4.0 without embedded images, remote resources or references to excluded libraries. New or changed templates require review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "templates/uml/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "tpl-venn",
+      "name": "Templates: venn",
+      "assetType": "diagram-template",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "CC-BY-4.0",
+      "evidence": [
+        "evidence/upstream/templates-LICENSE",
+        "evidence/upstream/README.md",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio-templates",
+        "license-text:templates/LICENSE"
+      ],
+      "attribution": "Diagram templates by JGraph Ltd / draw.io, CC BY 4.0; kw3 distributes a filtered selection.",
+      "trademark": "No third-party marks identified.",
+      "modification": "CC BY 4.0: indicate changes. Templates are distributed unchanged; the catalog is filtered.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Upstream templates under CC BY 4.0 without embedded images, remote resources or references to excluded libraries. New or changed templates require review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "templates/venn/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "tpl-wireframes",
+      "name": "Templates: wireframes",
+      "assetType": "diagram-template",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "CC-BY-4.0",
+      "evidence": [
+        "evidence/upstream/templates-LICENSE",
+        "evidence/upstream/README.md",
+        "evidence/decisions.md"
+      ],
+      "conditions": [
+        "notice:drawio-templates",
+        "license-text:templates/LICENSE"
+      ],
+      "attribution": "Diagram templates by JGraph Ltd / draw.io, CC BY 4.0; kw3 distributes a filtered selection.",
+      "trademark": "No third-party marks identified.",
+      "modification": "CC BY 4.0: indicate changes. Templates are distributed unchanged; the catalog is filtered.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Upstream templates under CC BY 4.0 without embedded images, remote resources or references to excluded libraries. New or changed templates require review.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "templates/wireframes/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "tpl-cloud-aws",
+      "name": "Templates: AWS cloud",
+      "assetType": "diagram-template",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Templates built on an excluded vendor library.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "templates/cloud/aws/*"
+        ],
+        "stencils": []
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "tpl-cloud-azure",
+      "name": "Templates: AZURE cloud",
+      "assetType": "diagram-template",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Templates built on an excluded vendor library.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "templates/cloud/azure/*"
+        ],
+        "stencils": []
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "tpl-cloud-gcp",
+      "name": "Templates: GCP cloud",
+      "assetType": "diagram-template",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Templates built on an excluded vendor library.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "templates/cloud/gcp/*"
+        ],
+        "stencils": []
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "tpl-cloud-ibm",
+      "name": "Templates: IBM cloud",
+      "assetType": "diagram-template",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Templates built on an excluded vendor library.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "templates/cloud/ibm/*"
+        ],
+        "stencils": []
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "drawio-marks",
+      "name": "draw.io logos and application icons",
+      "assetType": "trademark",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Trademark; not licensed by Apache-2.0",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "draw.io marks (EU TM 018062448).",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "draw.io marks. The trademark guidelines require modified distributions to use their own name and logo; kw3 ships its own branding.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "favicon.ico",
+          "images/drawio.svg",
+          "images/drawlogo*",
+          "images/logo*.png",
+          "images/logo-small.gif",
+          "images/favicon-*",
+          "images/icon-*.png",
+          "images/apple-touch-icon.png",
+          "images/android-chrome-*",
+          "images/gadget-*",
+          "images/embed-icon.png",
+          "images/draw-search.png",
+          "images/sketch-logo128.png",
+          "images/*-connector-atlas.*",
+          "images/cloud-connector-atlas.png",
+          "images/plant-uml-atlas.png"
+        ],
+        "stencils": []
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "service-logos",
+      "name": "Third-party service logos",
+      "assetType": "trademark",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Vendor marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Logos of storage and social services and icons of undocumented origin, used only by storage integrations that kw3 disables.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "images/document-google-drive-icon-80.png",
+          "images/facebook.png",
+          "images/github-logo*",
+          "images/gitlab-logo*",
+          "images/glyphicons_*",
+          "images/google-drive-logo*",
+          "images/google-share.png",
+          "images/logo-confluence.png",
+          "images/logo-jira.png",
+          "images/notion-logo*",
+          "images/onedrive-logo*",
+          "images/samepage-icon-color.svg",
+          "images/trello-logo*",
+          "images/tweet.png",
+          "images/youtube.png",
+          "images/aui-wait.gif",
+          "images/osa_*"
+        ],
+        "stencils": []
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "unused-integrations",
+      "name": "Unused third-party integrations",
+      "assetType": "software",
+      "publisher": "Vendor graphics redistributed by the upstream draw.io project",
+      "license": "Upstream library terms; vendor terms not established",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "Microsoft and monday.com marks.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Microsoft Teams, OneDrive and monday.com integrations that kw3 does not use. OneDrive.js carries a Microsoft copyright without a license grant.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "teams.html",
+          "onedrive3.html",
+          "monday-app-association.json",
+          "js/onedrive/OneDrive.js"
+        ],
+        "stencils": []
+      },
+      "decision": "vendor-default-exclusion"
+    },
+    {
+      "id": "java-webapp-metadata",
+      "name": "Java web application metadata and libraries",
+      "assetType": "software",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Various; not distributed",
+      "evidence": [
+        "evidence/upstream/README.md",
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/img-LICENSE",
+        "evidence/upstream/shapes-LICENSE",
+        "evidence/upstream/stencils-LICENSE",
+        "evidence/decisions.md"
+      ],
+      "conditions": [],
+      "attribution": "Not distributed.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Not distributed.",
+      "dependencies": [],
+      "disposition": "REMOVE",
+      "status": "REJECTED",
+      "reason": "Server-side Java files not used by the static editor.",
+      "compatibility": "Not distributed. Existing diagrams keep their styles; affected shapes render as plain rectangles or broken-image placeholders. There were no existing users at the time of review.",
+      "match": {
+        "files": [
+          "WEB-INF/*",
+          "META-INF/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-pako",
+      "name": "pako 2.2.0",
+      "assetType": "third-party-software",
+      "publisher": "Vitaly Puzrin, Andrei Tuputcyn",
+      "license": "MIT AND Zlib",
+      "evidence": [
+        "evidence/third-party/pako.txt"
+      ],
+      "conditions": [
+        "notice:pako"
+      ],
+      "attribution": "pako, MIT and Zlib licenses.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Third-party component bundled by the upstream editor; license verified from the published upstream license file.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/deflate/pako.min.js"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-crypto-js",
+      "name": "crypto-js 4.2.0",
+      "assetType": "third-party-software",
+      "publisher": "Jeff Mott, Evan Vosberg",
+      "license": "MIT",
+      "evidence": [
+        "evidence/third-party/crypto-js.txt"
+      ],
+      "conditions": [
+        "notice:crypto-js"
+      ],
+      "attribution": "crypto-js, MIT license.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Third-party component bundled by the upstream editor; license verified from the published upstream license file.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/cryptojs/aes.min.js"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-jquery",
+      "name": "jQuery 3.6.0",
+      "assetType": "third-party-software",
+      "publisher": "OpenJS Foundation and other contributors",
+      "license": "MIT",
+      "evidence": [
+        "evidence/third-party/jquery.txt"
+      ],
+      "conditions": [
+        "notice:jquery"
+      ],
+      "attribution": "jQuery, MIT license.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Third-party component bundled by the upstream editor; license verified from the published upstream license file.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/jquery/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-jszip",
+      "name": "JSZip 3.10.1",
+      "assetType": "third-party-software",
+      "publisher": "Stuart Knightley and contributors",
+      "license": "MIT OR GPL-3.0-or-later",
+      "evidence": [
+        "evidence/third-party/jszip.txt"
+      ],
+      "conditions": [
+        "notice:jszip"
+      ],
+      "attribution": "JSZip, distributed under the MIT option.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Third-party component bundled by the upstream editor; license verified from the published upstream license file.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/jszip/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-perfect-freehand",
+      "name": "perfect-freehand 1.2.3",
+      "assetType": "third-party-software",
+      "publisher": "Steve Ruiz",
+      "license": "MIT",
+      "evidence": [
+        "evidence/third-party/perfect-freehand.txt"
+      ],
+      "conditions": [
+        "notice:perfect-freehand"
+      ],
+      "attribution": "perfect-freehand, MIT license.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Third-party component bundled by the upstream editor; license verified from the published upstream license file.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/freehand/perfect-freehand.js"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-roughjs",
+      "name": "Rough.js 4.6.6",
+      "assetType": "third-party-software",
+      "publisher": "Preet Shihn",
+      "license": "MIT",
+      "evidence": [
+        "evidence/third-party/roughjs.txt"
+      ],
+      "conditions": [
+        "notice:roughjs"
+      ],
+      "attribution": "Rough.js, MIT license.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Third-party component bundled by the upstream editor; license verified from the published upstream license file.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/rough/rough.min.js"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-spin",
+      "name": "spin.js 2.0.0",
+      "assetType": "third-party-software",
+      "publisher": "Felix Gnass",
+      "license": "MIT",
+      "evidence": [
+        "evidence/third-party/spin.txt"
+      ],
+      "conditions": [
+        "notice:spin"
+      ],
+      "attribution": "spin.js, MIT license.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Third-party component bundled by the upstream editor; license verified from the published upstream license file.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/spin/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-dompurify",
+      "name": "DOMPurify 3.4.18",
+      "assetType": "third-party-software",
+      "publisher": "Cure53 and other contributors",
+      "license": "MPL-2.0 OR Apache-2.0",
+      "evidence": [
+        "evidence/third-party/dompurify.txt"
+      ],
+      "conditions": [
+        "notice:dompurify"
+      ],
+      "attribution": "DOMPurify, distributed under the Apache-2.0 option.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Third-party component bundled by the upstream editor; license verified from the published upstream license file.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/sanitizer/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-simple-peer",
+      "name": "simple-peer 9.10.0",
+      "assetType": "third-party-software",
+      "publisher": "Feross Aboukhadijeh",
+      "license": "MIT",
+      "evidence": [
+        "evidence/third-party/simple-peer.txt"
+      ],
+      "conditions": [
+        "notice:simple-peer"
+      ],
+      "attribution": "simple-peer, MIT license.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Third-party component bundled by the upstream editor; license verified from the published upstream license file.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/simplepeer/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-mermaid",
+      "name": "Mermaid bundle",
+      "assetType": "third-party-software",
+      "publisher": "Knut Sveidqvist and contributors (bundled by draw.io)",
+      "license": "MIT",
+      "evidence": [
+        "evidence/third-party/mermaid.txt"
+      ],
+      "conditions": [
+        "notice:mermaid"
+      ],
+      "attribution": "Mermaid, MIT license.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Third-party component bundled by the upstream editor; license verified from the published upstream license file.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/mermaid/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-elk",
+      "name": "Eclipse Layout Kernel (elkjs) bundle",
+      "assetType": "third-party-software",
+      "publisher": "Kiel University and contributors (bundled by draw.io)",
+      "license": "EPL-2.0",
+      "evidence": [
+        "evidence/third-party/elk.txt"
+      ],
+      "conditions": [
+        "notice:elk"
+      ],
+      "attribution": "elkjs, EPL-2.0; source available from the Eclipse project.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Exact corresponding source and build materials for the draw.io bundle are pending.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/elk/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-bridge",
+      "name": "Bridge.NET 15.6.0 runtime",
+      "assetType": "third-party-software",
+      "publisher": "Object.NET, Inc.",
+      "license": "Apache-2.0",
+      "evidence": [
+        "evidence/third-party/bridge.txt"
+      ],
+      "conditions": [
+        "notice:bridge"
+      ],
+      "attribution": "Bridge.NET, Apache-2.0.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Third-party component bundled by the upstream editor; license verified from the published upstream license file.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/orgchart/bridge.min.js",
+          "js/orgchart/bridge.collections.min.js"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-orgchart-layout",
+      "name": "OrgChart.Layout",
+      "assetType": "third-party-software",
+      "publisher": "Roman Polunin",
+      "license": "MIT",
+      "evidence": [
+        "evidence/third-party/orgchart-layout.txt"
+      ],
+      "conditions": [
+        "notice:orgchart-layout"
+      ],
+      "attribution": "OrgChart by Roman Polunin, MIT license.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Third-party component bundled by the upstream editor; license verified from the published upstream license file.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/orgchart/OrgChart.Layout.min.js"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-mathjax",
+      "name": "MathJax 4.1.3 bundle",
+      "assetType": "third-party-software",
+      "publisher": "The MathJax Consortium",
+      "license": "Apache-2.0",
+      "evidence": [
+        "evidence/third-party/mathjax.txt"
+      ],
+      "conditions": [
+        "notice:mathjax"
+      ],
+      "attribution": "MathJax, Apache-2.0.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Third-party component bundled by the upstream editor; license verified from the published upstream license file.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "math4/es5/drawio-mathjax.min.js"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-workbox",
+      "name": "Workbox runtime",
+      "assetType": "third-party-software",
+      "publisher": "Google LLC",
+      "license": "MIT",
+      "evidence": [
+        "evidence/third-party/workbox.txt"
+      ],
+      "conditions": [
+        "notice:workbox"
+      ],
+      "attribution": "Workbox, MIT license.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Third-party component bundled by the upstream editor; license verified from the published upstream license file.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "workbox-*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "font-architects-daughter",
+      "name": "Architects Daughter font",
+      "assetType": "font",
+      "publisher": "Kimberly Geswein",
+      "license": "OFL-1.1",
+      "evidence": [
+        "evidence/third-party/architects-daughter.txt"
+      ],
+      "conditions": [
+        "notice:architects-daughter"
+      ],
+      "attribution": "Architects Daughter, SIL Open Font License 1.1.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed unmodified as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Third-party component bundled by the upstream editor; license verified from the published upstream license file.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "styles/fonts/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "sw-plantuml",
+      "name": "PlantUML bundle",
+      "assetType": "third-party-software",
+      "publisher": "Unknown (bundled by draw.io)",
+      "license": "Unknown",
+      "evidence": [
+        "evidence/decisions.md",
+        "evidence/third-party/plantuml.txt"
+      ],
+      "conditions": [
+        "notice:plantuml",
+        "decision:bundled-library-risk"
+      ],
+      "attribution": "See THIRD-PARTY-NOTICES.md.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "The origin and license of this exact PlantUML bundle are pending.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/plantuml/*"
+        ],
+        "stencils": []
+      },
+      "decision": "bundled-library-risk"
+    },
+    {
+      "id": "sw-libavoid",
+      "name": "libavoid (Adaptagrams) bundle",
+      "assetType": "third-party-software",
+      "publisher": "Monash University and contributors (compiled by draw.io)",
+      "license": "LGPL-2.1-or-later",
+      "evidence": [
+        "evidence/decisions.md",
+        "evidence/third-party/libavoid.txt"
+      ],
+      "conditions": [
+        "notice:libavoid",
+        "decision:bundled-library-risk"
+      ],
+      "attribution": "See THIRD-PARTY-NOTICES.md.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Distributed as bundled upstream.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "PENDING",
+      "reason": "Exact corresponding source and build materials are pending.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "js/libavoid-js/libavoid.min.js",
+          "js/libavoid-js/LICENSE"
+        ],
+        "stencils": []
+      },
+      "decision": "bundled-library-risk"
+    },
+    {
+      "id": "drawio-ui-images",
+      "name": "draw.io user interface images",
+      "assetType": "ui-image",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0",
+      "evidence": [
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/README.md"
+      ],
+      "conditions": [
+        "notice:drawio"
+      ],
+      "attribution": "draw.io, Apache-2.0.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Unmodified.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Generic interface icons of the draw.io application. Marks and third-party logos are listed separately.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "images/*",
+          "mxgraph/images/*"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "drawio-library-terms",
+      "name": "Upstream license and terms files",
+      "assetType": "license-text",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0",
+      "evidence": [
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/README.md"
+      ],
+      "conditions": [
+        "notice:drawio"
+      ],
+      "attribution": "Retained beside the covered content.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Unmodified.",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Required license and terms texts.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "img/LICENSE",
+          "shapes/LICENSE",
+          "stencils/LICENSE",
+          "templates/LICENSE",
+          "/LICENSE",
+          "/README.md"
+        ],
+        "stencils": []
+      }
+    },
+    {
+      "id": "drawio-source",
+      "name": "draw.io application source",
+      "assetType": "software",
+      "publisher": "JGraph Ltd, draw.io Ltd and draw.io AG (upstream draw.io project)",
+      "license": "Apache-2.0",
+      "evidence": [
+        "evidence/upstream/LICENSE",
+        "evidence/upstream/README.md"
+      ],
+      "conditions": [
+        "notice:drawio",
+        "license-text:/LICENSE"
+      ],
+      "attribution": "draw.io, JGraph Ltd and draw.io AG, Apache-2.0.",
+      "trademark": "No third-party marks identified.",
+      "modification": "Apache-2.0: modified files carry the kw3 patch notice (patches/ and kw3-NOTICE).",
+      "dependencies": [],
+      "disposition": "KEEP",
+      "status": "APPROVED_WITH_CONDITIONS",
+      "reason": "Upstream application code, translations, styles and plugins; patched by kw3 as recorded in patches/.",
+      "compatibility": "Distributed unchanged.",
+      "match": {
+        "files": [
+          "/VERSION",
+          "index.html",
+          "*.html",
+          "*.css",
+          "*.svg",
+          "service-worker.js*",
+          "js/*",
+          "mxgraph/*",
+          "resources/*",
+          "styles/*",
+          "plugins/*",
+          "connect/*",
+          "math4/es5/startup.js",
+          "templates/index.xml"
+        ],
+        "stencils": []
+      }
+    }
+  ]
+}

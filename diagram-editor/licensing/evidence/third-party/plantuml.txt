@@ -1,0 +1,9 @@
+PlantUML bundle (js/plantuml/drawio-plantuml.min.js) in draw.io v32.7.4
+
+No license notice is present in the bundled file or elsewhere in the upstream
+repository. PlantUML is published by its authors under several alternative
+licenses (GPL, LGPL, Apache, EPL and MIT variants); the variant from which this
+bundle was produced is undocumented. License and obligations are UNKNOWN.
+
+Retained by maintainer decision bundled-library-risk (2026-12-16); see
+../decisions.md.

@@ -61,6 +61,10 @@ jobs:
         with:
           name: validated-release-images
           path: ${{ runner.temp }}/kw3-images
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: validated-release-sources
+          path: ${{ runner.temp }}/kw3-sources
       - name: Install OCI transport
         run: |
           sudo apt-get update
@@ -70,6 +74,12 @@ jobs:
           bash ci/project-checks.sh audit "$RUNNER_TEMP/publication-npm-reports"
           python3 ci/scan.py --verify-only --images "$RUNNER_TEMP/kw3-images" \
             --reports "$RUNNER_TEMP/publication-image-reports"
+      - name: Recheck licensing compliance of the validated artifacts
+        run: |
+          python3 diagram-editor/licensing/assets.py verify-image "$RUNNER_TEMP/kw3-images/diagram-editor.tar" \
+            --report "$RUNNER_TEMP/publication-license-reports/diagram-editor-image"
+          python3 ci/licenses.py check --images "$RUNNER_TEMP/kw3-images" \
+            --reports "$RUNNER_TEMP/publication-license-reports"
       - name: Publish verified OCI archives and create the release
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -78,7 +88,10 @@ jobs:
           KW3_RELEASE_REVISION: ${{ needs.prepare.outputs.revision }}
         run: |
           python3 ci/publish.py --images "$RUNNER_TEMP/kw3-images" \
-            --tag "$GITHUB_REF_NAME" --revision "$KW3_RELEASE_REVISION"
+            --tag "$GITHUB_REF_NAME" --revision "$KW3_RELEASE_REVISION" \
+            --license-reports "$RUNNER_TEMP/publication-license-reports" \
+            --source-materials "$RUNNER_TEMP/kw3-sources" \
+            --source-archive "$RUNNER_TEMP/kw3-sources/kw3-$GITHUB_REF_NAME-source.tar.gz"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -86,4 +99,5 @@ jobs:
           path: |
             ${{ runner.temp }}/publication-npm-reports
             ${{ runner.temp }}/publication-image-reports
+            ${{ runner.temp }}/publication-license-reports
           if-no-files-found: error

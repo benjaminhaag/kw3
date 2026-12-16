@@ -1,0 +1,18 @@
+# Web sources consulted (retrieved 2026-12-16)
+
+These are summaries of public pages, recorded as review evidence. They are not
+legal advice. Where a page could not be retrieved, this record says so.
+
+| Topic | Source | Finding |
+| --- | --- | --- |
+| draw.io trademarks | https://www.drawio.com/trust/trademarks/ | A modified distribution must use its own name and logo. Factual statements such as "based on the draw.io source code" and "Opens and saves `.drawio` files" are permitted. "drawio" may not appear in application, repository or package names. |
+| draw.io terms of use | https://www.drawio.com/trust/terms-of-use/ | Version 1.4 (2026-12-06) governs the hosted services, not the source code. |
+| draw.io source | https://github.com/jgraph/drawio/tree/f411a11f4f6b8994d869bdbc45f4d4d9e2284f34 | The README and license files are copied in `evidence/upstream/`. The README states that third-party icon licenses were verified for use in the upstream project. |
+| Kubernetes icons | https://github.com/kubernetes/community/tree/main/icons | The icons are released under Apache-2.0 or CC BY 4.0 (`third-party/kubernetes-icons-README.md`). The Kubernetes name and logo are Linux Foundation trademarks under its trademark guidelines. The draw.io stencil names match the official icon set (api, c-c-m, c-m, crb, crd, deploy, ds, ep, etcd, hpa, ing, job, ...). |
+| Bootstrap | https://github.com/twbs/bootstrap/blob/main/LICENSE, https://github.com/twbs/icons/blob/main/LICENSE | Bootstrap and Bootstrap Icons are MIT licensed by The Bootstrap Authors. The draw.io shapes are vector drawings of Bootstrap components, and the stencil family contains no embedded Bootstrap files. |
+| Cisco icons | https://www.cisco.com/c/en/us/about/brand-center/network-topology-icons.html | "You may use them freely, but you may not alter them". Use is authorized only in unmodified format. The page does not address redistribution or inclusion in software libraries and has no separate terms for Cisco SAFE. Permission requests go to https://web-help.cisco.com/inquiry. |
+| Microsoft Entra and Azure icons | https://learn.microsoft.com/en-us/entra/architecture/architecture-icons | The icons may be used in architecture diagrams, training materials and documentation. They may not be cropped or distorted. Bundling in software is not addressed, and the page does not cover the historical Active Directory icons. |
+| OpenStack | https://www.openstack.org/brand/ and https://github.com/openstack/heat-dashboard | There is no official architecture icon set, and the logo requires a trademark license. heat-dashboard (Apache-2.0) has grey resource icons for volume, server, keypair, port, router, floating IP, security group, network and policy, which correspond by name to 9 of the 18 draw.io shapes. The other 9 have no traced source. |
+| Bridge.NET 15.6.0 | https://www.nuget.org/packages/Bridge.Core/15.6.0 | The package archive contains `LICENSE.md` with the Apache License 2.0 (`third-party/bridge.txt`). |
+| OrgChart.Layout | https://www.nuget.org/packages/RomanPolunin.OrgChart.Net/1.1.0, https://github.com/romanpolunin/OrgChart | Roman Polunin's OrgChart is MIT licensed (`third-party/orgchart-layout.txt`), and its JavaScript output is named OrgChart.Layout. Correspondence to the exact draw.io build is plausible from the namespaces but not byte-verified. |
+| Third-party license files | GitHub raw files at the versions in `upstream/dependencies-package.json` where tags exist | These are copied in `third-party/`. Rough.js and spin.js have no tag for the pinned version, so their texts come from the default branch. Mermaid, elkjs and Workbox have no pinned version upstream. |

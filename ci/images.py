@@ -159,6 +159,9 @@ def build(args):
             "--tag", f"{name}:{args.version}", "--output", f"type=oci,dest={archive}",
             "--file", "-",
         ]
+        if args.tag:
+            source_url = f"https://github.com/benjaminhaag/kw3/releases/tag/{args.tag}"
+            command.extend(["--label", f"io.zyberbase.kw3.corresponding-source={source_url}"])
         if target := spec.get("target"):
             command.extend(["--target", target])
         for key, value in spec.get("additional_contexts", {}).items():
@@ -172,6 +175,8 @@ def build(args):
         if f"{config['os']}/{config['architecture']}" != PLATFORM:
             raise ValueError(f"Invalid architecture for {service}")
         labels = config["config"]["Labels"]
+        if args.tag and labels.get("io.zyberbase.kw3.corresponding-source") != source_url:
+            raise ValueError(f"Missing release source access URL for {service}")
         for key in ("title", "description", "source", "licenses"):
             if not labels.get(f"org.opencontainers.image.{key}"):
                 raise ValueError(f"Missing OCI {key} for {service}")

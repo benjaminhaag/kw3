@@ -11,6 +11,11 @@ Knowledge Workspace 3 applies cursor timing and independent branding patches
 and adds integration configuration and plugins. Diagram templates are distributed
 under CC BY 4.0 with their upstream credits and license. The separate notices
 in img, shapes and stencils apply to those assets and their derivatives.
-The build, patches and integration source are
-available at https://github.com/benjaminhaag/kw3. Use the OCI revision and the
-release manifest to select the matching kw3 and draw.io source revisions.
+Original kw3 code is licensed under AGPL-3.0-only. See licenses/AGPL-3.0.txt
+and licenses/THIRD-PARTY-NOTICES.md for the first-party terms, third-party terms,
+copyright notices and upstream attribution.
+
+For a public binary release, use the image version and revision to find the
+matching entry at https://github.com/benjaminhaag/kw3/releases. Download the
+exact-revision kw3 source archive and see SOURCE-ACCESS.md for third-party
+source materials, extraction instructions and checksums.

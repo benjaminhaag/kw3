@@ -1,0 +1,11028 @@
+{
+ "schemaVersion": 2,
+ "images": {},
+ "groups": {},
+ "legacyPending": {
+  "block-editor": {
+   "apk/alpine/alpine-baselayout": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-baselayout-data": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-keys": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-release": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/aom-libs": {
+    "licenses": [
+     "BSD-2-Clause",
+     "custom"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/apk-tools": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/brotli-libs": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox-binsh": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/c-ares": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ca-certificates": {
+    "licenses": [
+     "MIT",
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ca-certificates-bundle": {
+    "licenses": [
+     "MIT",
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/curl": {
+    "licenses": [
+     "curl"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/fontconfig": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/freetype": {
+    "licenses": [
+     "FTL",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/geoip": {
+    "licenses": [
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/gettext-envsubst": {
+    "licenses": [
+     "GPL-3.0-or-later",
+     "LGPL-2.1-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/jq": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libapk": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libavif": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libbsd": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libbz2": {
+    "licenses": [
+     "bzip-2-1.0.6"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libcrypto3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libcurl": {
+    "licenses": [
+     "curl"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libdav1d": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libedit": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libexpat": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libgcc": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libgd": {
+    "licenses": [
+     "GD"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libice": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libidn2": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libintl": {
+    "licenses": [
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libjpeg-turbo": {
+    "licenses": [
+     "BSD-3-Clause",
+     "IJG",
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libmaxminddb-libs": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libmd": {
+    "licenses": [
+     "BSD-2-Clause",
+     "BSD-3-Clause",
+     "Beerware",
+     "Domain",
+     "ISC",
+     "Public"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libncursesw": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libpng": {
+    "licenses": [
+     "Libpng"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libpsl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libsharpyuv": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libsm": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libssl3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libstdc++": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libunistring": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libuuid": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libwebp": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libx11": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxau": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxcb": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxdmcp": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxext": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxml2": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxpm": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxslt": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxt": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libyuv": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl-utils": {
+    "licenses": [
+     "BSD-2-Clause",
+     "GPL-2.0-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ncurses-terminfo-base": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nghttp2-libs": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-acme": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-geoip": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-image-filter": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-njs": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-xslt": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/oniguruma": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/pcre2": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/scanelf": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ssl_client": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/tiff": {
+    "licenses": [
+     "libtiff"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/tzdata": {
+    "licenses": [
+     "Public-Domain"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/xz-libs": {
+    "licenses": [
+     "0BSD",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later",
+     "Public-Domain"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/zlib": {
+    "licenses": [
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/zstd-libs": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@base-ui/react": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@base-ui/utils": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@blocknote/core": {
+    "licenses": [
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@blocknote/react": {
+    "licenses": [
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@blocknote/shadcn": {
+    "licenses": [
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@floating-ui/core": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@floating-ui/dom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@floating-ui/react": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@floating-ui/react-dom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@floating-ui/utils": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@handlewithcare/prosemirror-inputrules": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@hocuspocus/common": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@hocuspocus/provider": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@lifeomic/attempt": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@shikijs/core": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@shikijs/engine-oniguruma": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@shikijs/langs": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@shikijs/primitive": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@shikijs/themes": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@shikijs/types": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@shikijs/vscode-textmate": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@tiptap/core": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@tiptap/extension-bold": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@tiptap/extension-code": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@tiptap/extension-italic": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@tiptap/extension-strike": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@tiptap/extension-text": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@tiptap/extension-underline": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@tiptap/extensions": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@tiptap/react": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/ccount": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/character-entities-html4": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/character-entities-legacy": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/class-variance-authority": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/clsx": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/comma-separated-tokens": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/fast-deep-equal": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/frimousse": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/hast-util-to-html": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/hast-util-whitespace": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/html-void-elements": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/katex": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/lib0": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/lucide-react": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/orderedmap": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/property-information": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/prosemirror-commands": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/prosemirror-gapcursor": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/prosemirror-highlight": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/prosemirror-history": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/prosemirror-keymap": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/prosemirror-model": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/prosemirror-schema-list": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/prosemirror-state": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/prosemirror-tables": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/prosemirror-transform": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/prosemirror-view": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/react": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/react-dom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/react-icons": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/rope-sequence": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/scheduler": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/shiki": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/space-separated-tokens": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/stringify-entities": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/tabbable": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/tailwind-merge": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/use-sync-external-store": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/w3c-keyname": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/y-prosemirror": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/y-protocols": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/yjs": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/zwitch": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   }
+  },
+  "block-editor-backend": {
+   "apk/alpine/alpine-baselayout": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-baselayout-data": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-keys": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-release": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/apk-tools": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox-binsh": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ca-certificates-bundle": {
+    "licenses": [
+     "MIT",
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libapk": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libatomic": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libcrypto3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libgcc": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libssl3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libstdc++": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl-utils": {
+    "licenses": [
+     "BSD-2-Clause",
+     "GPL-2.0-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/scanelf": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ssl_client": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/zlib": {
+    "licenses": [
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "golang/github.com/go-json-experiment/json": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "golang/github.com/klauspost/cpuid/v2": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "golang/github.com/mackerelio/go-osstat": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "golang/github.com/microsoft/typescript-go": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "golang/github.com/zeebo/xxh3": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "golang/golang.org/x/sync": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "golang/golang.org/x/sys": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "golang/golang.org/x/term": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "golang/golang.org/x/text": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "golang/stdlib": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@asamuzakjp/css-color": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@asamuzakjp/dom-selector": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@asamuzakjp/generational-cache": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@asamuzakjp/nwsapi": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@blocknote/core": {
+    "licenses": [
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@blocknote/react": {
+    "licenses": [
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@blocknote/server-util": {
+    "licenses": [
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@bramus/specificity": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@csstools/color-helpers": {
+    "licenses": [
+     "MIT-0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@csstools/css-calc": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@csstools/css-color-parser": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@csstools/css-parser-algorithms": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@csstools/css-syntax-patches-for-csstree": {
+    "licenses": [
+     "MIT-0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@csstools/css-tokenizer": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@exodus/bytes": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@floating-ui/core": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@floating-ui/dom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@floating-ui/react": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@floating-ui/react-dom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@floating-ui/utils": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@gar/promise-retry": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@handlewithcare/prosemirror-inputrules": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@hocuspocus/common": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@hocuspocus/server": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@isaacs/fs-minipass": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@isaacs/string-locale-compare": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/agent": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/arborist": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/config": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/fs": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/git": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/installed-package-contents": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/map-workspaces": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/metavuln-calculator": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/name-from-folder": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/node-gyp": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/package-json": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/promise-spawn": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/query": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/redact": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/run-script": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@shikijs/types": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@shikijs/vscode-textmate": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/bundle": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/core": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/protobuf-specs": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/sign": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/tuf": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/verify": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tiptap/core": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tiptap/extension-bold": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tiptap/extension-bubble-menu": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tiptap/extension-code": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tiptap/extension-floating-menu": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tiptap/extension-italic": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tiptap/extension-strike": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tiptap/extension-text": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tiptap/extension-underline": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tiptap/extensions": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tiptap/pm": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tiptap/react": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tufjs/canonical-json": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tufjs/models": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@types/hast": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@types/react": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@types/react-dom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@types/unist": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@types/use-sync-external-store": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@typescript/typescript-linux-x64": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/abbrev": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/agent-base": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/aproba": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/archy": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/async-mutex": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/balanced-match": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/bidi-js": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/bin-links": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/binary-extensions": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/block-editor-backend": {
+    "licenses": [
+     "AGPL-3.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "npm/brace-expansion": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cacache": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/chalk": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/chownr": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ci-info": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cidr-regex": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cmd-shim": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/common-ancestor-path": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/crossws": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/css-tree": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cssesc": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/csstype": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/data-urls": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/debug": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/decimal.js": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/diff": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/entities": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/env-paths": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/exponential-backoff": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fast-deep-equal": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fast-equals": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fastest-levenshtein": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fdir": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/frimousse": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fs-minipass": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/glob": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/graceful-fs": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/hosted-git-info": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/html-encoding-sniffer": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/http-cache-semantics": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/http-proxy-agent": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/https-proxy-agent": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/iconv-lite": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ignore-walk": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ini": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/init-package-json": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ip-address": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/is-cidr": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/is-potential-custom-element-name": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/isexe": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/isomorphic.js": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/jose": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/jsdom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/json-parse-even-better-errors": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/json-stringify-nice": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/jsonparse": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/just-diff": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/just-diff-apply": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/kleur": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/lib0": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmaccess": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmdiff": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmexec": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmfund": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmorg": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmpack": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmpublish": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmsearch": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmteam": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmversion": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/lru-cache": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/make-fetch-happen": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/mdn-data": {
+    "licenses": [
+     "CC0-1.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minimatch": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass": {
+    "licenses": [
+     "BlueOak-1.0.0",
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-collect": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-fetch": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-flush": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-pipeline": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-sized": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minizlib": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ms": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/mute-stream": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/negotiator": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/node-gyp": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/nopt": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm": {
+    "licenses": [
+     "Artistic-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-audit-report": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-bundled": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-install-checks": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-normalize-package-bin": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-package-arg": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-packlist": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-pick-manifest": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-profile": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-registry-fetch": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-user-validate": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/orderedmap": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/p-map": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/pacote": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/parse-conflict-json": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/parse5": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/path-scurry": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/picomatch": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/postcss-selector-parser": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/proc-log": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/proggy": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/promise-all-reject-late": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/promise-call-limit": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/promzard": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/prosemirror-changeset": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/prosemirror-commands": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/prosemirror-dropcursor": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/prosemirror-gapcursor": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/prosemirror-highlight": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/prosemirror-history": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/prosemirror-inputrules": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/prosemirror-keymap": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/prosemirror-model": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/prosemirror-schema-list": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/prosemirror-state": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/prosemirror-tables": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/prosemirror-transform": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/prosemirror-view": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/punycode": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/qrcode-terminal": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/react": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/react-dom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/read": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/read-cmd-shim": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/require-from-string": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/rope-sequence": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/safer-buffer": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/saxes": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/scheduler": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/semver": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/signal-exit": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/sigstore": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/smart-buffer": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/socks": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/socks-proxy-agent": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/source-map-js": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/spdx-exceptions": {
+    "licenses": [
+     "CC-BY-3.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/spdx-expression-parse": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/spdx-license-ids": {
+    "licenses": [
+     "CC0-1.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ssri": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/supports-color": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/symbol-tree": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tabbable": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tar": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/text-table": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tiny-relative-date": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tinyglobby": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tldts": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tldts-core": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tough-cookie": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tr46": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/treeverse": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tslib": {
+    "licenses": [
+     "0BSD"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tuf-js": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/typescript": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/undici": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/use-sync-external-store": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/util-deprecate": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/validate-npm-package-name": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/vscode-jsonrpc": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/w3c-keyname": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/w3c-xmlserializer": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/walk-up-path": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/webidl-conversions": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/whatwg-mimetype": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/whatwg-url": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/which": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/write-file-atomic": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/xml-name-validator": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/xmlchars": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/y-prosemirror": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/y-protocols": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/yallist": {
+    "licenses": [
+     "BlueOak-1.0.0",
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/yjs": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   }
+  },
+  "diagram-adapter": {
+   "apk/alpine/alpine-baselayout": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-baselayout-data": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-keys": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-release": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/aom-libs": {
+    "licenses": [
+     "BSD-2-Clause",
+     "custom"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/apk-tools": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/brotli-libs": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox-binsh": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/c-ares": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ca-certificates": {
+    "licenses": [
+     "MIT",
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ca-certificates-bundle": {
+    "licenses": [
+     "MIT",
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/curl": {
+    "licenses": [
+     "curl"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/fontconfig": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/freetype": {
+    "licenses": [
+     "FTL",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/geoip": {
+    "licenses": [
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/gettext-envsubst": {
+    "licenses": [
+     "GPL-3.0-or-later",
+     "LGPL-2.1-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/jq": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libapk": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libavif": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libbsd": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libbz2": {
+    "licenses": [
+     "bzip-2-1.0.6"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libcrypto3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libcurl": {
+    "licenses": [
+     "curl"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libdav1d": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libedit": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libexpat": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libgcc": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libgd": {
+    "licenses": [
+     "GD"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libice": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libidn2": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libintl": {
+    "licenses": [
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libjpeg-turbo": {
+    "licenses": [
+     "BSD-3-Clause",
+     "IJG",
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libmaxminddb-libs": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libmd": {
+    "licenses": [
+     "BSD-2-Clause",
+     "BSD-3-Clause",
+     "Beerware",
+     "Domain",
+     "ISC",
+     "Public"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libncursesw": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libpng": {
+    "licenses": [
+     "Libpng"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libpsl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libsharpyuv": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libsm": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libssl3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libstdc++": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libunistring": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libuuid": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libwebp": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libx11": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxau": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxcb": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxdmcp": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxext": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxml2": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxpm": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxslt": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxt": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libyuv": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl-utils": {
+    "licenses": [
+     "BSD-2-Clause",
+     "GPL-2.0-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ncurses-terminfo-base": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nghttp2-libs": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-acme": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-geoip": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-image-filter": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-njs": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-xslt": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/oniguruma": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/pcre2": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/scanelf": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ssl_client": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/tiff": {
+    "licenses": [
+     "libtiff"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/tzdata": {
+    "licenses": [
+     "Public-Domain"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/xz-libs": {
+    "licenses": [
+     "0BSD",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later",
+     "Public-Domain"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/zlib": {
+    "licenses": [
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/zstd-libs": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/react": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/react-dom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/scheduler": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   }
+  },
+  "diagram-backend": {
+   "apk/alpine/alpine-baselayout": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-baselayout-data": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-keys": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-release": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/apk-tools": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox-binsh": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ca-certificates-bundle": {
+    "licenses": [
+     "MIT",
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libapk": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libatomic": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libcrypto3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libgcc": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libssl3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libstdc++": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl-utils": {
+    "licenses": [
+     "BSD-2-Clause",
+     "GPL-2.0-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/scanelf": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ssl_client": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/zlib": {
+    "licenses": [
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@gar/promise-retry": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@isaacs/fs-minipass": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@isaacs/string-locale-compare": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/agent": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/arborist": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/config": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/fs": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/git": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/installed-package-contents": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/map-workspaces": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/metavuln-calculator": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/name-from-folder": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/node-gyp": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/package-json": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/promise-spawn": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/query": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/redact": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/run-script": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/bundle": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/core": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/protobuf-specs": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/sign": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/tuf": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/verify": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tufjs/canonical-json": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tufjs/models": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/abbrev": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/agent-base": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/aproba": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/archy": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/balanced-match": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/bin-links": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/binary-extensions": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/brace-expansion": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cacache": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/chalk": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/chownr": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ci-info": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cidr-regex": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cmd-shim": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/common-ancestor-path": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cssesc": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/debug": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/diagram-backend": {
+    "licenses": [
+     "AGPL-3.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "npm/diff": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/env-paths": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/exponential-backoff": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fastest-levenshtein": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fdir": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fs-minipass": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/glob": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/graceful-fs": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/hosted-git-info": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/http-cache-semantics": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/http-proxy-agent": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/https-proxy-agent": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/iconv-lite": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ignore-walk": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ini": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/init-package-json": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ip-address": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/is-cidr": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/isexe": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/jose": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/json-parse-even-better-errors": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/json-stringify-nice": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/jsonparse": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/just-diff": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/just-diff-apply": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmaccess": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmdiff": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmexec": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmfund": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmorg": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmpack": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmpublish": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmsearch": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmteam": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmversion": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/lru-cache": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/make-fetch-happen": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minimatch": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass": {
+    "licenses": [
+     "BlueOak-1.0.0",
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-collect": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-fetch": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-flush": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-pipeline": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-sized": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minizlib": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ms": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/mute-stream": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/negotiator": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/node-gyp": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/nopt": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm": {
+    "licenses": [
+     "Artistic-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-audit-report": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-bundled": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-install-checks": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-normalize-package-bin": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-package-arg": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-packlist": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-pick-manifest": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-profile": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-registry-fetch": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-user-validate": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/p-map": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/pacote": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/parse-conflict-json": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/path-scurry": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/picomatch": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/postcss-selector-parser": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/proc-log": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/proggy": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/promise-all-reject-late": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/promise-call-limit": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/promzard": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/qrcode-terminal": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/read": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/read-cmd-shim": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/safer-buffer": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/semver": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/signal-exit": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/sigstore": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/smart-buffer": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/socks": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/socks-proxy-agent": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/spdx-exceptions": {
+    "licenses": [
+     "CC-BY-3.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/spdx-expression-parse": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/spdx-license-ids": {
+    "licenses": [
+     "CC0-1.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ssri": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/supports-color": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tar": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/text-table": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tiny-relative-date": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tinyglobby": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/treeverse": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tuf-js": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/undici": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/util-deprecate": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/validate-npm-package-name": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/walk-up-path": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/which": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/write-file-atomic": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ws": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/yallist": {
+    "licenses": [
+     "BlueOak-1.0.0",
+     "ISC"
+    ],
+    "status": "PENDING"
+   }
+  },
+  "diagram-editor": {
+   "apk/alpine/alpine-baselayout": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-baselayout-data": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-keys": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-release": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/aom-libs": {
+    "licenses": [
+     "BSD-2-Clause",
+     "custom"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/apk-tools": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/brotli-libs": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox-binsh": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/c-ares": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ca-certificates": {
+    "licenses": [
+     "MIT",
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ca-certificates-bundle": {
+    "licenses": [
+     "MIT",
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/curl": {
+    "licenses": [
+     "curl"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/fontconfig": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/freetype": {
+    "licenses": [
+     "FTL",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/geoip": {
+    "licenses": [
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/gettext-envsubst": {
+    "licenses": [
+     "GPL-3.0-or-later",
+     "LGPL-2.1-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/jq": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libapk": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libavif": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libbsd": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libbz2": {
+    "licenses": [
+     "bzip-2-1.0.6"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libcrypto3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libcurl": {
+    "licenses": [
+     "curl"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libdav1d": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libedit": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libexpat": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libgcc": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libgd": {
+    "licenses": [
+     "GD"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libice": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libidn2": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libintl": {
+    "licenses": [
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libjpeg-turbo": {
+    "licenses": [
+     "BSD-3-Clause",
+     "IJG",
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libmaxminddb-libs": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libmd": {
+    "licenses": [
+     "BSD-2-Clause",
+     "BSD-3-Clause",
+     "Beerware",
+     "Domain",
+     "ISC",
+     "Public"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libncursesw": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libpng": {
+    "licenses": [
+     "Libpng"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libpsl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libsharpyuv": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libsm": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libssl3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libstdc++": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libunistring": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libuuid": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libwebp": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libx11": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxau": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxcb": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxdmcp": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxext": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxml2": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxpm": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxslt": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxt": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libyuv": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl-utils": {
+    "licenses": [
+     "BSD-2-Clause",
+     "GPL-2.0-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ncurses-terminfo-base": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nghttp2-libs": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-acme": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-geoip": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-image-filter": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-njs": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-xslt": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/oniguruma": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/pcre2": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/scanelf": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ssl_client": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/tiff": {
+    "licenses": [
+     "libtiff"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/tzdata": {
+    "licenses": [
+     "Public-Domain"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/xz-libs": {
+    "licenses": [
+     "0BSD",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later",
+     "Public-Domain"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/zlib": {
+    "licenses": [
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/zstd-libs": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   }
+  },
+  "diagram-export": {
+   "deb/debian/adduser": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/apt": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/at-spi2-common": {
+    "licenses": [
+     "AFL-2.1",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/base-files": {
+    "licenses": [
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/base-passwd": {
+    "licenses": [
+     "GPL-2.0-only",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/bash": {
+    "licenses": [
+     "BSD-4-Clause-UC",
+     "GFDL-1.3-no-invariants-only",
+     "GFDL-1.3-only",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "GPL-3.0-or-later WITH Bison-exception",
+     "Latex2e",
+     "MIT",
+     "permissive"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/bsdutils": {
+    "licenses": [
+     "BSD-3-Clause",
+     "BSD-4-Clause",
+     "BSLA",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later",
+     "MIT",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/coreutils": {
+    "licenses": [
+     "BSD-4-Clause-UC",
+     "FSFULLR",
+     "GFDL-1.3-no-invariants-only",
+     "GFDL-1.3-only",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/dash": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/debconf": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/debian-archive-keyring": {
+    "licenses": [
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/debianutils": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "SMAIL-GPL",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/diffutils": {
+    "licenses": [
+     "FSFAP",
+     "FSFULLR",
+     "GFDL-1.3-no-invariants-only",
+     "GFDL-1.3-only",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-only WITH autoconf-exception+",
+     "GPL-3.0-or-later",
+     "GPL-3.0-or-later WITH texinfo-exception",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later",
+     "X11",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/dpkg": {
+    "licenses": [
+     "BSD-2-Clause",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "public-domain-s-s-d"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/e2fsprogs": {
+    "licenses": [
+     "Apache-2.0",
+     "BSD-3-Clause",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-2.0-or-later WITH Texinfo-exception",
+     "ISC",
+     "Kazlib",
+     "LGPL-2.0-only",
+     "Latex2e",
+     "MIT-US-export"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/findutils": {
+    "licenses": [
+     "BSD-3-Clause",
+     "BSD-3-clause-and-or-GPL-3+",
+     "FSFAP",
+     "FSFULLR",
+     "GFDL-1.3-no-invariants-or-later",
+     "GFDL-1.3-only",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-2.0-or-later WITH Autoconf-data-exception",
+     "GPL-2.0-or-later WITH automake-exception",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "GPL-3.0-or-later WITH Autoconf-data-exception",
+     "GPL-3.0-or-later WITH Bison-2.2-exception",
+     "ISC",
+     "ISC-and-or-LGPL-2.1+",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later",
+     "X11",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/fontconfig": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/fontconfig-config": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/fonts-freefont-ttf": {
+    "licenses": [
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "GPL-3.0-or-later WITH Special-Font-Exception"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/fonts-ipafont-gothic": {
+    "licenses": [
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "IPA-1"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/fonts-liberation": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/fonts-noto-color-emoji": {
+    "licenses": [
+     "Apache-2.0",
+     "SIL-1.1"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/fonts-tlwg-loma-otf": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-2.0-or-later WITH Font-exception",
+     "LPPL",
+     "other"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/fonts-unifont": {
+    "licenses": [
+     "GFDL-1.3-only",
+     "GFDL-NIV",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/fonts-wqy-zenhei": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-only WITH Font-embedding-exception",
+     "M+ FONTS License"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/gcc-12-base": {
+    "licenses": [
+     "Artistic-2.0",
+     "GFDL-1.2-only",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "LGPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/gpgv": {
+    "licenses": [
+     "BSD-3-Clause",
+     "CC0-1.0",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later",
+     "MIT",
+     "RFC-Reference",
+     "TinySCHEME",
+     "permissive"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/grep": {
+    "licenses": [
+     "GPL-3.0-only",
+     "GPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/gzip": {
+    "licenses": [
+     "FSF-manpages",
+     "GFDL-1.3--no-invariant",
+     "GFDL-3",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/hostname": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/init-system-helpers": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libacl1": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libapt-pkg6.0": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libasound2": {
+    "licenses": [
+     "LGPL-2.1-only",
+     "LPGL-2.1+"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libasound2-data": {
+    "licenses": [
+     "LGPL-2.1-only",
+     "LPGL-2.1+"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libatk-bridge2.0-0": {
+    "licenses": [
+     "AFL-2.1",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libatk1.0-0": {
+    "licenses": [
+     "AFL-2.1",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libatomic1": {
+    "licenses": [
+     "GPL-3.0-or-later WITH GCC-exception-3.1"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libatspi2.0-0": {
+    "licenses": [
+     "AFL-2.1",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libattr1": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libaudit-common": {
+    "licenses": [
+     "GPL-1.0-only",
+     "GPL-2.0-only",
+     "LGPL-2.1-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libaudit1": {
+    "licenses": [
+     "GPL-1.0-only",
+     "GPL-2.0-only",
+     "LGPL-2.1-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libavahi-client3": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libavahi-common-data": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libavahi-common3": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libblkid1": {
+    "licenses": [
+     "BSD-3-Clause",
+     "BSD-4-Clause",
+     "BSLA",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later",
+     "MIT",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libbrotli1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libbsd0": {
+    "licenses": [
+     "BSD-2-Clause",
+     "BSD-2-Clause-NetBSD",
+     "BSD-2-clause-author",
+     "BSD-2-clause-verbatim",
+     "BSD-3-Clause",
+     "BSD-3-clause-John-Birrell",
+     "BSD-3-clause-Regents",
+     "BSD-3-clause-author",
+     "BSD-4-clause-Niels-Provos",
+     "Beerware",
+     "ISC",
+     "ISC-Original",
+     "MIT",
+     "libutil-David-Nugent",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libbz2-1.0": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libc-bin": {
+    "licenses": [
+     "GPL-2.0-only",
+     "LGPL-2.1-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libc6": {
+    "licenses": [
+     "GPL-2.0-only",
+     "LGPL-2.1-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libcairo2": {
+    "licenses": [
+     "LGPL-2.1-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libcap-ng0": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libcap2": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libcom-err2": {
+    "licenses": [
+     "Apache-2.0",
+     "BSD-3-Clause",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-2.0-or-later WITH Texinfo-exception",
+     "ISC",
+     "Kazlib",
+     "LGPL-2.0-only",
+     "Latex2e",
+     "MIT-US-export"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libcrypt1": {
+    "licenses": [
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libcups2": {
+    "licenses": [
+     "Apache-2.0",
+     "Apache-2.0 WITH GPL2-LGPL2-Exception",
+     "BSD-2-Clause",
+     "FSFUL",
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libdatrie1": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libdb5.3": {
+    "licenses": [
+     "Artistic-2.0",
+     "BSD-3-Clause",
+     "BSD-3-clause-fjord",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "MIT-old",
+     "MS-PL",
+     "Sleepycat",
+     "TCL-like",
+     "X11",
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libdbus-1-3": {
+    "licenses": [
+     "AFL-2.1",
+     "BSD-3-Clause",
+     "BSD-3-clause-generic",
+     "FSF-unlimited-permission",
+     "GPL-2.0-only",
+     "GPL-2.0-only WITH autoconf-exception+",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "MIT",
+     "Tcl-BSDish",
+     "autoconf-archive-permissive",
+     "g10-permissive"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libdebconfclient0": {
+    "licenses": [
+     "BSD-2-Clause",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libdrm-amdgpu1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libdrm-common": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libdrm-intel1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libdrm-nouveau2": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libdrm-radeon1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libdrm2": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libedit2": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libelf1": {
+    "licenses": [
+     "BSD-2-Clause",
+     "GFDL-1.3-no-invariants-only",
+     "GFDL-1.3-only",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "GPL-3.0-or-later WITH Bison-exception",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libexpat1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libext2fs2": {
+    "licenses": [
+     "Apache-2.0",
+     "BSD-3-Clause",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-2.0-or-later WITH Texinfo-exception",
+     "ISC",
+     "Kazlib",
+     "LGPL-2.0-only",
+     "Latex2e",
+     "MIT-US-export"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libffi8": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "GPL-3.0-or-later",
+     "LGPL-2.1-or-later",
+     "MIT",
+     "MPL-1.1",
+     "X11",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libfontconfig1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libfontenc1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libfreetype6": {
+    "licenses": [
+     "BSD-3-Clause",
+     "BSL-1.0",
+     "FSFAP",
+     "FTL",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "MIT",
+     "OpenGroup-BSD-like",
+     "Public-Domain",
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libfribidi0": {
+    "licenses": [
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libgbm1": {
+    "licenses": [
+     "Apache-2.0",
+     "BSD-2-Clause",
+     "BSD-3-google",
+     "BSL-1.0",
+     "GPL-2.0-or-later",
+     "Khronos",
+     "MIT",
+     "MLAA",
+     "SGI"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libgcc-s1": {
+    "licenses": [
+     "GPL-3.0-or-later WITH GCC-exception-3.1"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libgcrypt20": {
+    "licenses": [
+     "GPL-2.0-only",
+     "LGPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libgl1": {
+    "licenses": [
+     "Apache-2.0",
+     "BSD-1-Clause",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "MIT",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libgl1-mesa-dri": {
+    "licenses": [
+     "Apache-2.0",
+     "BSD-2-Clause",
+     "BSD-3-google",
+     "BSL-1.0",
+     "GPL-2.0-or-later",
+     "Khronos",
+     "MIT",
+     "MLAA",
+     "SGI"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libglapi-mesa": {
+    "licenses": [
+     "Apache-2.0",
+     "BSD-2-Clause",
+     "BSD-3-google",
+     "BSL-1.0",
+     "GPL-2.0-or-later",
+     "Khronos",
+     "MIT",
+     "MLAA",
+     "SGI"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libglib2.0-0": {
+    "licenses": [
+     "AFL-2.0",
+     "Apache-2.0",
+     "Apache-2.0 WITH LLVM-exception",
+     "BSD-3-clause-pcre",
+     "CC-BY-SA-3.0",
+     "CC0-1.0",
+     "FSFULLR",
+     "GPL-2.0-only",
+     "GPL-2.0-only WITH autoconf-exception+",
+     "GPL-2.0-or-later",
+     "Iconv-PD",
+     "Janik-permissive",
+     "Kuchling-PD",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later",
+     "MIT",
+     "Mingw-PD",
+     "Old-GLib-Tests-permissive",
+     "Plumb-PD",
+     "Unicode-DFS-2016",
+     "bzip2-1.0.6"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libglvnd0": {
+    "licenses": [
+     "Apache-2.0",
+     "BSD-1-Clause",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "MIT",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libglx-mesa0": {
+    "licenses": [
+     "Apache-2.0",
+     "BSD-2-Clause",
+     "BSD-3-google",
+     "BSL-1.0",
+     "GPL-2.0-or-later",
+     "Khronos",
+     "MIT",
+     "MLAA",
+     "SGI"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libglx0": {
+    "licenses": [
+     "Apache-2.0",
+     "BSD-1-Clause",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "MIT",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libgmp10": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "GPL-3.0-or-later WITH Bison-exception",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libgnutls30": {
+    "licenses": [
+     "Apache-2.0",
+     "BSD-3-Clause",
+     "CC0-1.0",
+     "GFDL-1.3-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libgpg-error0": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "g10-permissive"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libgraphite2-3": {
+    "licenses": [
+     "Artistic-2.0",
+     "GPL-1.0-only",
+     "GPL-1.0-or-later",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "MPL-1.1",
+     "custom-sil-open-font-license",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libgssapi-krb5-2": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libharfbuzz0b": {
+    "licenses": [
+     "Apache-2.0",
+     "CC0-1.0",
+     "FSFAP",
+     "FSFUL",
+     "FSFULLR",
+     "GPL-2.0-only",
+     "GPL-2.0-only WITH autoconf-exception+",
+     "GPL-2.0-or-later WITH Font-exception",
+     "GPL-2.0-or-later WITH LibTool-exception",
+     "GPL-3.0-only",
+     "GPL-3.0-only WITH autoconf-exception+",
+     "GPL-3.0-or-later",
+     "ISC",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "MIT",
+     "Monotype",
+     "OFL-1.1",
+     "UFL-1.0",
+     "Unicode"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libhogweed6": {
+    "licenses": [
+     "GAP",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only WITH autoconf-exception+",
+     "GPL-3.0-or-later",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-3.0-or-later",
+     "MIT",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libice6": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libicu72": {
+    "licenses": [
+     "GPL-3.0-only",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libidn2-0": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later",
+     "Unicode"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libk5crypto3": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libkeyutils1": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libkrb5-3": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libkrb5support0": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libllvm15": {
+    "licenses": [
+     "APACHE-2-LLVM-EXCEPTIONS",
+     "Apache-2.0",
+     "BSD-3-Clause",
+     "MIT",
+     "Python-2.0",
+     "solar-public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/liblz4-1": {
+    "licenses": [
+     "BSD-2-Clause",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/liblzma5": {
+    "licenses": [
+     "Autoconf",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "LGPL-2.0-only",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "PD",
+     "PD-debian",
+     "config-h",
+     "noderivs",
+     "none",
+     "permissive-fsf",
+     "permissive-nowarranty",
+     "probably-PD"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libmd0": {
+    "licenses": [
+     "BSD-2-Clause",
+     "BSD-2-Clause-NetBSD",
+     "BSD-3-Clause",
+     "BSD-3-clause-Aaron-D-Gifford",
+     "Beerware",
+     "ISC",
+     "public-domain-md4",
+     "public-domain-md5",
+     "public-domain-sha1"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libmount1": {
+    "licenses": [
+     "BSD-3-Clause",
+     "BSD-4-Clause",
+     "BSLA",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later",
+     "MIT",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libnettle8": {
+    "licenses": [
+     "GAP",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only WITH autoconf-exception+",
+     "GPL-3.0-or-later",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-3.0-or-later",
+     "MIT",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libnspr4": {
+    "licenses": [
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libnss3": {
+    "licenses": [
+     "BSD-3-Clause",
+     "MPL-2.0",
+     "Zlib",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libp11-kit0": {
+    "licenses": [
+     "Apache-2.0",
+     "BSD-3-Clause",
+     "ISC",
+     "ISC-IBM",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "permissive-like-automake-output",
+     "same-as-rest-of-p11kit"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libpam-modules": {
+    "licenses": [
+     "BSD-3-Clause",
+     "BSD-tcp-wrappers",
+     "Beerware",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later WITH Bison-exception",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libpam-modules-bin": {
+    "licenses": [
+     "BSD-3-Clause",
+     "BSD-tcp-wrappers",
+     "Beerware",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later WITH Bison-exception",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libpam-runtime": {
+    "licenses": [
+     "BSD-3-Clause",
+     "BSD-tcp-wrappers",
+     "Beerware",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later WITH Bison-exception",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libpam0g": {
+    "licenses": [
+     "BSD-3-Clause",
+     "BSD-tcp-wrappers",
+     "Beerware",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later WITH Bison-exception",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libpango-1.0-0": {
+    "licenses": [
+     "Apache-2.0",
+     "Bitstream-Vera",
+     "CC0-1.0",
+     "Chromium-BSD-style",
+     "Example",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "ICU",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "OFL-1.1",
+     "TCL",
+     "Unicode"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libpciaccess0": {
+    "licenses": [
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libpcre2-8-0": {
+    "licenses": [
+     "BSD-2-Clause",
+     "BSD-3-Clause",
+     "BSD-3-clause-Cambridge WITH BINARY-LIBRARY-LIKE-PACKAGES-exception",
+     "X11",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libpixman-1-0": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libpng16-16": {
+    "licenses": [
+     "Apache-2.0",
+     "BSD-3-Clause",
+     "BSD-3-Clause WITH advertising-clause",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "Libpng",
+     "Libpng OR Apache-2.0 OR BSD-3-Clause",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libseccomp2": {
+    "licenses": [
+     "LGPL-2.1-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libselinux1": {
+    "licenses": [
+     "GPL-2.0-only",
+     "LGPL-2.1-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libsemanage-common": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libsemanage2": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libsensors-config": {
+    "licenses": [
+     "GPL-2.0-only",
+     "LGPL-2.1-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libsensors5": {
+    "licenses": [
+     "GPL-2.0-only",
+     "LGPL-2.1-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libsepol2": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libsm6": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libsmartcols1": {
+    "licenses": [
+     "BSD-3-Clause",
+     "BSD-4-Clause",
+     "BSLA",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later",
+     "MIT",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libsqlite3-0": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libss2": {
+    "licenses": [
+     "Apache-2.0",
+     "BSD-3-Clause",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-2.0-or-later WITH Texinfo-exception",
+     "ISC",
+     "Kazlib",
+     "LGPL-2.0-only",
+     "Latex2e",
+     "MIT-US-export"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libssl3": {
+    "licenses": [
+     "Apache-2.0",
+     "Artistic-2.0",
+     "GPL-1.0-only",
+     "GPL-1.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libstdc++6": {
+    "licenses": [
+     "GPL-3.0-or-later WITH GCC-exception-3.1"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libsystemd0": {
+    "licenses": [
+     "CC0-1.0",
+     "GPL-2.0-only",
+     "GPL-2.0-only WITH Linux-syscall-note-exception",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "MIT",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libtasn1-6": {
+    "licenses": [
+     "GFDL-1.3-only",
+     "GPL-3.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libthai-data": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libthai0": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libtinfo6": {
+    "licenses": [
+     "BSD-3-Clause",
+     "MIT-X11",
+     "X11"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libudev1": {
+    "licenses": [
+     "CC0-1.0",
+     "GPL-2.0-only",
+     "GPL-2.0-only WITH Linux-syscall-note-exception",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "MIT",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libunistring2": {
+    "licenses": [
+     "FreeSoftware",
+     "GFDL-1.2-only",
+     "GFDL-1.2-or-later",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-2.0-or-later WITH distribution-exception",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libunwind8": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libuuid1": {
+    "licenses": [
+     "BSD-3-Clause",
+     "BSD-4-Clause",
+     "BSLA",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later",
+     "MIT",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libwayland-server0": {
+    "licenses": [
+     "X11"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libx11-6": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libx11-data": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libx11-xcb1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxau6": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxaw7": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxcb-dri2-0": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxcb-dri3-0": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxcb-glx0": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxcb-present0": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxcb-randr0": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxcb-render0": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxcb-shm0": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxcb-sync1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxcb-xfixes0": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxcb1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxcomposite1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxdamage1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxdmcp6": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxext6": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxfixes3": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxfont2": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxi6": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxkbcommon0": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxkbfile1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxml2": {
+    "licenses": [
+     "ISC",
+     "MIT-1"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxmu6": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxpm4": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxrandr2": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxrender1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxshmfence1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxt6": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxxf86vm1": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libxxhash0": {
+    "licenses": [
+     "BSD-2-Clause",
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libz3-4": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/libzstd1": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-2.0-only",
+     "MIT",
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/login": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-1.0-only",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/logsave": {
+    "licenses": [
+     "Apache-2.0",
+     "BSD-3-Clause",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-2.0-or-later WITH Texinfo-exception",
+     "ISC",
+     "Kazlib",
+     "LGPL-2.0-only",
+     "Latex2e",
+     "MIT-US-export"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/mawk": {
+    "licenses": [
+     "CC-BY-3.0",
+     "GPL-2.0-only",
+     "X11"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/mount": {
+    "licenses": [
+     "BSD-3-Clause",
+     "BSD-4-Clause",
+     "BSLA",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later",
+     "MIT",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/ncurses-base": {
+    "licenses": [
+     "BSD-3-Clause",
+     "MIT-X11",
+     "X11"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/ncurses-bin": {
+    "licenses": [
+     "BSD-3-Clause",
+     "MIT-X11",
+     "X11"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/passwd": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-1.0-only",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/perl-base": {
+    "licenses": [
+     "Artistic-2",
+     "Artistic-2.0",
+     "Artistic-dist",
+     "BSD-3-Clause",
+     "BSD-3-Clause WITH weird-numbering",
+     "BSD-3-clause-GENERIC",
+     "BSD-4-clause-POWERDOG",
+     "BZIP",
+     "CC0-1.0",
+     "DONT-CHANGE-THE-GPL",
+     "GPL-1.0-only",
+     "GPL-1.0-or-later",
+     "GPL-2.0-only",
+     "GPL-2.0-only WITH bison-exception+",
+     "GPL-2.0-or-later",
+     "HSIEH-BSD",
+     "HSIEH-DERIVATIVE",
+     "LGPL-2.1-only",
+     "MIT",
+     "REGCOMP",
+     "RRA-KEEP-THIS-NOTICE",
+     "SDBM-PUBLIC-DOMAIN",
+     "TEXT-TABS",
+     "Unicode",
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/sed": {
+    "licenses": [
+     "BSD-4-Clause-UC",
+     "BSL-1",
+     "GFDL-1.3-no-invariants-or-later",
+     "GFDL-1.3-only",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "ISC",
+     "X11",
+     "pcre"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/sysvinit-utils": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/tar": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "GPL-3.0-or-later WITH Bison-exception",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/tzdata": {
+    "licenses": [
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/usr-is-merged": {
+    "licenses": [
+     "GPL-2.0-only",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/util-linux": {
+    "licenses": [
+     "BSD-3-Clause",
+     "BSD-4-Clause",
+     "BSLA",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later",
+     "MIT",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/util-linux-extra": {
+    "licenses": [
+     "BSD-3-Clause",
+     "BSD-4-Clause",
+     "BSLA",
+     "GPL-2.0-only",
+     "GPL-2.0-or-later",
+     "GPL-3.0-only",
+     "GPL-3.0-or-later",
+     "LGPL-2.0-only",
+     "LGPL-2.0-or-later",
+     "LGPL-2.1-only",
+     "LGPL-2.1-or-later",
+     "LGPL-3.0-only",
+     "LGPL-3.0-or-later",
+     "MIT",
+     "public-domain"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/x11-common": {
+    "licenses": [
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/x11-xkb-utils": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/xfonts-encodings": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/xfonts-scalable": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/xfonts-utils": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/xkb-data": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/xserver-common": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/xvfb": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "deb/debian/zlib1g": {
+    "licenses": [
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@gar/promise-retry": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@isaacs/fs-minipass": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@isaacs/string-locale-compare": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/agent": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/arborist": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/config": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/fs": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/git": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/installed-package-contents": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/map-workspaces": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/metavuln-calculator": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/name-from-folder": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/node-gyp": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/package-json": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/promise-spawn": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/query": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/redact": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/run-script": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/bundle": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/core": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/protobuf-specs": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/sign": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/tuf": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/verify": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tufjs/canonical-json": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tufjs/models": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/abbrev": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/accepts": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/agent-base": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/aproba": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/archy": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/balanced-match": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/bin-links": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/binary-extensions": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/body-parser": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/brace-expansion": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/bytes": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cacache": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/call-bind-apply-helpers": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/call-bound": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/chalk": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/chownr": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ci-info": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cidr-regex": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cmd-shim": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/common-ancestor-path": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/content-disposition": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/content-type": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cookie": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cookie-signature": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cssesc": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/debug": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/depd": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/diagram-export": {
+    "licenses": [
+     "AGPL-3.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "npm/diff": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/dunder-proto": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ee-first": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/encodeurl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/env-paths": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/es-define-property": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/es-errors": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/es-object-atoms": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/escape-html": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/etag": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/exponential-backoff": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/express": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fastest-levenshtein": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fdir": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/finalhandler": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/forwarded": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fresh": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fs-minipass": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/function-bind": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/get-intrinsic": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/get-proto": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/glob": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/gopd": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/graceful-fs": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/has-symbols": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/hasown": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/hosted-git-info": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/http-cache-semantics": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/http-errors": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/http-proxy-agent": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/https-proxy-agent": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/iconv-lite": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ignore-walk": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/inherits": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ini": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/init-package-json": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ip-address": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ipaddr.js": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/is-cidr": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/is-promise": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/isexe": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/json-parse-even-better-errors": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/json-stringify-nice": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/jsonparse": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/just-diff": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/just-diff-apply": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmaccess": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmdiff": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmexec": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmfund": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmorg": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmpack": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmpublish": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmsearch": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmteam": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmversion": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/lru-cache": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/make-fetch-happen": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/math-intrinsics": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/media-typer": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/merge-descriptors": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/mime-db": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/mime-types": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minimatch": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass": {
+    "licenses": [
+     "BlueOak-1.0.0",
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-collect": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-fetch": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-flush": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-pipeline": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-sized": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minizlib": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ms": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/mute-stream": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/negotiator": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/node-gyp": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/nopt": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm": {
+    "licenses": [
+     "Artistic-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-audit-report": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-bundled": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-install-checks": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-normalize-package-bin": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-package-arg": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-packlist": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-pick-manifest": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-profile": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-registry-fetch": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-user-validate": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/object-inspect": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/on-finished": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/once": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/p-map": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/pacote": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/parse-conflict-json": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/parseurl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/path-scurry": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/path-to-regexp": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/picomatch": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/playwright": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/playwright-core": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/postcss-selector-parser": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/proc-log": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/proggy": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/promise-all-reject-late": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/promise-call-limit": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/promzard": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/proxy-addr": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/qrcode-terminal": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/qs": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/range-parser": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/raw-body": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/read": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/read-cmd-shim": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/router": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/safer-buffer": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/semver": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/send": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/serve-static": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/setprototypeof": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/side-channel": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/side-channel-list": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/side-channel-map": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/side-channel-weakmap": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/signal-exit": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/sigstore": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/smart-buffer": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/socks": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/socks-proxy-agent": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/spdx-exceptions": {
+    "licenses": [
+     "CC-BY-3.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/spdx-expression-parse": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/spdx-license-ids": {
+    "licenses": [
+     "CC0-1.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ssri": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/statuses": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/supports-color": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tar": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/text-table": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tiny-relative-date": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tinyglobby": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/toidentifier": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/treeverse": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tuf-js": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/type-is": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/undici": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/unpipe": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/util-deprecate": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/validate-npm-package-name": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/vary": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/walk-up-path": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/which": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/wrappy": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/write-file-atomic": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/yallist": {
+    "licenses": [
+     "BlueOak-1.0.0",
+     "ISC"
+    ],
+    "status": "PENDING"
+   }
+  },
+  "explorer": {
+   "apk/alpine/alpine-baselayout": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-baselayout-data": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-keys": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-release": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/aom-libs": {
+    "licenses": [
+     "BSD-2-Clause",
+     "custom"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/apk-tools": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/brotli-libs": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox-binsh": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/c-ares": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ca-certificates": {
+    "licenses": [
+     "MIT",
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ca-certificates-bundle": {
+    "licenses": [
+     "MIT",
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/curl": {
+    "licenses": [
+     "curl"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/fontconfig": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/freetype": {
+    "licenses": [
+     "FTL",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/geoip": {
+    "licenses": [
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/gettext-envsubst": {
+    "licenses": [
+     "GPL-3.0-or-later",
+     "LGPL-2.1-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/jq": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libapk": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libavif": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libbsd": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libbz2": {
+    "licenses": [
+     "bzip-2-1.0.6"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libcrypto3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libcurl": {
+    "licenses": [
+     "curl"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libdav1d": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libedit": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libexpat": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libgcc": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libgd": {
+    "licenses": [
+     "GD"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libice": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libidn2": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libintl": {
+    "licenses": [
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libjpeg-turbo": {
+    "licenses": [
+     "BSD-3-Clause",
+     "IJG",
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libmaxminddb-libs": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libmd": {
+    "licenses": [
+     "BSD-2-Clause",
+     "BSD-3-Clause",
+     "Beerware",
+     "Domain",
+     "ISC",
+     "Public"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libncursesw": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libpng": {
+    "licenses": [
+     "Libpng"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libpsl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libsharpyuv": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libsm": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libssl3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libstdc++": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libunistring": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libuuid": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libwebp": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libx11": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxau": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxcb": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxdmcp": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxext": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxml2": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxpm": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxslt": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxt": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libyuv": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl-utils": {
+    "licenses": [
+     "BSD-2-Clause",
+     "GPL-2.0-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ncurses-terminfo-base": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nghttp2-libs": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-acme": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-geoip": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-image-filter": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-njs": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-xslt": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/oniguruma": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/pcre2": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/scanelf": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ssl_client": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/tiff": {
+    "licenses": [
+     "libtiff"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/tzdata": {
+    "licenses": [
+     "Public-Domain"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/xz-libs": {
+    "licenses": [
+     "0BSD",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later",
+     "Public-Domain"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/zlib": {
+    "licenses": [
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/zstd-libs": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@base-ui/react": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@base-ui/utils": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@floating-ui/core": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@floating-ui/dom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@floating-ui/react-dom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@floating-ui/utils": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/class-variance-authority": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/clsx": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/cn": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/lucide-react": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/react": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/react-dom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/scheduler": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/sonner": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/use-sync-external-store": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   }
+  },
+  "file-api": {
+   "apk/alpine/alpine-baselayout": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-baselayout-data": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-keys": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-release": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/apk-tools": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox-binsh": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ca-certificates-bundle": {
+    "licenses": [
+     "MIT",
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libapk": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libatomic": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libcrypto3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libgcc": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libssl3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libstdc++": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl-utils": {
+    "licenses": [
+     "BSD-2-Clause",
+     "GPL-2.0-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/scanelf": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ssl_client": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/zlib": {
+    "licenses": [
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "golang/github.com/evanw/esbuild": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "golang/golang.org/x/sys": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "golang/stdlib": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@drizzle-team/brocli": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@esbuild-kit/core-utils": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@esbuild-kit/esm-loader": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@esbuild/linux-x64": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@gar/promise-retry": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@isaacs/fs-minipass": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@isaacs/string-locale-compare": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/agent": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/arborist": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/config": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/fs": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/git": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/installed-package-contents": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/map-workspaces": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/metavuln-calculator": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/name-from-folder": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/node-gyp": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/package-json": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/promise-spawn": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/query": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/redact": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@npmcli/run-script": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/bundle": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/core": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/protobuf-specs": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/sign": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/tuf": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@sigstore/verify": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tufjs/canonical-json": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@tufjs/models": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@types/node": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/@types/pg": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/abbrev": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/accepts": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/agent-base": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/app": {
+    "licenses": [
+     "AGPL-3.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "npm/aproba": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/archy": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/async-mutex": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/balanced-match": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/bin-links": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/binary-extensions": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/body-parser": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/brace-expansion": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/buffer-crc32": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/buffer-from": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/bytes": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cacache": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/call-bind-apply-helpers": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/call-bound": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/chalk": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/chownr": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ci-info": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cidr-regex": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cmd-shim": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/common-ancestor-path": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/content-disposition": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/content-type": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cookie": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cookie-signature": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cors": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/cssesc": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/debug": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/depd": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/diff": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/drizzle-kit": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/drizzle-orm": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/dunder-proto": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ee-first": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/encodeurl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/env-paths": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/es-define-property": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/es-errors": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/es-object-atoms": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/esbuild": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/escape-html": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/etag": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/exponential-backoff": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/express": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fastest-levenshtein": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fdir": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/finalhandler": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/forwarded": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fresh": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/fs-minipass": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/function-bind": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/get-intrinsic": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/get-proto": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/get-tsconfig": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/glob": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/gopd": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/graceful-fs": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/has-symbols": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/hasown": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/hosted-git-info": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/http-cache-semantics": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/http-errors": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/http-proxy-agent": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/https-proxy-agent": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/iconv-lite": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ignore-walk": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/inherits": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ini": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/init-package-json": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ip-address": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ipaddr.js": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/is-cidr": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/is-promise": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/isexe": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/jose": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/json-parse-even-better-errors": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/json-stringify-nice": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/jsonparse": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/just-diff": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/just-diff-apply": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmaccess": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmdiff": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmexec": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmfund": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmorg": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmpack": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmpublish": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmsearch": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmteam": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/libnpmversion": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/lru-cache": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/make-fetch-happen": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/math-intrinsics": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/media-typer": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/merge-descriptors": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/mime-db": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/mime-types": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minimatch": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass": {
+    "licenses": [
+     "BlueOak-1.0.0",
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-collect": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-fetch": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-flush": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-pipeline": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minipass-sized": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/minizlib": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ms": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/mute-stream": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/negotiator": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/node-gyp": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/nopt": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm": {
+    "licenses": [
+     "Artistic-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-audit-report": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-bundled": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-install-checks": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-normalize-package-bin": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-package-arg": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-packlist": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-pick-manifest": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-profile": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-registry-fetch": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/npm-user-validate": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/object-assign": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/object-inspect": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/on-finished": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/once": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/p-map": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/pacote": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/parse-conflict-json": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/parseurl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/path-scurry": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/path-to-regexp": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/pend": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/pg": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/pg-cloudflare": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/pg-connection-string": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/pg-int8": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/pg-pool": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/pg-protocol": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/pg-types": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/pgpass": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/picomatch": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/postcss-selector-parser": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/postgres-array": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/postgres-bytea": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/postgres-date": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/postgres-interval": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/proc-log": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/proggy": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/promise-all-reject-late": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/promise-call-limit": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/promzard": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/proxy-addr": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/qrcode-terminal": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/qs": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/range-parser": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/raw-body": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/read": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/read-cmd-shim": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/resolve-pkg-maps": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/router": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/safer-buffer": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/semver": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/send": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/serve-static": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/setprototypeof": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/side-channel": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/side-channel-list": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/side-channel-map": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/side-channel-weakmap": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/signal-exit": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/sigstore": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/smart-buffer": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/socks": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/socks-proxy-agent": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/source-map": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "npm/source-map-support": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/spdx-exceptions": {
+    "licenses": [
+     "CC-BY-3.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/spdx-expression-parse": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/spdx-license-ids": {
+    "licenses": [
+     "CC0-1.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/split2": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/ssri": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/statuses": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/supports-color": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tar": {
+    "licenses": [
+     "BlueOak-1.0.0"
+    ],
+    "status": "PENDING"
+   },
+   "npm/text-table": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tiny-relative-date": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tinyglobby": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/toidentifier": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/treeverse": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tslib": {
+    "licenses": [
+     "0BSD"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tsx": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/tuf-js": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/type-is": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/undici": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/undici-types": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/unpipe": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/util-deprecate": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/validate-npm-package-name": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/vary": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/walk-up-path": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/which": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/wrappy": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/write-file-atomic": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/xtend": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/yallist": {
+    "licenses": [
+     "BlueOak-1.0.0",
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "npm/yauzl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "npm/yazl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   }
+  },
+  "frontend": {
+   "apk/alpine/alpine-baselayout": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-baselayout-data": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-keys": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-release": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/aom-libs": {
+    "licenses": [
+     "BSD-2-Clause",
+     "custom"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/apk-tools": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/brotli-libs": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox-binsh": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/c-ares": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ca-certificates": {
+    "licenses": [
+     "MIT",
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ca-certificates-bundle": {
+    "licenses": [
+     "MIT",
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/curl": {
+    "licenses": [
+     "curl"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/fontconfig": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/freetype": {
+    "licenses": [
+     "FTL",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/geoip": {
+    "licenses": [
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/gettext-envsubst": {
+    "licenses": [
+     "GPL-3.0-or-later",
+     "LGPL-2.1-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/jq": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libapk": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libavif": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libbsd": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libbz2": {
+    "licenses": [
+     "bzip-2-1.0.6"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libcrypto3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libcurl": {
+    "licenses": [
+     "curl"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libdav1d": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libedit": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libexpat": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libgcc": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libgd": {
+    "licenses": [
+     "GD"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libice": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libidn2": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libintl": {
+    "licenses": [
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libjpeg-turbo": {
+    "licenses": [
+     "BSD-3-Clause",
+     "IJG",
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libmaxminddb-libs": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libmd": {
+    "licenses": [
+     "BSD-2-Clause",
+     "BSD-3-Clause",
+     "Beerware",
+     "Domain",
+     "ISC",
+     "Public"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libncursesw": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libpng": {
+    "licenses": [
+     "Libpng"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libpsl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libsharpyuv": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libsm": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libssl3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libstdc++": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libunistring": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libuuid": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libwebp": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libx11": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxau": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxcb": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxdmcp": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxext": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxml2": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxpm": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxslt": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxt": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libyuv": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl-utils": {
+    "licenses": [
+     "BSD-2-Clause",
+     "GPL-2.0-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ncurses-terminfo-base": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nghttp2-libs": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-acme": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-geoip": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-image-filter": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-njs": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-xslt": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/oniguruma": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/pcre2": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/scanelf": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ssl_client": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/tiff": {
+    "licenses": [
+     "libtiff"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/tzdata": {
+    "licenses": [
+     "Public-Domain"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/xz-libs": {
+    "licenses": [
+     "0BSD",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later",
+     "Public-Domain"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/zlib": {
+    "licenses": [
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/zstd-libs": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@base-ui/react": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@base-ui/utils": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@floating-ui/core": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@floating-ui/dom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@floating-ui/react-dom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/@floating-ui/utils": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/class-variance-authority": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/clsx": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/cn": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/keycloak-js": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/lucide-react": {
+    "licenses": [
+     "ISC"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/next-themes": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/react": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/react-dom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/react-router": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/scheduler": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/sonner": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/use-sync-external-store": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   }
+  },
+  "source-editor": {
+   "apk/alpine/alpine-baselayout": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-baselayout-data": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-keys": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/alpine-release": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/aom-libs": {
+    "licenses": [
+     "BSD-2-Clause",
+     "custom"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/apk-tools": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/brotli-libs": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/busybox-binsh": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/c-ares": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ca-certificates": {
+    "licenses": [
+     "MIT",
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ca-certificates-bundle": {
+    "licenses": [
+     "MIT",
+     "MPL-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/curl": {
+    "licenses": [
+     "curl"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/fontconfig": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/freetype": {
+    "licenses": [
+     "FTL",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/geoip": {
+    "licenses": [
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/gettext-envsubst": {
+    "licenses": [
+     "GPL-3.0-or-later",
+     "LGPL-2.1-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/jq": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libapk": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libavif": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libbsd": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libbz2": {
+    "licenses": [
+     "bzip-2-1.0.6"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libcrypto3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libcurl": {
+    "licenses": [
+     "curl"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libdav1d": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libedit": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libexpat": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libgcc": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libgd": {
+    "licenses": [
+     "GD"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libice": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libidn2": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libintl": {
+    "licenses": [
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libjpeg-turbo": {
+    "licenses": [
+     "BSD-3-Clause",
+     "IJG",
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libmaxminddb-libs": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libmd": {
+    "licenses": [
+     "BSD-2-Clause",
+     "BSD-3-Clause",
+     "Beerware",
+     "Domain",
+     "ISC",
+     "Public"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libncursesw": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libpng": {
+    "licenses": [
+     "Libpng"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libpsl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libsharpyuv": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libsm": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libssl3": {
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libstdc++": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libunistring": {
+    "licenses": [
+     "GPL-2.0-or-later",
+     "LGPL-3.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libuuid": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libwebp": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libx11": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxau": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxcb": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxdmcp": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxext": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxml2": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxpm": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxslt": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libxt": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/libyuv": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/musl-utils": {
+    "licenses": [
+     "BSD-2-Clause",
+     "GPL-2.0-or-later",
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ncurses-terminfo-base": {
+    "licenses": [
+     "X-11"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nghttp2-libs": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-acme": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-geoip": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-image-filter": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-njs": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/nginx-module-xslt": {
+    "licenses": [
+     "2-clause",
+     "BSD-3-Clause",
+     "license"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/oniguruma": {
+    "licenses": [
+     "BSD-2-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/pcre2": {
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/scanelf": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/ssl_client": {
+    "licenses": [
+     "GPL-2.0-only"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/tiff": {
+    "licenses": [
+     "libtiff"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/tzdata": {
+    "licenses": [
+     "Public-Domain"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/xz-libs": {
+    "licenses": [
+     "0BSD",
+     "GPL-2.0-or-later",
+     "LGPL-2.1-or-later",
+     "Public-Domain"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/zlib": {
+    "licenses": [
+     "Zlib"
+    ],
+    "status": "PENDING"
+   },
+   "apk/alpine/zstd-libs": {
+    "licenses": [
+     "BSD-3-Clause",
+     "GPL-2.0-or-later"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/react": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/react-dom": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   },
+   "bundled/scheduler": {
+    "licenses": [
+     "MIT"
+    ],
+    "status": "PENDING"
+   }
+  }
+ }
+}

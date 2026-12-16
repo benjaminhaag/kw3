@@ -24,8 +24,9 @@ COPY package.json package-lock.json ./
 
 RUN npm ci --omit=dev
 
-RUN node node_modules/playwright/cli.js install --with-deps chromium \
-    && rm -rf /var/lib/apt/lists/*
+# Only the headless shell is used. Discard the video recorder before this layer is committed.
+RUN node node_modules/playwright/cli.js install --with-deps --only-shell chromium \
+    && rm -rf /var/lib/apt/lists/* /ms-playwright/ffmpeg-*
 
 
 FROM browser AS development

@@ -5,4 +5,4 @@ dist
 .env.*
 npm-debug.log*
 coverage
-drawio.zip
+drawio.zip__pycache__

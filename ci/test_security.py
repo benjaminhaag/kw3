@@ -244,7 +244,8 @@ class PolicyTests(unittest.TestCase):
     def test_publication_still_requires_maintainer_approval(self):
         policy = json.loads((ROOT / "ci/publication-policy.json").read_text(encoding="utf-8"))
         self.assertIs(policy["publicReleaseApproved"], False)
-        argv = ["publish.py", "--tag", "v1.0.0", "--revision", "a" * 40, "--images", "missing"]
+        argv = ["publish.py", "--tag", "v1.0.0", "--revision", "a" * 40, "--images", "missing",
+                "--license-reports", "missing", "--source-materials", "missing", "--source-archive", "missing.tar.gz"]
         with patch.object(sys, "argv", argv), patch("publish.run") as command:
             with self.assertRaises(SystemExit) as stopped:
                 publish.main()

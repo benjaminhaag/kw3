@@ -322,12 +322,15 @@ try {
     await row('Pub').waitFor();
     await page.getByRole('button', { name: 'Filters', exact: true }).click();
     await choose.selectOption('tags');
-    await page.getByLabel('Demo', { exact: true }).check();
-    await row('Notes').waitFor();
+    // The previous root listing, which also contains Notes, stays visible until
+    // the Explorer receives the new query, so wait for the search the filter sends.
+    const searched = action => Promise.all([
+        page.waitForResponse(r => new URL(r.url()).pathname === '/api/files/search'), action()]);
+    await searched(() => page.getByLabel('Demo', { exact: true }).check());
+    await explorer.getByText(/Block · \/Folder/).waitFor();
     assert.deepEqual(searches.at(-1).tags, ['Demo']);
     await choose.selectOption({ label: 'Publication Type' });
-    await page.getByLabel('Book', { exact: true }).check();
-    await settle();
+    await searched(() => page.getByLabel('Book', { exact: true }).check());
     assert.equal(searches.at(-1).fields[0].key, 'publicationType');
     assert.equal(await choose.locator('option').filter({ hasText: 'Authors' }).isDisabled(), true);
     await choose.selectOption('types');

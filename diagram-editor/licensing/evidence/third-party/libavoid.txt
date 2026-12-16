@@ -1,0 +1,12 @@
+libavoid bundle (js/libavoid-js/libavoid.min.js) in draw.io v32.7.4
+
+libavoid is part of Adaptagrams (https://www.adaptagrams.org/), Monash University
+and contributors, licensed LGPL-2.1 (license text: ../upstream/libavoid-LICENSE).
+The upstream README (../upstream/libavoid-README.md) states that the bundle is a
+prebuilt artifact compiled with Emscripten from the published libavoid C++ with a
+draw.io-authored embind binding and build-time patches. The patched sources,
+binding and build scripts are not part of the public draw.io repository.
+
+kw3 therefore cannot provide the complete corresponding source required by
+LGPL-2.1 section 6. Retained by maintainer decision bundled-library-risk
+(2026-12-16); see ../decisions.md.

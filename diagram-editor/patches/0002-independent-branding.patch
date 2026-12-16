@@ -293,6 +293,26 @@ index 3ccc94f..dff0524 100644
 -	"aboutDrawio": "About draw.io",
 +	"aboutDrawio": "About kw3 Diagram Editor",
  	"accessDenied": "Access Denied",
+diff --git a/src/main/webapp/js/diagramly/Pages.js b/src/main/webapp/js/diagramly/Pages.js
+--- a/src/main/webapp/js/diagramly/Pages.js
++++ b/src/main/webapp/js/diagramly/Pages.js
+@@ -3432,12 +3432,10 @@
+ 		ghLink.target = '_blank';
+ 		ghLink.style.cssText = 'margin-left:auto;display:flex;align-items:center;' +
+ 			'padding:0 8px;opacity:0.5;flex-shrink:0';
+-		var ghImg = document.createElement('img');
+-		ghImg.src = IMAGE_PATH + (Editor.isDarkMode() ?
+-			'/github-logo-white.svg' : '/github-logo.svg');
+-		ghImg.style.cssText = 'width:18px;height:18px';
+-		ghImg.setAttribute('title', 'jgraph/drawio');
+-		ghLink.appendChild(ghImg);
++		ghLink.className = 'kw3-github-link';
++		ghLink.textContent = 'GitHub';
++		ghLink.setAttribute('title', 'draw.io on GitHub');
++		ghLink.setAttribute('rel', 'noopener noreferrer');
+ 
+ 		mxEvent.addListener(ghLink, 'mouseenter', function()
+ 		{
 diff --git a/src/main/webapp/js/grapheditor/Dialogs.js b/src/main/webapp/js/grapheditor/Dialogs.js
 index 1642cde..47fe218 100644
 --- a/src/main/webapp/js/grapheditor/Dialogs.js
@@ -1528,10 +1548,11 @@ index 7d560c1..4db647c 100644
 +homeFilesHint=仅列出您使用 kw3 Diagram Editor 创建或打开过的绘图。
  horizontal=水平
 diff --git a/src/main/webapp/service-worker.js b/src/main/webapp/service-worker.js
-index d9eee03..1fe24ac 100644
 --- a/src/main/webapp/service-worker.js
 +++ b/src/main/webapp/service-worker.js
-@@ -34,5 +34,16 @@ self.skipWaiting();
+@@ -32,51 +32,47 @@
+ self.skipWaiting();
+ 
  var MANIFEST = [
 +  {"url":"branding/identity.js","revision":"kw3-branding-1"},
 +  {"url":"branding/kw3-diagram-editor.ico","revision":"kw3-branding-1"},
@@ -1547,19 +1568,23 @@ index d9eee03..1fe24ac 100644
    {"url":"js/bootstrap.js","revision":"5052fe3ac7eb6ccacd0ec46d80940a21"},
    {"url":"js/main.js","revision":"a8d40469d3d72ab4b11059362f3dd825"},
 -  {"url":"js/app.min.js","revision":"6f8ba788ca9e41f9487eaec1add24a92"},
-+  {"url":"js/app.min.js","revision":"6f8ba788ca9e41f9487eaec1add24a92-kw3-branding-1"},
++  {"url":"js/app.min.js","revision":"6f8ba788ca9e41f9487eaec1add24a92-kw3-branding-1-standalone-link"},
    {"url":"js/extensions.min.js","revision":"62e7abb22f61d77848c4e8913114d3e5"},
-@@ -43,3 +54,3 @@ var MANIFEST = [
+   {"url":"js/plantuml/drawio-plantuml.min.js","revision":"894899d30e0b5fd13e9cd062b905fcdc"},
+   {"url":"js/orgchart.min.js","revision":"26fd8dcc8eda1ab1ef58b47b933dcadb"},
+   {"url":"js/stencils.min.js","revision":"55a0e26cda6dc455a5a5526025f55a6d"},
+   {"url":"js/shapes-14-6-5.min.js","revision":"84b5a233ae423e286eaec0450163c95e"},
    {"url":"js/math-print.js","revision":"6e1ff765ea66d2447c04b269cbefbb97"},
 -  {"url":"index.html","revision":"37d99867f01777601ef92aa76c1590aa-32.7.4"},
 +  {"url":"index.html","revision":"37d99867f01777601ef92aa76c1590aa-32.7.4-kw3-branding-1"},
    {"url":"open.html","revision":"d71816b3b00e769fc6019fcdd6921662-32.7.4"},
-@@ -47,3 +58,3 @@ var MANIFEST = [
+   {"url":"shortcuts.svg","revision":"d0c1ef16b48562b064d9557c49484cd7"},
    {"url":"styles/fonts/ArchitectsDaughter-Regular.ttf","revision":"31c2153c0530e32553b31a49b3d70736"},
 -  {"url":"styles/grapheditor.css","revision":"8009b75b279617fd807420cd21b933f7"},
 +  {"url":"styles/grapheditor.css","revision":"8009b75b279617fd807420cd21b933f7-kw3-branding-1"},
    {"url":"styles/high-contrast.css","revision":"0c0219b1016c8bd6bbf859cfd53b5058"},
-@@ -52,19 +63,6 @@ var MANIFEST = [
+   {"url":"js/onedrive/OneDrive.js","revision":"e863f5e6833892f22492211663e3efe9"},
+   {"url":"js/viewer-static.min.js","revision":"b4bbc185289508a1566c22e6f1141f49"},
    {"url":"math4/es5/drawio-mathjax.min.js","revision":"a6ac5a84944a345c72b79df99146d038"},
 -  {"url":"resources/dia.txt","revision":"e347e56e23a706c75f36cb17d1e751e4"},
 -  {"url":"favicon.ico","revision":"b2bf17349e4b50ce4ba311f079f8bf7d"},
@@ -1581,6 +1606,18 @@ index d9eee03..1fe24ac 100644
    {"url":"images/droptarget.png","revision":"bbf7f563fb6784de1ce96f329519b043"},
 -  {"url":"images/logo-flat.png","revision":"038070ab43aee6e54a791211859fc67b"},
    {"url":"images/google-drive-logo.svg","revision":"5d9f2f5bbc7dcc252730a0072bb23059"},
+   {"url":"images/onedrive-logo.svg","revision":"3645b344ec0634c1290dd58d7dc87b97"},
+-  {"url":"images/github-logo.svg","revision":"a1a999b69a275eac0cb918360ac05ae1"},
+   {"url":"images/gitlab-logo.svg","revision":"0faea8c818899e58533e153c44b10517"},
+   {"url":"images/trello-logo.svg","revision":"006fd0d7d70d7e95dc691674cb12e044"},
+   {"url":"images/osa_drive-harddisk.png","revision":"b954e1ae772087c5b4c6ae797e1f9649"},
+   {"url":"images/osa_database.png","revision":"c350d9d9b95f37b6cfe798b40ede5fb0"},
+   {"url":"images/google-drive-logo-white.svg","revision":"f329d8b1be7778515a85b93fc35d9f26"},
+   {"url":"images/onedrive-logo-white.svg","revision":"b3602fa0fc947009cff3f33a581cff4d"},
+-  {"url":"images/github-logo-white.svg","revision":"537b1127b3ca0f95b45782d1304fb77a"},
+   {"url":"images/gitlab-logo-white.svg","revision":"5fede9ac2f394c716b8c23e3fddc3910"},
+   {"url":"images/trello-logo-white-orange.svg","revision":"e2a0a52ba3766682f138138d10a75eb5"},
+   {"url":"images/logo-confluence.png","revision":"ed1e55d44ae5eba8f999aba2c93e8331"},
 diff --git a/src/main/webapp/styles/grapheditor.css b/src/main/webapp/styles/grapheditor.css
 index b413aab..81e4989 100644
 --- a/src/main/webapp/styles/grapheditor.css

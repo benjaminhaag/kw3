@@ -2,11 +2,20 @@
 
 [Backup and restore](backup/README.md) · [Metadata API and storage](file-api/METADATA.md) · [File type registry](#file-type-registry) · [Build information](#build-information) · [Service health](#service-health) · [CI and releases](ci/README.md)
 
+> **Beta software.** kw3 is under active development by Benjamin Haag and is
+> not production-ready. Releases contain known, unremediated vulnerabilities
+> in third-party packages, and the software comes without warranty or
+> liability as set out in the [license](LICENSE). Report vulnerabilities
+> privately as described in [SECURITY.md](SECURITY.md).
+
 This version is built on top of nodejs 26 (current LTS as of Dec 2026)
 
 The original kw3 code is licensed under the GNU Affero General Public License
-v3.0 only ([AGPL-3.0-only](LICENSE)). See [third-party licenses and corresponding
-source](ci/LICENSING.md) for bundled components and public release requirements.
+v3.0 only ([AGPL-3.0-only](LICENSE)). Third-party components keep their own
+licenses. See [third-party licenses and corresponding source](ci/LICENSING.md)
+for notices, the asset and license gates, source availability and the open
+legal questions. Each GitHub Release attaches the source archive of its exact
+revision, the SBOMs and the license reports.
 
 The workspace and **kw3 Diagram Editor** use the supplied open-book assets
 from [kw3-branding](kw3-branding/). The diagram editor opens existing
@@ -63,29 +72,6 @@ registry IDs. See [Explorer selection and navigation](#explorer-selection-and-na
 4. Replace the backup scripts and make a [new full backup](backup/README.md)
    for each scope before enabling incremental jobs. An older archive cannot
    roll back this upgrade. Restore both offline copies with the old release if needed.
-
-### Upgrade to the `diagram` type id
-
-Diagrams previously used the type id `drawio`. Their names, content, the
-`initial.drawio` template and the `.drawio` file format are unchanged.
-
-1. Stop access, finish pending saves, close editor sessions and pause backup
-   jobs. Take a consistent offline copy of PostgreSQL and the file storage
-   volume together for rollback. Keep the matching old images.
-2. If `FILE_API_FILE_TYPES_PATH` names an administrator registry, rename its
-   `drawio` key to `diagram` before starting the new File API. Existing
-   diagrams are otherwise unavailable as an unregistered type.
-3. Start the new File API first. Its Drizzle startup applies
-   `0009_diagram_type` transactionally. If a diagram shares its parent and name
-   with an existing entry of type `diagram`, the migration reports the UUIDs
-   and changes nothing. Resolve them with the old release and retry.
-4. Deploy the frontend and the Diagram adapter together with the File API and
-   reload open clients. Earlier clients do not recognize the new type id.
-5. Make a [new full backup](backup/README.md) for each scope before enabling
-   incremental jobs. The migration invalidates the previous backup lineage.
-   Full archives from before the upgrade remain restorable: the File API
-   maps their `drawio` entries to `diagram`. An older delta archive cannot be
-   applied. To roll back, restore both offline copies with the old release.
 
 ## File type registry
 

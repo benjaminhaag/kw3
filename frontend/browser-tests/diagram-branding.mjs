@@ -61,9 +61,12 @@ try {
         assert.ok((await page.request.get(origin + '/' + path)).ok(), path);
     }
     for (const path of ['favicon.ico', 'images/drawlogo48.png', 'images/logo-flat-small.png',
-        'images/logo.png', 'images/logo-white.png', 'images/logo-small.gif']) {
+        'images/logo.png', 'images/logo-white.png', 'images/logo-small.gif',
+        'images/github-logo.svg', 'images/github-logo-white.svg']) {
         assert.equal((await page.request.get(origin + '/' + path)).status(), 404, path);
     }
+    const app = await (await page.request.get(origin + '/js/app.min.js')).text();
+    assert.match(app, /kw3-github-link/);
     console.log('Diagram branding, splash, standalone theme, attribution, manifest and notices passed.');
 } finally {
     await browser.close();
