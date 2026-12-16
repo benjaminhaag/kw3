@@ -21,7 +21,7 @@ try {
         const page = await browser.newPage();
         page.setDefaultTimeout(10000);
         page.on('pageerror', console.error);
-        const type = image ? 'drawio' : 'block';
+        const type = image ? 'diagram' : 'block';
         const entry = { id: fileId, parentId: folder, name: 'Chosen.cite', type };
         const directory = { id: folder, name: 'Folder', type: 'directory', parentId: root };
         let requests = 0;
@@ -45,11 +45,11 @@ try {
             const path = new URL(route.request().url()).pathname;
             if (path.endsWith('/file-types')) return route.fulfill({ json: {
                 block: { label: 'Block', icon: 'file-text', exportFormats: [] },
-                drawio: { label: 'Diagram', icon: 'file', exportFormats: ['svg'] },
+                diagram: { label: 'Diagram', icon: 'file', exportFormats: ['svg'] },
             } });
             if (path.endsWith(root + '/children')) return route.fulfill({ json: [directory] });
             if (path.endsWith(folder + '/children')) return route.fulfill({ json: [
-                entry, { ...entry, id: crypto.randomUUID(), name: 'Hidden', type: image ? 'block' : 'drawio' },
+                entry, { ...entry, id: crypto.randomUUID(), name: 'Hidden', type: image ? 'block' : 'diagram' },
             ] });
             if (path.endsWith(folder)) return route.fulfill({ json: directory });
             if (path.endsWith(fileId)) {

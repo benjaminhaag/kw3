@@ -1,0 +1,1649 @@
+diff --git a/src/main/webapp/clear.html b/src/main/webapp/clear.html
+index 390da6f..a5721ac 100644
+--- a/src/main/webapp/clear.html
++++ b/src/main/webapp/clear.html
+@@ -3,6 +3,6 @@
+ <head>
+-	<title>Clear diagrams.net Cache</title>
++	<title>Clear kw3 Diagram Editor Cache</title>
+ 	<meta charset="utf-8">
+ 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+-	<title>Clear diagrams.net Cache</title>
++	<title>Clear kw3 Diagram Editor Cache</title>
+ 	<style type="text/css">
+diff --git a/src/main/webapp/images/browserconfig.xml b/src/main/webapp/images/browserconfig.xml
+index e60ba76..4a8f631 100644
+--- a/src/main/webapp/images/browserconfig.xml
++++ b/src/main/webapp/images/browserconfig.xml
+@@ -4,4 +4,4 @@
+         <tile>
+-            <square150x150logo src="/images/mstile-150x150.png"/>
+-            <TileColor>#d89000</TileColor>
++            <square150x150logo src="../branding/kw3-diagram-editor-light-192.png"/>
++            <TileColor>#F0F6FA</TileColor>
+         </tile>
+diff --git a/src/main/webapp/images/manifest.json b/src/main/webapp/images/manifest.json
+index d8d4618..120f15a 100644
+--- a/src/main/webapp/images/manifest.json
++++ b/src/main/webapp/images/manifest.json
+@@ -1,14 +1,24 @@
+ {
+-    "name": "draw.io",
+-    "short_name": "draw.io",
+-    "description": "draw.io is a free diagram editor",
++    "name": "kw3 Diagram Editor",
++    "short_name": "kw3 Diagram Editor",
++    "description": "Diagram editor for Knowledge Workspace 3",
+     "icons": [
+-        { "src": "../favicon.ico", "type": "image/x-icon", "sizes": "16x16 32x32" },
+-        { "src": "icon-192.png", "type": "image/png", "sizes": "192x192" },
+-        { "src": "icon-512.png", "type": "image/png", "sizes": "512x512" },
+-        { "src": "icon-192-maskable.png", "type": "image/png", "sizes": "192x192", "purpose": "maskable" },
+-        { "src": "icon-512-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
++        {
++            "src": "../branding/kw3-diagram-editor-light.ico",
++            "type": "image/x-icon",
++            "sizes": "16x16 32x32 48x48 64x64"
++        },
++        {
++            "src": "../branding/kw3-diagram-editor-light-192.png",
++            "type": "image/png",
++            "sizes": "192x192"
++        },
++        {
++            "src": "../branding/kw3-diagram-editor-light-512.png",
++            "type": "image/png",
++            "sizes": "512x512"
++        }
+     ],
+-    "theme_color": "#DF6C0C",
+-    "background_color": "#DF6C0C",
++    "theme_color": "#F0F6FA",
++    "background_color": "#F0F6FA",
+     "display": "fullscreen",
+@@ -19,3 +29,5 @@
+             "accept": {
+-                "application/vnd.jgraph.mxfile": [".drawio"]
++                "application/vnd.jgraph.mxfile": [
++                    ".drawio"
++                ]
+             },
+diff --git a/src/main/webapp/index.html b/src/main/webapp/index.html
+index 1157351..ad3a528 100644
+--- a/src/main/webapp/index.html
++++ b/src/main/webapp/index.html
+@@ -3,12 +3,9 @@
+ <head>
+-    <title>Flowchart Maker &amp; Online Diagram Software</title>
++    <title>kw3 Diagram Editor</title>
+     <meta charset="utf-8">
+     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+-    <meta name="Description" content="draw.io is free online diagram software for making flowcharts, process diagrams, org charts, UML, ER and network diagrams">
+-    <meta name="Keywords" content="drawio, diagram, online, flow chart, flowchart maker, uml, erd">
+-    <meta itemprop="name" content="draw.io - free flowchart maker and diagrams online">
+-	<meta itemprop="description" content="draw.io is a free online diagramming application and flowchart maker . You can use it to create UML, entity relationship,
+-		org charts, BPMN and BPM, database schema and networks. Also possible are telecommunication network, workflow, flowcharts, maps overlays and GIS, electronic 
+-		circuit and social network diagrams.">
+-	<meta itemprop="image" content="https://lh4.googleusercontent.com/-cLKEldMbT_E/Tx8qXDuw6eI/AAAAAAAAAAs/Ke0pnlk8Gpg/w500-h344-k/BPMN%2Bdiagram%2Brc2f.png">
++    <meta name="description" content="Diagram editor for Knowledge Workspace 3">
++    <meta itemprop="name" content="kw3 Diagram Editor">
++    <meta itemprop="description" content="Create and edit diagrams in Knowledge Workspace 3">
++    <meta itemprop="image" content="branding/kw3-diagram-editor-light-512.png">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+@@ -16,8 +13,7 @@
+     <meta name="mobile-web-app-capable" content="yes">
+-	<meta name="theme-color" content="#d89000">
+-    <link rel="canonical" href="https://app.diagrams.net">
++	<meta name="theme-color" content="#F0F6FA">
+ 	<link rel="manifest" href="images/manifest.json">
+-	<link rel="icon" href="favicon.ico" sizes="any">
+-	<link rel="shortcut icon" href="favicon.ico">
+-    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
++	<link rel="icon" data-kw3-icon href="branding/kw3-diagram-editor-light.ico" sizes="16x16 32x32 48x48 64x64">
++    <link rel="icon" data-kw3-icon href="branding/kw3-diagram-editor-light.svg" type="image/svg+xml" sizes="any">
++    <link rel="apple-touch-icon" href="branding/kw3-diagram-editor-light-192.png">
+     <link rel="stylesheet" type="text/css" href="styles/grapheditor.css">
+@@ -72,14 +68,8 @@
+ <div id="geInfo">
+-	<svg class="geSplashLogo" viewBox="0 0 161.6 161.6" role="img" aria-label="draw.io">
+-		<path fill="#F08705" d="m 161.6,154.7 c 0,3.9 -3.2,6.9 -6.9,6.9 H 6.9 C 3,161.6 0,158.4 0,154.7 V 6.9 C 0,3 3.2,0 6.9,0 h 147.8 c 3.9,0 6.9,3.2 6.9,6.9 z"/>
+-		<path fill="#DF6C0C" d="m 161.6,154.7 c 0,3.9 -3.2,6.9 -6.9,6.9 H 55.3 l -32.2,-32.7 20,-32.7 59.4,-73.8 58.9,60.7 z"/>
+-		<path fill="#FFFFFF" d="m 132.7,90.3 h -17 l -18,-30.6 c 4,-0.8 7,-4.4 7,-8.6 V 28 c 0,-4.9 -3.9,-8.8 -8.8,-8.8 h -30 c -4.9,0 -8.8,3.9 -8.8,8.8 v 23.1 c 0,4.3 3,7.8 6.9,8.6 L 46,90.4 H 29 c -4.9,0 -8.8,3.9 -8.8,8.8 v 23.1 c 0,4.9 3.9,8.8 8.8,8.8 h 30 c 4.9,0 8.8,-3.9 8.8,-8.8 V 99.2 c 0,-4.9 -3.9,-8.8 -8.8,-8.8 H 56.1 L 73.9,60 h 13.9 l 17.9,30.4 h -3 c -4.9,0 -8.8,3.9 -8.8,8.8 v 23.1 c 0,4.9 3.9,8.8 8.8,8.8 h 30 c 4.9,0 8.8,-3.9 8.8,-8.8 V 99.2 c 0,-4.9 -3.9,-8.9 -8.8,-8.9 z"/>
+-	</svg>
++	<img class="geSplashLogo" data-kw3-logo src="branding/kw3-diagram-editor-light.svg"
++        alt="kw3 Diagram Editor" width="72" height="72">
+ 	<div id="geStatus"></div>
+ 	<noscript>
+-		<h1>Flowchart Maker and Online Diagram Software</h1>
+-		<p>
+-			draw.io is free online diagram software. You can use it as a flowchart maker, network diagram software, to create UML online, as an ER diagram tool,
+-			to design database schema, to build BPMN online, as a circuit diagram maker, and more. draw.io can import .vsdx, Gliffy&trade; and Lucidchart&trade; files.
+-		</p>
++		<h1>kw3 Diagram Editor</h1>
++        <p>Create and edit diagrams in Knowledge Workspace 3.</p>
+ 		<p>
+@@ -89,2 +79,3 @@
+ </div>
++<script src="branding/identity.js"></script>
+ <script src="js/main.js"></script>
+diff --git a/src/main/webapp/js/diagramly/App.js b/src/main/webapp/js/diagramly/App.js
+index 3df1319..81de252 100644
+--- a/src/main/webapp/js/diagramly/App.js
++++ b/src/main/webapp/js/diagramly/App.js
+@@ -2417,4 +2417,13 @@ App.prototype.init = function()
+ 			this.icon = document.createElement('img');
+-			this.icon.setAttribute('src', IMAGE_PATH + '/logo-flat-small.png');
+-			this.icon.setAttribute('title', mxResources.get('draw.io'));
++			if (window.KW3DiagramBranding != null)
++			{
++				window.KW3DiagramBranding.logo(this.icon);
++			}
++			else
++			{
++				this.icon.setAttribute('src', Editor.logoImage);
++			}
++			this.icon.setAttribute('width', '26');
++			this.icon.setAttribute('height', '26');
++			this.icon.setAttribute('title', this.editor.appName);
+ 			this.icon.className = 'geSmallAppIcon';
+@@ -9091,3 +9100,3 @@ App.prototype.updateHeader = function()
+ 	{
+-		var logo = 'url(' + Editor.logoImage + ')';
++		var logo = 'var(--kw3-diagram-logo, url(' + Editor.logoImage + '))';
+ 		this.appIcon = document.createElement('a');
+@@ -9104,3 +9113,3 @@ App.prototype.updateHeader = function()
+ 		this.initKeyboardButton(this.appIcon);
+-		this.appIcon.setAttribute('aria-label', mxResources.get('draw.io'));
++		this.appIcon.setAttribute('aria-label', this.editor.appName);
+ 
+diff --git a/src/main/webapp/js/diagramly/Editor.js b/src/main/webapp/js/diagramly/Editor.js
+index 27fc483..867051d 100644
+--- a/src/main/webapp/js/diagramly/Editor.js
++++ b/src/main/webapp/js/diagramly/Editor.js
+@@ -199,3 +199,3 @@
+ 	 */
+-	Editor.logoImage = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjxzdmcKICAgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIgogICB4bWxuczpjYz0iaHR0cDovL2NyZWF0aXZlY29tbW9ucy5vcmcvbnMjIgogICB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiCiAgIHhtbG5zOnN2Zz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICAgeG1sOnNwYWNlPSJwcmVzZXJ2ZSIKICAgZW5hYmxlLWJhY2tncm91bmQ9Im5ldyAwIDAgMzA2LjE4NSAxMjAuMjk2IgogICB2aWV3Qm94PSIyNCAyNiA2OCA2OCIKICAgeT0iMHB4IgogICB4PSIwcHgiCiAgIHZlcnNpb249IjEuMSI+CiAgIAkgPGc+PGxpbmUKICAgICAgIHkyPSI3Mi4zOTQiCiAgICAgICB4Mj0iNDEuMDYxIgogICAgICAgeTE9IjQzLjM4NCIKICAgICAgIHgxPSI1OC4wNjkiCiAgICAgICBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiCiAgICAgICBzdHJva2Utd2lkdGg9IjMuNTUyOCIKICAgICAgIHN0cm9rZT0iI0ZGRkZGRiIKICAgICAgIGZpbGw9Im5vbmUiIC8+PGxpbmUKICAgICAgIHkyPSI3Mi4zOTQiCiAgICAgICB4Mj0iNzUuMDc2IgogICAgICAgeTE9IjQzLjM4NCIKICAgICAgIHgxPSI1OC4wNjgiCiAgICAgICBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiCiAgICAgICBzdHJva2Utd2lkdGg9IjMuNTAwOCIKICAgICAgIHN0cm9rZT0iI0ZGRkZGRiIKICAgICAgIGZpbGw9Im5vbmUiIC8+PGc+PHBhdGgKICAgICAgICAgZD0iTTUyLjc3Myw3Ny4wODRjMCwxLjk1NC0xLjU5OSwzLjU1My0zLjU1MywzLjU1M0gzNi45OTljLTEuOTU0LDAtMy41NTMtMS41OTktMy41NTMtMy41NTN2LTkuMzc5ICAgIGMwLTEuOTU0LDEuNTk5LTMuNTUzLDMuNTUzLTMuNTUzaDEyLjIyMmMxLjk1NCwwLDMuNTUzLDEuNTk5LDMuNTUzLDMuNTUzVjc3LjA4NHoiCiAgICAgICAgIGZpbGw9IiNGRkZGRkYiIC8+PC9nPjxnCiAgICAgICBpZD0iZzM0MTkiPjxwYXRoCiAgICAgICAgIGQ9Ik02Ny43NjIsNDguMDc0YzAsMS45NTQtMS41OTksMy41NTMtMy41NTMsMy41NTNINTEuOTg4Yy0xLjk1NCwwLTMuNTUzLTEuNTk5LTMuNTUzLTMuNTUzdi05LjM3OSAgICBjMC0xLjk1NCwxLjU5OS0zLjU1MywzLjU1My0zLjU1M0g2NC4yMWMxLjk1NCwwLDMuNTUzLDEuNTk5LDMuNTUzLDMuNTUzVjQ4LjA3NHoiCiAgICAgICAgIGZpbGw9IiNGRkZGRkYiIC8+PC9nPjxnPjxwYXRoCiAgICAgICAgIGQ9Ik04Mi43NTIsNzcuMDg0YzAsMS45NTQtMS41OTksMy41NTMtMy41NTMsMy41NTNINjYuOTc3Yy0xLjk1NCwwLTMuNTUzLTEuNTk5LTMuNTUzLTMuNTUzdi05LjM3OSAgICBjMC0xLjk1NCwxLjU5OS0zLjU1MywzLjU1My0zLjU1M2gxMi4yMjJjMS45NTQsMCwzLjU1MywxLjU5OSwzLjU1MywzLjU1M1Y3Ny4wODR6IgogICAgICAgICBmaWxsPSIjRkZGRkZGIiAvPjwvZz48L2c+PC9zdmc+';
++	Editor.logoImage = '@KW3_DIAGRAM_LOGO@';
+ 	Editor.saveImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iYmxhY2siIHdpZHRoPSIxOHB4IiBoZWlnaHQ9IjE4cHgiPjxwYXRoIGQ9Ik0wIDBoMjR2MjRIMHoiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMTkgMTJ2N0g1di03SDN2N2MwIDEuMS45IDIgMiAyaDE0YzEuMSAwIDItLjkgMi0ydi03aC0yem0tNiAuNjdsMi41OS0yLjU4TDE3IDExLjVsLTUgNS01LTUgMS40MS0xLjQxTDExIDEyLjY3VjNoMnoiLz48L3N2Zz4=';
+@@ -5049,3 +5049,3 @@
+ 	 */
+-	Editor.prototype.appName = 'draw.io';
++	Editor.prototype.appName = 'kw3 Diagram Editor';
+ 		
+diff --git a/src/main/webapp/js/diagramly/EditorUi.js b/src/main/webapp/js/diagramly/EditorUi.js
+index e393379..e3bf049 100644
+--- a/src/main/webapp/js/diagramly/EditorUi.js
++++ b/src/main/webapp/js/diagramly/EditorUi.js
+@@ -3825,3 +3825,3 @@
+ 			'\n<head>\n' + ((redirect == null) ? ((title != null) ? '<title>' + mxUtils.htmlEntities(title) +
+-				'</title>\n' : '') : '<title>draw.io</title>\n') +
++				'</title>\n' : '') : '<title>kw3 Diagram Editor</title>\n') +
+ 			((redirect != null) ? '<meta http-equiv="refresh" content="0;URL=\'' + redirect + '\'"/>\n' : '') +
+@@ -3833,4 +3833,3 @@
+ 			'<a style="position:absolute;top:50%;left:50%;margin-top:-128px;margin-left:-64px;" ' +
+-			'href="' + redirect + '" target="_blank"><img border="0" ' +
+-			'src="' + EditorUi.drawHost + '/images/drawlogo128.png"/></a>') +
++			'href="' + redirect + '" target="_blank">Open diagram</a>') +
+ 			'\n</body>\n</html>\n';
+@@ -3864,3 +3863,3 @@
+ 			'\n<head>\n' + ((redirect == null) ? ((title != null) ? '<title>' + mxUtils.htmlEntities(title) +
+-				'</title>\n' : '') : '<title>draw.io</title>\n') +
++				'</title>\n' : '') : '<title>kw3 Diagram Editor</title>\n') +
+ 			((redirect != null) ? '<meta http-equiv="refresh" content="0;URL=\'' + redirect + '\'"/>\n' : '') +
+@@ -3870,4 +3869,3 @@
+ 			'<a style="position:absolute;top:50%;left:50%;margin-top:-128px;margin-left:-64px;" ' +
+-			'href="' + redirect + '" target="_blank"><img border="0" ' +
+-			'src="' + EditorUi.drawHost + '/images/drawlogo128.png"/></a>') +
++			'href="' + redirect + '" target="_blank">Open diagram</a>') +
+ 			'\n</body>\n</html>\n';
+@@ -8087,3 +8085,10 @@
+ 				var logo = document.createElement('img');
+-				logo.setAttribute('src', IMAGE_PATH + '/logo.png');
++				if (window.KW3DiagramBranding != null)
++				{
++					window.KW3DiagramBranding.logo(logo);
++				}
++				else
++				{
++					logo.setAttribute('src', Editor.logoImage);
++				}
+ 				logo.setAttribute('border', '0');
+@@ -27534,2 +27539,7 @@
+ 			
++			if (window.KW3DiagramBranding != null)
++			{
++				window.KW3DiagramBranding.applyTheme(Editor.isDarkMode());
++			}
++
+ 			this.fireEvent(new mxEventObject('darkModeChanged'));
+diff --git a/src/main/webapp/js/diagramly/HomeDialog.js b/src/main/webapp/js/diagramly/HomeDialog.js
+index e292979..7b3b50a 100644
+--- a/src/main/webapp/js/diagramly/HomeDialog.js
++++ b/src/main/webapp/js/diagramly/HomeDialog.js
+@@ -451,3 +451,3 @@ HomeDialog.prototype.renderHint = function()
+ 		mxUtils.write(this.hint, this.getString('homeFilesHint',
+-			'Only diagrams you created or opened with draw.io are listed.'));
++			'Only diagrams you created or opened with this editor are listed.'));
+ 	}
+@@ -674,3 +674,10 @@ HomeDialog.prototype.createCard = function(file)
+ 		img.className = 'geHomePlaceholder';
+-		img.setAttribute('src', IMAGE_PATH + '/drawlogo48.png');
++		if (window.KW3DiagramBranding != null)
++		{
++			window.KW3DiagramBranding.logo(img);
++		}
++		else
++		{
++			img.setAttribute('src', Editor.logoImage);
++		}
+ 	};
+diff --git a/src/main/webapp/js/diagramly/LightboxModern.js b/src/main/webapp/js/diagramly/LightboxModern.js
+index a2bb27b..133a73a 100644
+--- a/src/main/webapp/js/diagramly/LightboxModern.js
++++ b/src/main/webapp/js/diagramly/LightboxModern.js
+@@ -1615,3 +1615,10 @@ LightboxModern.prototype.createDesktopBars = function()
+ 		logo.className = 'geSmLbLogo';
+-		logo.setAttribute('src', Editor.logoImage);
++		if (window.KW3DiagramBranding != null)
++		{
++			window.KW3DiagramBranding.logo(logo);
++		}
++		else
++		{
++			logo.setAttribute('src', Editor.logoImage);
++		}
+ 		logo.setAttribute('alt', '');
+diff --git a/src/main/webapp/js/diagramly/Menus.js b/src/main/webapp/js/diagramly/Menus.js
+index 5a6ee6c..b1e8192 100644
+--- a/src/main/webapp/js/diagramly/Menus.js
++++ b/src/main/webapp/js/diagramly/Menus.js
+@@ -1396,2 +1396,26 @@
+ 			}
++			else if (window.KW3DiagramBranding != null)
++			{
++				var content = document.createElement('div');
++				content.style.padding = '16px';
++				var logo = document.createElement('img');
++				logo.width = 48;
++				logo.height = 48;
++				logo.alt = '';
++				window.KW3DiagramBranding.logo(logo);
++				content.appendChild(logo);
++				var heading = document.createElement('h2');
++				mxUtils.write(heading, editorUi.editor.appName);
++				content.appendChild(heading);
++				var notice = document.createElement('p');
++				mxUtils.write(notice, window.KW3DiagramBranding.sourceNotice);
++				content.appendChild(notice);
++				var license = document.createElement('a');
++				license.href = 'upstream-notices/kw3-NOTICE';
++				license.target = '_blank';
++				license.rel = 'noopener';
++				mxUtils.write(license, 'Licenses and attribution');
++				content.appendChild(license);
++				editorUi.showDialog(content, 360, 260, true, true);
++			}
+ 		}));
+diff --git a/src/main/webapp/js/diagramly/OmniboxIndex.js b/src/main/webapp/js/diagramly/OmniboxIndex.js
+index 3ccc94f..dff0524 100644
+--- a/src/main/webapp/js/diagramly/OmniboxIndex.js
++++ b/src/main/webapp/js/diagramly/OmniboxIndex.js
+@@ -5,3 +5,3 @@ Omnibox.englishResources = {
+ 	"about": "About",
+-	"aboutDrawio": "About draw.io",
++	"aboutDrawio": "About kw3 Diagram Editor",
+ 	"accessDenied": "Access Denied",
+diff --git a/src/main/webapp/js/grapheditor/Dialogs.js b/src/main/webapp/js/grapheditor/Dialogs.js
+index 1642cde..47fe218 100644
+--- a/src/main/webapp/js/grapheditor/Dialogs.js
++++ b/src/main/webapp/js/grapheditor/Dialogs.js
+@@ -2208,3 +2208,3 @@ var AboutDialog = function(editorUi)
+ 	var h3 = document.createElement('h3');
+-	mxUtils.write(h3, mxResources.get('about') + ' GraphEditor');
++	mxUtils.write(h3, mxResources.get('about') + ' ' + editorUi.editor.appName);
+ 	div.appendChild(h3);
+@@ -2214,3 +2214,10 @@ var AboutDialog = function(editorUi)
+ 	img.setAttribute('width', '151');
+-	img.setAttribute('src', IMAGE_PATH + '/logo.png');
++	if (window.KW3DiagramBranding != null)
++	{
++		window.KW3DiagramBranding.logo(img);
++	}
++	else
++	{
++		img.setAttribute('src', Editor.logoImage);
++	}
+ 	div.appendChild(img);
+diff --git a/src/main/webapp/resources/dia.txt b/src/main/webapp/resources/dia.txt
+index d22478d..69c4f83 100644
+--- a/src/main/webapp/resources/dia.txt
++++ b/src/main/webapp/resources/dia.txt
+@@ -3,3 +3,3 @@ addFromDrive=Add from Google Drive
+ aiFreeModelHint=Start a new chat or shorten your message to send more.
+-aboutDrawio=About draw.io
++aboutDrawio=About kw3 Diagram Editor
+ accessDenied=Access Denied
+@@ -186,4 +186,4 @@ compressed=Compressed
+ commitMessage=Commit Message
+-configLinkWarn=This link configures draw.io. Only click OK if you trust whoever gave you it!
+-configLinkConfirm=Click OK to configure and restart draw.io.
++configLinkWarn=This link configures kw3 Diagram Editor. Only click OK if you trust whoever gave you it!
++configLinkConfirm=Click OK to configure and restart kw3 Diagram Editor.
+ container=Container
+@@ -573,3 +573,3 @@ home=Home
+ homeEmptyHint=Create a new diagram, or add existing ones from Google Drive.
+-homeFilesHint=Only diagrams you created or opened with draw.io are listed.
++homeFilesHint=Only diagrams you created or opened with kw3 Diagram Editor are listed.
+ horizontal=Horizontal
+diff --git a/src/main/webapp/resources/dia_am.txt b/src/main/webapp/resources/dia_am.txt
+index 4cf656b..cb6bd7c 100644
+--- a/src/main/webapp/resources/dia_am.txt
++++ b/src/main/webapp/resources/dia_am.txt
+@@ -3,3 +3,3 @@ addFromDrive=ከGoogle Drive አክል
+ aiFreeModelHint=ተጨማሪ ለመላክ አዲስ ውይይት ይጀምሩ ወይም መልእክትዎን ያሳጥሩ።
+-aboutDrawio=ስለ draw.io
++aboutDrawio=ስለ kw3 Diagram Editor
+ accessDenied=መዳረሻ ተከልክሏል
+@@ -137,4 +137,4 @@ compressed=የተጨመቀ
+ commitMessage=የኮሚት መልዕክት
+-configLinkWarn=ይህ አገናኝ draw.io ን ያዋቅራል። የሰጠዎትን ሰው ካመኑ ብቻ እሺ ይጫኑ!
+-configLinkConfirm=draw.io ን ለማዋቀር እና እንደገና ለማስጀመር እሺ ይጫኑ።
++configLinkWarn=ይህ አገናኝ kw3 Diagram Editor ን ያዋቅራል። የሰጠዎትን ሰው ካመኑ ብቻ እሺ ይጫኑ!
++configLinkConfirm=kw3 Diagram Editor ን ለማዋቀር እና እንደገና ለማስጀመር እሺ ይጫኑ።
+ container=ኮንቴይነር
+@@ -529,3 +529,3 @@ home=መነሻ
+ homeEmptyHint=አዲስ ዳይግራም ይፍጠሩ፣ ወይም ያሉትን ከGoogle Drive ያክሉ።
+-homeFilesHint=የተዘረዘሩት በdraw.io የፈጠሯቸው ወይም የከፈቷቸው ዳይግራሞች ብቻ ናቸው።
++homeFilesHint=የተዘረዘሩት በkw3 Diagram Editor የፈጠሯቸው ወይም የከፈቷቸው ዳይግራሞች ብቻ ናቸው።
+ horizontal=አግድም
+diff --git a/src/main/webapp/resources/dia_ar.txt b/src/main/webapp/resources/dia_ar.txt
+index 70e18ab..0512e83 100644
+--- a/src/main/webapp/resources/dia_ar.txt
++++ b/src/main/webapp/resources/dia_ar.txt
+@@ -3,3 +3,3 @@ addFromDrive=‫إضافة من Google Drive‬
+ aiFreeModelHint=ابدأ محادثة جديدة أو اختصر رسالتك لإرسال المزيد.
+-aboutDrawio=‫عن تطبيق draw.io‬
++aboutDrawio=‫عن تطبيق kw3 Diagram Editor‬
+ accessDenied=‫غير مسموح بالدخول‬
+@@ -134,4 +134,4 @@ compressed=‫مضغوط‬
+ commitMessage=‫أكد علي تسجيل الرسالة‬
+-configLinkWarn=‫هذة الوصلة تقوم بتغيرات علي draw.io . اضغط علي موافق لو كنت تثق فيمن ارسله اليك‬
+-configLinkConfirm=‫اضغك علي موافق لتعدل و تعيد تشغيل draw.io‬
++configLinkWarn=‫هذة الوصلة تقوم بتغيرات علي kw3 Diagram Editor . اضغط علي موافق لو كنت تثق فيمن ارسله اليك‬
++configLinkConfirm=‫اضغك علي موافق لتعدل و تعيد تشغيل kw3 Diagram Editor‬
+ container=‫حاوية‬
+@@ -519,3 +519,3 @@ home=‫الرئيسية‬
+ homeEmptyHint=‫أنشئ رسمًا جديدًا، أو أضف رسومات موجودة من Google Drive.‬
+-homeFilesHint=‫تُعرض فقط الرسومات التي أنشأتها أو فتحتها باستخدام draw.io.‬
++homeFilesHint=‫تُعرض فقط الرسومات التي أنشأتها أو فتحتها باستخدام kw3 Diagram Editor.‬
+ horizontal=‫أفقي‬
+diff --git a/src/main/webapp/resources/dia_bg.txt b/src/main/webapp/resources/dia_bg.txt
+index 7e4e0ac..9fd5f57 100644
+--- a/src/main/webapp/resources/dia_bg.txt
++++ b/src/main/webapp/resources/dia_bg.txt
+@@ -3,3 +3,3 @@ addFromDrive=Добавяне от Google Диск
+ aiFreeModelHint=Започнете нов чат или съкратете съобщението си, за да изпратите повече.
+-aboutDrawio=За draw.io
++aboutDrawio=За kw3 Diagram Editor
+ accessDenied=Достъпът е отказан
+@@ -137,4 +137,4 @@ compressed=Компресиран
+ commitMessage=Съобщение при подаване
+-configLinkWarn=Тази връзка конфигурира draw.io. Щракнете върху OK само, ако се доверявате на този, който ви го е дал!
+-configLinkConfirm=Щракнете върху OK, за да конфигурирате и рестартирате draw.io.
++configLinkWarn=Тази връзка конфигурира kw3 Diagram Editor. Щракнете върху OK само, ако се доверявате на този, който ви го е дал!
++configLinkConfirm=Щракнете върху OK, за да конфигурирате и рестартирате kw3 Diagram Editor.
+ container=Контейнер
+@@ -529,3 +529,3 @@ home=Начална страница
+ homeEmptyHint=Създайте нова диаграма или добавете съществуващи от Google Диск.
+-homeFilesHint=Показват се само диаграмите, които сте създали или отваряли с draw.io.
++homeFilesHint=Показват се само диаграмите, които сте създали или отваряли с kw3 Diagram Editor.
+ horizontal=Хоризонтален
+diff --git a/src/main/webapp/resources/dia_bn.txt b/src/main/webapp/resources/dia_bn.txt
+index 477686f..05cc584 100644
+--- a/src/main/webapp/resources/dia_bn.txt
++++ b/src/main/webapp/resources/dia_bn.txt
+@@ -3,3 +3,3 @@ addFromDrive=Google Drive থেকে যোগ করুন
+ aiFreeModelHint=আরও পাঠাতে একটি নতুন চ্যাট শুরু করুন বা আপনার বার্তা সংক্ষিপ্ত করুন।
+-aboutDrawio=draw.io সম্পর্কে
++aboutDrawio=kw3 Diagram Editor সম্পর্কে
+ accessDenied=প্রবেশ নিষেধ
+@@ -137,4 +137,4 @@ compressed=সংকুচিত
+ commitMessage=কমিট বার্তা
+-configLinkWarn=এই লিঙ্কটি draw.io কনফিগার করে। যিনি এটি দিয়েছেন তাকে বিশ্বাস করলেই শুধু OK ক্লিক করুন!
+-configLinkConfirm=draw.io কনফিগার এবং পুনরায় চালু করতে OK ক্লিক করুন।
++configLinkWarn=এই লিঙ্কটি kw3 Diagram Editor কনফিগার করে। যিনি এটি দিয়েছেন তাকে বিশ্বাস করলেই শুধু OK ক্লিক করুন!
++configLinkConfirm=kw3 Diagram Editor কনফিগার এবং পুনরায় চালু করতে OK ক্লিক করুন।
+ container=কন্টেইনার
+@@ -529,3 +529,3 @@ home=হোম
+ homeEmptyHint=একটি নতুন ডায়াগ্রাম তৈরি করুন, অথবা Google Drive থেকে বিদ্যমান ডায়াগ্রাম যোগ করুন।
+-homeFilesHint=শুধু আপনার draw.io দিয়ে তৈরি করা বা খোলা ডায়াগ্রামগুলিই তালিকাভুক্ত করা হয়েছে।
++homeFilesHint=শুধু আপনার kw3 Diagram Editor দিয়ে তৈরি করা বা খোলা ডায়াগ্রামগুলিই তালিকাভুক্ত করা হয়েছে।
+ horizontal=অনুভূমিক
+diff --git a/src/main/webapp/resources/dia_bs.txt b/src/main/webapp/resources/dia_bs.txt
+index 18ffa32..38cb9a8 100644
+--- a/src/main/webapp/resources/dia_bs.txt
++++ b/src/main/webapp/resources/dia_bs.txt
+@@ -3,3 +3,3 @@ addFromDrive=Dodaj s Google Diska
+ aiFreeModelHint=Započnite novi razgovor ili skratite poruku da biste poslali više.
+-aboutDrawio=O draw.io
++aboutDrawio=O kw3 Diagram Editor
+ accessDenied=Pristup odbijen
+@@ -137,4 +137,4 @@ compressed=Kompresovano
+ commitMessage=Commit poruka
+-configLinkWarn=Ova veza konfiguriše draw.io. Kliknite OK samo ako vjerujete onome ko vam je to dao!
+-configLinkConfirm=Kliknite OK za konfiguraciju i ponovno pokretanje draw.io.
++configLinkWarn=Ova veza konfiguriše kw3 Diagram Editor. Kliknite OK samo ako vjerujete onome ko vam je to dao!
++configLinkConfirm=Kliknite OK za konfiguraciju i ponovno pokretanje kw3 Diagram Editor.
+ container=Kontejner
+@@ -529,3 +529,3 @@ home=Početna
+ homeEmptyHint=Kreirajte novi dijagram ili dodajte postojeće s Google Diska.
+-homeFilesHint=Prikazani su samo dijagrami koje ste kreirali ili otvorili pomoću draw.io.
++homeFilesHint=Prikazani su samo dijagrami koje ste kreirali ili otvorili pomoću kw3 Diagram Editor.
+ horizontal=Horizontalno
+diff --git a/src/main/webapp/resources/dia_ca.txt b/src/main/webapp/resources/dia_ca.txt
+index 36e74a4..7528402 100644
+--- a/src/main/webapp/resources/dia_ca.txt
++++ b/src/main/webapp/resources/dia_ca.txt
+@@ -3,3 +3,3 @@ addFromDrive=Afegeix des de Google Drive
+ aiFreeModelHint=Inicia un xat nou o escurça el missatge per enviar-ne més.
+-aboutDrawio=Quant al draw.io
++aboutDrawio=Quant al kw3 Diagram Editor
+ accessDenied=Accés denegat
+@@ -137,4 +137,4 @@ compressed=Comprimit
+ commitMessage=Missatge de la comissió
+-configLinkWarn=L'enllaç configura el draw.io. Feu clic a "D'acord" només si confieu en la persona que us l'ha enviat.
+-configLinkConfirm=Feu clic a "D'acord" per configurar i reiniciar el draw.io.
++configLinkWarn=L'enllaç configura el kw3 Diagram Editor. Feu clic a "D'acord" només si confieu en la persona que us l'ha enviat.
++configLinkConfirm=Feu clic a "D'acord" per configurar i reiniciar el kw3 Diagram Editor.
+ container=Contenidor
+@@ -529,3 +529,3 @@ home=Inici
+ homeEmptyHint=Creeu un diagrama nou o afegiu-ne d'existents des de Google Drive.
+-homeFilesHint=Només es mostren els diagrames que heu creat o obert amb draw.io.
++homeFilesHint=Només es mostren els diagrames que heu creat o obert amb kw3 Diagram Editor.
+ horizontal=Horitzontal
+diff --git a/src/main/webapp/resources/dia_cs.txt b/src/main/webapp/resources/dia_cs.txt
+index 576aa8d..bda25f5 100644
+--- a/src/main/webapp/resources/dia_cs.txt
++++ b/src/main/webapp/resources/dia_cs.txt
+@@ -3,3 +3,3 @@ addFromDrive=Přidat z Google Disku
+ aiFreeModelHint=Začněte nový chat nebo zkraťte zprávu, abyste mohli poslat více.
+-aboutDrawio=O aplikaci draw.io
++aboutDrawio=O aplikaci kw3 Diagram Editor
+ accessDenied=Přístup odepřen
+@@ -137,4 +137,4 @@ compressed=Komprimováno
+ commitMessage=Zpráva u commitu
+-configLinkWarn=Tento odkaz nastaví draw.io. Na OK klikněte pouze pokud věříte jeho původu!
+-configLinkConfirm=Pokud chcete nastavit a restartovat draw.io, klikněte na OK.
++configLinkWarn=Tento odkaz nastaví kw3 Diagram Editor. Na OK klikněte pouze pokud věříte jeho původu!
++configLinkConfirm=Pokud chcete nastavit a restartovat kw3 Diagram Editor, klikněte na OK.
+ container=Kontejner
+@@ -529,3 +529,3 @@ home=Domů
+ homeEmptyHint=Vytvořte nový diagram nebo přidejte existující z Google Disku.
+-homeFilesHint=Zobrazují se pouze diagramy, které jste vytvořili nebo otevřeli v draw.io.
++homeFilesHint=Zobrazují se pouze diagramy, které jste vytvořili nebo otevřeli v kw3 Diagram Editor.
+ horizontal=Vodorovně
+diff --git a/src/main/webapp/resources/dia_da.txt b/src/main/webapp/resources/dia_da.txt
+index ecd05a9..ae1f6d5 100644
+--- a/src/main/webapp/resources/dia_da.txt
++++ b/src/main/webapp/resources/dia_da.txt
+@@ -3,3 +3,3 @@ addFromDrive=Tilføj fra Google Drive
+ aiFreeModelHint=Start en ny chat, eller forkort din besked for at sende mere.
+-aboutDrawio=Om draw.io
++aboutDrawio=Om kw3 Diagram Editor
+ accessDenied=Adgang nægtet
+@@ -137,4 +137,4 @@ compressed=Komprimeret
+ commitMessage=Commit-besked
+-configLinkWarn=Dette link konfigurerer draw.io. Klik kun OK, hvis du stoler på den, der gav dig det!
+-configLinkConfirm=Klik OK for at konfigurere og genstarte draw.io.
++configLinkWarn=Dette link konfigurerer kw3 Diagram Editor. Klik kun OK, hvis du stoler på den, der gav dig det!
++configLinkConfirm=Klik OK for at konfigurere og genstarte kw3 Diagram Editor.
+ container=Beholder
+@@ -529,3 +529,3 @@ home=Hjem
+ homeEmptyHint=Opret et nyt diagram, eller tilføj eksisterende diagrammer fra Google Drive.
+-homeFilesHint=Kun diagrammer, du har oprettet eller åbnet med draw.io, vises.
++homeFilesHint=Kun diagrammer, du har oprettet eller åbnet med kw3 Diagram Editor, vises.
+ horizontal=Vandret
+diff --git a/src/main/webapp/resources/dia_de.txt b/src/main/webapp/resources/dia_de.txt
+index e9b6839..fcfc8cf 100644
+--- a/src/main/webapp/resources/dia_de.txt
++++ b/src/main/webapp/resources/dia_de.txt
+@@ -3,3 +3,3 @@ addFromDrive=Aus Google Drive hinzufügen
+ aiFreeModelHint=Starten Sie einen neuen Chat oder kürzen Sie Ihre Nachricht, um mehr zu senden.
+-aboutDrawio=Über draw.io
++aboutDrawio=Über kw3 Diagram Editor
+ accessDenied=Zugriff verweigert
+@@ -137,4 +137,4 @@ compressed=Komprimiert
+ commitMessage=Commit-Nachricht
+-configLinkWarn=Dieser Link konfiguriert draw.io. Klicken Sie nur OK, wenn dieser Link vertrauenswürdig ist!
+-configLinkConfirm=Klicken Sie OK, um draw.io zu konfigurieren und neu zu starten.
++configLinkWarn=Dieser Link konfiguriert kw3 Diagram Editor. Klicken Sie nur OK, wenn dieser Link vertrauenswürdig ist!
++configLinkConfirm=Klicken Sie OK, um kw3 Diagram Editor zu konfigurieren und neu zu starten.
+ container=Container
+@@ -529,3 +529,3 @@ home=Ursprung
+ homeEmptyHint=Erstellen Sie ein neues Diagramm oder fügen Sie vorhandene aus Google Drive hinzu.
+-homeFilesHint=Es werden nur Diagramme aufgeführt, die Sie mit draw.io erstellt oder geöffnet haben.
++homeFilesHint=Es werden nur Diagramme aufgeführt, die Sie mit kw3 Diagram Editor erstellt oder geöffnet haben.
+ horizontal=Horizontal
+diff --git a/src/main/webapp/resources/dia_el.txt b/src/main/webapp/resources/dia_el.txt
+index 728f3bd..589d047 100644
+--- a/src/main/webapp/resources/dia_el.txt
++++ b/src/main/webapp/resources/dia_el.txt
+@@ -3,3 +3,3 @@ addFromDrive=Προσθήκη από το Google Drive
+ aiFreeModelHint=Ξεκινήστε μια νέα συνομιλία ή συντομεύστε το μήνυμά σας για να στείλετε περισσότερα.
+-aboutDrawio=Σχετικά με το draw.io
++aboutDrawio=Σχετικά με το kw3 Diagram Editor
+ accessDenied=Άρνηση πρόσβασης
+@@ -137,4 +137,4 @@ compressed=Συμπιεσμένο
+ commitMessage=Μήνυμα Commit
+-configLinkWarn=Αυτός ο σύνδεσμος ρυθμίζει το draw.io. Επιλέξτε ΟΚ μόνο αν εμπιστεύεστε όποιον σας το έδωσε!
+-configLinkConfirm=Επιλέξτε το ΟΚ για να μεταβάλλετε τις ρυθμίσεις και να επανεκκινήσετε το draw.io.
++configLinkWarn=Αυτός ο σύνδεσμος ρυθμίζει το kw3 Diagram Editor. Επιλέξτε ΟΚ μόνο αν εμπιστεύεστε όποιον σας το έδωσε!
++configLinkConfirm=Επιλέξτε το ΟΚ για να μεταβάλλετε τις ρυθμίσεις και να επανεκκινήσετε το kw3 Diagram Editor.
+ container=Κοντέινερ
+@@ -529,3 +529,3 @@ home=Αρχική
+ homeEmptyHint=Δημιουργήστε ένα νέο διάγραμμα ή προσθέστε υπάρχοντα από το Google Drive.
+-homeFilesHint=Εμφανίζονται μόνο τα διαγράμματα που δημιουργήσατε ή ανοίξατε με το draw.io.
++homeFilesHint=Εμφανίζονται μόνο τα διαγράμματα που δημιουργήσατε ή ανοίξατε με το kw3 Diagram Editor.
+ horizontal=Οριζόντια
+diff --git a/src/main/webapp/resources/dia_eo.txt b/src/main/webapp/resources/dia_eo.txt
+index a4556ec..67df863 100644
+--- a/src/main/webapp/resources/dia_eo.txt
++++ b/src/main/webapp/resources/dia_eo.txt
+@@ -3,3 +3,3 @@ addFromDrive=Aldoni el Google Drive
+ aiFreeModelHint=Komencu novan babilon aŭ mallongigu vian mesaĝon por sendi pli.
+-aboutDrawio=Pri draw.io
++aboutDrawio=Pri kw3 Diagram Editor
+ accessDenied=Aliro rifuzita
+@@ -137,4 +137,4 @@ compressed=Densigita
+ commitMessage=Enmeta mesaĝo
+-configLinkWarn=Ĉi tiu ligilo agordas draw.io. Alklaku OK nur se vi fidas tiun, kiu donis ĝin al vi!
+-configLinkConfirm=Alklaku OK por agordi kaj restartigi draw.io.
++configLinkWarn=Ĉi tiu ligilo agordas kw3 Diagram Editor. Alklaku OK nur se vi fidas tiun, kiu donis ĝin al vi!
++configLinkConfirm=Alklaku OK por agordi kaj restartigi kw3 Diagram Editor.
+ container=Ujo
+@@ -529,3 +529,3 @@ home=Hejmo
+ homeEmptyHint=Kreu novan diagramon aŭ aldonu ekzistantajn el Google Drive.
+-homeFilesHint=Nur diagramoj, kiujn vi kreis aŭ malfermis per draw.io, estas listigitaj.
++homeFilesHint=Nur diagramoj, kiujn vi kreis aŭ malfermis per kw3 Diagram Editor, estas listigitaj.
+ horizontal=Horizontala
+diff --git a/src/main/webapp/resources/dia_es.txt b/src/main/webapp/resources/dia_es.txt
+index 88d1191..698ef33 100644
+--- a/src/main/webapp/resources/dia_es.txt
++++ b/src/main/webapp/resources/dia_es.txt
+@@ -3,3 +3,3 @@ addFromDrive=Añadir desde Google Drive
+ aiFreeModelHint=Inicia un chat nuevo o acorta tu mensaje para enviar más.
+-aboutDrawio=Acerca de draw.io
++aboutDrawio=Acerca de kw3 Diagram Editor
+ accessDenied=Acceso denegado
+@@ -137,4 +137,4 @@ compressed=Comprimido
+ commitMessage=Mensaje de commit
+-configLinkWarn=Éste hipervínculo configura draw.io. Sólo presione OK si confía en quién se lo proporcionó!
+-configLinkConfirm=Presione OK para configurar y reiniciar draw.io.
++configLinkWarn=Éste hipervínculo configura kw3 Diagram Editor. Sólo presione OK si confía en quién se lo proporcionó!
++configLinkConfirm=Presione OK para configurar y reiniciar kw3 Diagram Editor.
+ container=Contenedor
+@@ -529,3 +529,3 @@ home=Inicio
+ homeEmptyHint=Cree un diagrama nuevo o añada diagramas existentes desde Google Drive.
+-homeFilesHint=Solo se muestran los diagramas que ha creado o abierto con draw.io.
++homeFilesHint=Solo se muestran los diagramas que ha creado o abierto con kw3 Diagram Editor.
+ horizontal=Horizontal
+diff --git a/src/main/webapp/resources/dia_et.txt b/src/main/webapp/resources/dia_et.txt
+index 32d1c5a..6060bbd 100644
+--- a/src/main/webapp/resources/dia_et.txt
++++ b/src/main/webapp/resources/dia_et.txt
+@@ -3,3 +3,3 @@ addFromDrive=Lisa Google Drive'ist
+ aiFreeModelHint=Alusta uut vestlust või lühenda oma sõnumit, et rohkem saata.
+-aboutDrawio=Info draw.io kohta
++aboutDrawio=Info kw3 Diagram Editor kohta
+ accessDenied=Ligipääs keelatud
+@@ -137,4 +137,4 @@ compressed=Pakitud
+ commitMessage=Kinnitamise sõnum
+-configLinkWarn=See link seadistab draw.io. Vali OK vaid juhul kui usaldad isikut, kes sulle selle saatis !!
+-configLinkConfirm=Vali OK et draw.io seadistada ja uuesti laadida.
++configLinkWarn=See link seadistab kw3 Diagram Editor. Vali OK vaid juhul kui usaldad isikut, kes sulle selle saatis !!
++configLinkConfirm=Vali OK et kw3 Diagram Editor seadistada ja uuesti laadida.
+ container=Konteiner
+@@ -529,3 +529,3 @@ home=Kodu
+ homeEmptyHint=Looge uus diagramm või lisage olemasolevaid Google Drive'ist.
+-homeFilesHint=Loendis on ainult diagrammid, mille olete draw.io-ga loonud või avanud.
++homeFilesHint=Loendis on ainult diagrammid, mille olete kw3 Diagram Editor-ga loonud või avanud.
+ horizontal=Horisontaalne
+diff --git a/src/main/webapp/resources/dia_eu.txt b/src/main/webapp/resources/dia_eu.txt
+index 0a5dfa1..6852e89 100644
+--- a/src/main/webapp/resources/dia_eu.txt
++++ b/src/main/webapp/resources/dia_eu.txt
+@@ -3,3 +3,3 @@ addFromDrive=Gehitu Google Drivetik
+ aiFreeModelHint=Hasi txat berri bat edo laburtu zure mezua gehiago bidaltzeko.
+-aboutDrawio=draw.io-ri buruz
++aboutDrawio=kw3 Diagram Editor-ri buruz
+ accessDenied=Sarbidea ukatuta
+@@ -137,4 +137,4 @@ compressed=Trinkotua
+ commitMessage=Commit mezua
+-configLinkWarn=Esteka honek draw.io konfiguratzen du. Egin klik Ados botoian eman dizunaz fidatzen bazara bakarrik!
+-configLinkConfirm=Egin klik Ados botoian draw.io konfiguratu eta berrabiarazteko.
++configLinkWarn=Esteka honek kw3 Diagram Editor konfiguratzen du. Egin klik Ados botoian eman dizunaz fidatzen bazara bakarrik!
++configLinkConfirm=Egin klik Ados botoian kw3 Diagram Editor konfiguratu eta berrabiarazteko.
+ container=Edukiontzia
+@@ -529,3 +529,3 @@ home=Hasiera
+ homeEmptyHint=Sortu diagrama berri bat, edo gehitu lehendik dauden diagramak Google Drivetik.
+-homeFilesHint=draw.io-rekin sortu edo ireki dituzun diagramak soilik zerrendatzen dira.
++homeFilesHint=kw3 Diagram Editor-rekin sortu edo ireki dituzun diagramak soilik zerrendatzen dira.
+ horizontal=Horizontala
+diff --git a/src/main/webapp/resources/dia_fa.txt b/src/main/webapp/resources/dia_fa.txt
+index 259da32..3dc802c 100644
+--- a/src/main/webapp/resources/dia_fa.txt
++++ b/src/main/webapp/resources/dia_fa.txt
+@@ -3,3 +3,3 @@ addFromDrive=‫افزودن از Google Drive‬
+ aiFreeModelHint=برای ارسال بیشتر، گفتگوی جدیدی شروع کنید یا پیام خود را کوتاه کنید.
+-aboutDrawio=‫درباره draw.io‬
++aboutDrawio=‫درباره kw3 Diagram Editor‬
+ accessDenied=‫دسترسی مجاز نیست.‬
+@@ -137,4 +137,4 @@ compressed=‫فشرده‬
+ commitMessage=‫پیام کامیت‬
+-configLinkWarn=‫این لینک draw.io را پیکربندی می‌کند. فقط در صورتی روی OK کلیک کنید که به فرستنده آن اعتماد دارید!‬
+-configLinkConfirm=‫برای پیکربندی و راه‌اندازی مجدد draw.io روی OK کلیک کنید.‬
++configLinkWarn=‫این لینک kw3 Diagram Editor را پیکربندی می‌کند. فقط در صورتی روی OK کلیک کنید که به فرستنده آن اعتماد دارید!‬
++configLinkConfirm=‫برای پیکربندی و راه‌اندازی مجدد kw3 Diagram Editor روی OK کلیک کنید.‬
+ container=‫محفظه‬
+@@ -529,3 +529,3 @@ home=‫خانه‬
+ homeEmptyHint=‫یک دیاگرام جدید ایجاد کنید، یا دیاگرام‌های موجود را از Google Drive اضافه کنید.‬
+-homeFilesHint=‫فقط دیاگرام‌هایی که با draw.io ایجاد کرده یا باز کرده‌اید فهرست می‌شوند.‬
++homeFilesHint=‫فقط دیاگرام‌هایی که با kw3 Diagram Editor ایجاد کرده یا باز کرده‌اید فهرست می‌شوند.‬
+ horizontal=‫افقی‬
+diff --git a/src/main/webapp/resources/dia_fi.txt b/src/main/webapp/resources/dia_fi.txt
+index 56dafea..78fcec2 100644
+--- a/src/main/webapp/resources/dia_fi.txt
++++ b/src/main/webapp/resources/dia_fi.txt
+@@ -3,3 +3,3 @@ addFromDrive=Lisää Google Drivesta
+ aiFreeModelHint=Aloita uusi keskustelu tai lyhennä viestiäsi lähettääksesi enemmän.
+-aboutDrawio=Tietoa draw.io:sta
++aboutDrawio=Tietoa kw3 Diagram Editor:sta
+ accessDenied=Pääsy kielletty
+@@ -137,4 +137,4 @@ compressed=Pakattu
+ commitMessage=Commit-viesti
+-configLinkWarn=Tämä linkki määrittää draw.io:n. Napsauta OK vain, jos luotat siihen tahoon, joka antoi sen sinulle!
+-configLinkConfirm=Määritä ja käynnistä draw.io uudelleen napsauttamalla OK.
++configLinkWarn=Tämä linkki määrittää kw3 Diagram Editor:n. Napsauta OK vain, jos luotat siihen tahoon, joka antoi sen sinulle!
++configLinkConfirm=Määritä ja käynnistä kw3 Diagram Editor uudelleen napsauttamalla OK.
+ container=Kontti
+@@ -529,3 +529,3 @@ home=Aloitus
+ homeEmptyHint=Luo uusi kaavio tai lisää olemassa olevia Google Drivesta.
+-homeFilesHint=Luettelossa näytetään vain kaaviot, jotka olet luonut tai avannut draw.io:lla.
++homeFilesHint=Luettelossa näytetään vain kaaviot, jotka olet luonut tai avannut kw3 Diagram Editor:lla.
+ horizontal=Vaakasuora
+diff --git a/src/main/webapp/resources/dia_fil.txt b/src/main/webapp/resources/dia_fil.txt
+index dadf11b..3679aab 100644
+--- a/src/main/webapp/resources/dia_fil.txt
++++ b/src/main/webapp/resources/dia_fil.txt
+@@ -3,3 +3,3 @@ addFromDrive=Magdagdag mula sa Google Drive
+ aiFreeModelHint=Magsimula ng bagong chat o paikliin ang iyong mensahe para makapagpadala ng higit pa.
+-aboutDrawio=Tungkol sa draw.io
++aboutDrawio=Tungkol sa kw3 Diagram Editor
+ accessDenied=Tinanggihan ang pagpasok
+@@ -137,4 +137,4 @@ compressed=Siniksik
+ commitMessage=Mensahe ng Commit
+-configLinkWarn=Iko-configure ng link na ito ang draw.io. I-click lamang ang OK kung pinagkakatiwalaan mo ang nagbigay nito sa iyo!
+-configLinkConfirm=I-click ang OK para i-configure at i-restart ang draw.io.
++configLinkWarn=Iko-configure ng link na ito ang kw3 Diagram Editor. I-click lamang ang OK kung pinagkakatiwalaan mo ang nagbigay nito sa iyo!
++configLinkConfirm=I-click ang OK para i-configure at i-restart ang kw3 Diagram Editor.
+ container=Lalagyan
+@@ -529,3 +529,3 @@ home=Simula
+ homeEmptyHint=Gumawa ng bagong dayagram, o magdagdag ng mga umiiral na dayagram mula sa Google Drive.
+-homeFilesHint=Ang mga dayagram lamang na ginawa o binuksan mo gamit ang draw.io ang nakalista.
++homeFilesHint=Ang mga dayagram lamang na ginawa o binuksan mo gamit ang kw3 Diagram Editor ang nakalista.
+ horizontal=Pahalang
+diff --git a/src/main/webapp/resources/dia_fr.txt b/src/main/webapp/resources/dia_fr.txt
+index 00eddcc..0d9533f 100644
+--- a/src/main/webapp/resources/dia_fr.txt
++++ b/src/main/webapp/resources/dia_fr.txt
+@@ -3,3 +3,3 @@ addFromDrive=Ajouter depuis Google Drive
+ aiFreeModelHint=Démarrez une nouvelle discussion ou raccourcissez votre message pour en envoyer plus.
+-aboutDrawio=À propos de draw.io
++aboutDrawio=À propos de kw3 Diagram Editor
+ accessDenied=Accès refusé
+@@ -137,4 +137,4 @@ compressed=Compressé
+ commitMessage=Message de commit
+-configLinkWarn=Ce lien configure draw.io. Ne cliquez sur OK que si vous avez confiance en la personne qui vous l'a donné !
+-configLinkConfirm=Cliquez sur OK pour configurer et redémarrer draw.io.
++configLinkWarn=Ce lien configure kw3 Diagram Editor. Ne cliquez sur OK que si vous avez confiance en la personne qui vous l'a donné !
++configLinkConfirm=Cliquez sur OK pour configurer et redémarrer kw3 Diagram Editor.
+ container=Conteneur
+@@ -529,3 +529,3 @@ home=Accueil
+ homeEmptyHint=Créez un nouveau diagramme ou ajoutez des diagrammes existants depuis Google Drive.
+-homeFilesHint=Seuls les diagrammes que vous avez créés ou ouverts avec draw.io sont listés.
++homeFilesHint=Seuls les diagrammes que vous avez créés ou ouverts avec kw3 Diagram Editor sont listés.
+ horizontal=Horizontal
+diff --git a/src/main/webapp/resources/dia_gl.txt b/src/main/webapp/resources/dia_gl.txt
+index 33aefbc..bc33a75 100644
+--- a/src/main/webapp/resources/dia_gl.txt
++++ b/src/main/webapp/resources/dia_gl.txt
+@@ -3,3 +3,3 @@ addFromDrive=Engadir desde Google Drive
+ aiFreeModelHint=Inicia un novo chat ou acurta a túa mensaxe para enviar máis.
+-aboutDrawio=Sobre draw.io
++aboutDrawio=Sobre kw3 Diagram Editor
+ accessDenied=Acceso denegado
+@@ -137,4 +137,4 @@ compressed=Comprimido
+ commitMessage=Mensaxe de commit
+-configLinkWarn=Este vencello configura draw.io. Simplemente preme OK se confías na persoa que cho enviou!
+-configLinkConfirm=Preme OK para configurar e reiniciar draw.io
++configLinkWarn=Este vencello configura kw3 Diagram Editor. Simplemente preme OK se confías na persoa que cho enviou!
++configLinkConfirm=Preme OK para configurar e reiniciar kw3 Diagram Editor
+ container=Contedor
+@@ -529,3 +529,3 @@ home=Inicio
+ homeEmptyHint=Cree un diagrama novo ou engada diagramas existentes desde Google Drive.
+-homeFilesHint=Só se amosan os diagramas que creou ou abriu con draw.io.
++homeFilesHint=Só se amosan os diagramas que creou ou abriu con kw3 Diagram Editor.
+ horizontal=Horizontal
+diff --git a/src/main/webapp/resources/dia_gu.txt b/src/main/webapp/resources/dia_gu.txt
+index d875dd0..a5d008e 100644
+--- a/src/main/webapp/resources/dia_gu.txt
++++ b/src/main/webapp/resources/dia_gu.txt
+@@ -3,3 +3,3 @@ addFromDrive=Google Drive માંથી ઉમેરો
+ aiFreeModelHint=વધુ મોકલવા માટે નવી ચેટ શરૂ કરો અથવા તમારો સંદેશ ટૂંકો કરો.
+-aboutDrawio=draw.io વિશે
++aboutDrawio=kw3 Diagram Editor વિશે
+ accessDenied=પ્રવેશ નકારવામાં આવ્યો
+@@ -137,4 +137,4 @@ compressed=સંકુચિત
+ commitMessage=કમિટ સંદેશ
+-configLinkWarn=આ લિંક draw.io ને રૂપરેખાંકિત કરે છે. જેણે તમને આપી હોય તેના પર વિશ્વાસ હોય તો જ OK ક્લિક કરો!
+-configLinkConfirm=draw.io રૂપરેખાંકિત કરવા અને પુનઃપ્રારંભ કરવા માટે OK ક્લિક કરો.
++configLinkWarn=આ લિંક kw3 Diagram Editor ને રૂપરેખાંકિત કરે છે. જેણે તમને આપી હોય તેના પર વિશ્વાસ હોય તો જ OK ક્લિક કરો!
++configLinkConfirm=kw3 Diagram Editor રૂપરેખાંકિત કરવા અને પુનઃપ્રારંભ કરવા માટે OK ક્લિક કરો.
+ container=કન્ટેનર
+@@ -529,3 +529,3 @@ home=હોમ
+ homeEmptyHint=નવો ડાયાગ્રામ બનાવો, અથવા Google Drive માંથી હાલના ડાયાગ્રામ ઉમેરો.
+-homeFilesHint=ફક્ત તમે draw.io વડે બનાવેલા અથવા ખોલેલા ડાયાગ્રામ જ સૂચિબદ્ધ છે.
++homeFilesHint=ફક્ત તમે kw3 Diagram Editor વડે બનાવેલા અથવા ખોલેલા ડાયાગ્રામ જ સૂચિબદ્ધ છે.
+ horizontal=આડું
+diff --git a/src/main/webapp/resources/dia_he.txt b/src/main/webapp/resources/dia_he.txt
+index 1015701..83b305d 100644
+--- a/src/main/webapp/resources/dia_he.txt
++++ b/src/main/webapp/resources/dia_he.txt
+@@ -134,4 +134,4 @@ compressed=‫דחוס‬
+ commitMessage=‫הודעת commit‬
+-configLinkWarn=‫קישור זה מגדיר את draw.io. לחץ על אישור רק אם אתה סומך על מי שנתן לך אותו!‬
+-configLinkConfirm=‫לחץ על אישור כדי להגדיר את draw.io ולהפעיל אותו מחדש.‬
++configLinkWarn=‫קישור זה מגדיר את kw3 Diagram Editor. לחץ על אישור רק אם אתה סומך על מי שנתן לך אותו!‬
++configLinkConfirm=‫לחץ על אישור כדי להגדיר את kw3 Diagram Editor ולהפעיל אותו מחדש.‬
+ container=‫מכל‬
+@@ -519,3 +519,3 @@ home=‫בית‬
+ homeEmptyHint=‫צור דיאגרמה חדשה, או הוסף דיאגרמות קיימות מ-Google Drive.‬
+-homeFilesHint=‫מוצגות רק דיאגרמות שיצרת או פתחת באמצעות draw.io.‬
++homeFilesHint=‫מוצגות רק דיאגרמות שיצרת או פתחת באמצעות kw3 Diagram Editor.‬
+ horizontal=‫אופקי‬
+diff --git a/src/main/webapp/resources/dia_hi.txt b/src/main/webapp/resources/dia_hi.txt
+index a0b3d84..3e6379b 100644
+--- a/src/main/webapp/resources/dia_hi.txt
++++ b/src/main/webapp/resources/dia_hi.txt
+@@ -3,3 +3,3 @@ addFromDrive=Google Drive से जोड़ें
+ aiFreeModelHint=अधिक भेजने के लिए नई चैट शुरू करें या अपना संदेश छोटा करें।
+-aboutDrawio=draw.io के बारे में
++aboutDrawio=kw3 Diagram Editor के बारे में
+ accessDenied=पहुँच अस्वीकृत
+@@ -137,4 +137,4 @@ compressed=संपीड़ित
+ commitMessage=कमिट संदेश
+-configLinkWarn=यह लिंक draw.io को कॉन्फ़िगर करता है। केवल OK क्लिक करें यदि आप इसे देने वाले पर भरोसा करते हैं!
+-configLinkConfirm=draw.io को कॉन्फ़िगर और पुनरारंभ करने के लिए OK क्लिक करें।
++configLinkWarn=यह लिंक kw3 Diagram Editor को कॉन्फ़िगर करता है। केवल OK क्लिक करें यदि आप इसे देने वाले पर भरोसा करते हैं!
++configLinkConfirm=kw3 Diagram Editor को कॉन्फ़िगर और पुनरारंभ करने के लिए OK क्लिक करें।
+ container=कंटेनर
+@@ -529,3 +529,3 @@ home=होम
+ homeEmptyHint=नया डायग्राम बनाएं, या Google Drive से मौजूदा डायग्राम जोड़ें।
+-homeFilesHint=केवल वे डायग्राम सूचीबद्ध हैं जिन्हें आपने draw.io से बनाया या खोला है।
++homeFilesHint=केवल वे डायग्राम सूचीबद्ध हैं जिन्हें आपने kw3 Diagram Editor से बनाया या खोला है।
+ horizontal=क्षैतिज
+diff --git a/src/main/webapp/resources/dia_hr.txt b/src/main/webapp/resources/dia_hr.txt
+index b748690..9b99be1 100644
+--- a/src/main/webapp/resources/dia_hr.txt
++++ b/src/main/webapp/resources/dia_hr.txt
+@@ -3,3 +3,3 @@ addFromDrive=Dodaj s Google Drivea
+ aiFreeModelHint=Započnite novi razgovor ili skratite poruku da biste poslali više.
+-aboutDrawio=O programu draw.io
++aboutDrawio=O programu kw3 Diagram Editor
+ accessDenied=Pristup odbijen
+@@ -137,4 +137,4 @@ compressed=Komprimirano
+ commitMessage=Poruka predaje
+-configLinkWarn=Ova poveznica konfigurira draw.io. Kliknite OK samo ako vjerujete osobi koja vam ju je dala!
+-configLinkConfirm=Kliknite OK za konfiguriranje i ponovno pokretanje draw.io.
++configLinkWarn=Ova poveznica konfigurira kw3 Diagram Editor. Kliknite OK samo ako vjerujete osobi koja vam ju je dala!
++configLinkConfirm=Kliknite OK za konfiguriranje i ponovno pokretanje kw3 Diagram Editor.
+ container=Spremnik
+@@ -529,3 +529,3 @@ home=Početna
+ homeEmptyHint=Stvorite novi dijagram ili dodajte postojeće s Google Drivea.
+-homeFilesHint=Navedeni su samo dijagrami koje ste stvorili ili otvorili pomoću draw.io.
++homeFilesHint=Navedeni su samo dijagrami koje ste stvorili ili otvorili pomoću kw3 Diagram Editor.
+ horizontal=Vodoravno
+diff --git a/src/main/webapp/resources/dia_hu.txt b/src/main/webapp/resources/dia_hu.txt
+index 3e546d2..f157f1b 100644
+--- a/src/main/webapp/resources/dia_hu.txt
++++ b/src/main/webapp/resources/dia_hu.txt
+@@ -3,3 +3,3 @@ addFromDrive=Hozzáadás a Google Drive-ról
+ aiFreeModelHint=Kezdjen új csevegést, vagy rövidítse le az üzenetét, hogy többet küldhessen.
+-aboutDrawio=A draw.io névjegye
++aboutDrawio=A kw3 Diagram Editor névjegye
+ accessDenied=Hozzáférés elutasítva
+@@ -137,4 +137,4 @@ compressed=Tömörített
+ commitMessage=Commit üzenet
+-configLinkWarn=Ez a link a draw.io-t konfigurálja. Csak akkor kattints az OK-ra, ha megbízol abban, aki adta!
+-configLinkConfirm=Kattints az OK-ra a draw.io beállításához és újraindításához.
++configLinkWarn=Ez a link a kw3 Diagram Editor-t konfigurálja. Csak akkor kattints az OK-ra, ha megbízol abban, aki adta!
++configLinkConfirm=Kattints az OK-ra a kw3 Diagram Editor beállításához és újraindításához.
+ container=Konténer
+@@ -529,3 +529,3 @@ home=Kezdőlap
+ homeEmptyHint=Hozzon létre új diagramot, vagy adjon hozzá meglévőket a Google Drive-ról.
+-homeFilesHint=Csak a draw.io-val létrehozott vagy megnyitott diagramok jelennek meg.
++homeFilesHint=Csak a kw3 Diagram Editor-val létrehozott vagy megnyitott diagramok jelennek meg.
+ horizontal=Vízszintes
+diff --git a/src/main/webapp/resources/dia_id.txt b/src/main/webapp/resources/dia_id.txt
+index 6fee67f..af3d7e4 100644
+--- a/src/main/webapp/resources/dia_id.txt
++++ b/src/main/webapp/resources/dia_id.txt
+@@ -3,3 +3,3 @@ addFromDrive=Tambahkan dari Google Drive
+ aiFreeModelHint=Mulai obrolan baru atau persingkat pesan Anda untuk mengirim lebih banyak.
+-aboutDrawio=Tentang draw.io
++aboutDrawio=Tentang kw3 Diagram Editor
+ accessDenied=Akses Ditolak
+@@ -137,4 +137,4 @@ compressed=Termampatkan
+ commitMessage=Pesan Commit
+-configLinkWarn=Tautan ini mengonfigurasi draw.io. Hanya klik OK bila Anda percayai siapapun yang memberikan ini kepada Anda!
+-configLinkConfirm=Klik OK untuk mengonfigurasi dan memulai ulang draw.io.
++configLinkWarn=Tautan ini mengonfigurasi kw3 Diagram Editor. Hanya klik OK bila Anda percayai siapapun yang memberikan ini kepada Anda!
++configLinkConfirm=Klik OK untuk mengonfigurasi dan memulai ulang kw3 Diagram Editor.
+ container=Kontainer
+@@ -529,3 +529,3 @@ home=Beranda
+ homeEmptyHint=Buat diagram baru, atau tambahkan diagram yang sudah ada dari Google Drive.
+-homeFilesHint=Hanya diagram yang Anda buat atau buka dengan draw.io yang ditampilkan.
++homeFilesHint=Hanya diagram yang Anda buat atau buka dengan kw3 Diagram Editor yang ditampilkan.
+ horizontal=Horizontal
+diff --git a/src/main/webapp/resources/dia_it.txt b/src/main/webapp/resources/dia_it.txt
+index e0e3a35..89099b3 100644
+--- a/src/main/webapp/resources/dia_it.txt
++++ b/src/main/webapp/resources/dia_it.txt
+@@ -3,3 +3,3 @@ addFromDrive=Aggiungi da Google Drive
+ aiFreeModelHint=Avvia una nuova chat o accorcia il messaggio per inviarne di più.
+-aboutDrawio=Informazioni su draw.io
++aboutDrawio=Informazioni su kw3 Diagram Editor
+ accessDenied=Accesso negato
+@@ -137,4 +137,4 @@ compressed=Compresso
+ commitMessage=Messaggio di commit
+-configLinkWarn=Questo collegamento configura draw.io. Fai clic su OK solo se ti fidi di chi te lo ha fornito!
+-configLinkConfirm=Fai clic su OK per configurare e riavviare draw.io.
++configLinkWarn=Questo collegamento configura kw3 Diagram Editor. Fai clic su OK solo se ti fidi di chi te lo ha fornito!
++configLinkConfirm=Fai clic su OK per configurare e riavviare kw3 Diagram Editor.
+ container=Contenitore
+@@ -529,3 +529,3 @@ home=Pagina iniziale
+ homeEmptyHint=Crea un nuovo diagramma o aggiungi quelli esistenti da Google Drive.
+-homeFilesHint=Sono elencati solo i diagrammi che hai creato o aperto con draw.io.
++homeFilesHint=Sono elencati solo i diagrammi che hai creato o aperto con kw3 Diagram Editor.
+ horizontal=Orizzontale
+diff --git a/src/main/webapp/resources/dia_ja.txt b/src/main/webapp/resources/dia_ja.txt
+index 57cca14..8c35f69 100644
+--- a/src/main/webapp/resources/dia_ja.txt
++++ b/src/main/webapp/resources/dia_ja.txt
+@@ -3,3 +3,3 @@ addFromDrive=Google ドライブから追加
+ aiFreeModelHint=もっと送信するには、新しいチャットを開始するかメッセージを短くしてください。
+-aboutDrawio=draw.ioについて
++aboutDrawio=kw3 Diagram Editorについて
+ accessDenied=アクセス拒否されました
+@@ -137,4 +137,4 @@ compressed=圧縮
+ commitMessage=コミットメッセージ
+-configLinkWarn=このリンクはdraw.ioを設定します。信頼できる提供元からのリンクの場合のみOKをクリックしてください。
+-configLinkConfirm=OKをクリックするとdraw.ioを設定して再起動します。
++configLinkWarn=このリンクはkw3 Diagram Editorを設定します。信頼できる提供元からのリンクの場合のみOKをクリックしてください。
++configLinkConfirm=OKをクリックするとkw3 Diagram Editorを設定して再起動します。
+ container=コンテナ
+@@ -529,3 +529,3 @@ home=ホーム
+ homeEmptyHint=新しいダイアグラムを作成するか、Google ドライブから既存のダイアグラムを追加してください。
+-homeFilesHint=draw.io で作成または開いたダイアグラムのみが表示されます。
++homeFilesHint=kw3 Diagram Editor で作成または開いたダイアグラムのみが表示されます。
+ horizontal=水平
+diff --git a/src/main/webapp/resources/dia_kl.txt b/src/main/webapp/resources/dia_kl.txt
+index b976544..31a3e92 100644
+--- a/src/main/webapp/resources/dia_kl.txt
++++ b/src/main/webapp/resources/dia_kl.txt
+@@ -3,3 +3,3 @@ addFromDrive=Google Drive-imit ilanngussigit
+ aiFreeModelHint=Chat nutaaq aallartiguk imaluunniit allakkat naatsiukkit.
+-aboutDrawio=draw.io pillugu
++aboutDrawio=kw3 Diagram Editor pillugu
+ accessDenied=Isertitsinngikkaluarputit
+@@ -137,4 +137,4 @@ compressed=Ikitinneqarsimasoq
+ commitMessage=Commit-ip Allaaserisaa
+-configLinkWarn=Una attavissarpoq draw.io-mik. OK tooruk kissiat piginnaatitsisoq uppernarsiguk!
+-configLinkConfirm=OK tooruk draw.io aaqqissuussillugu nutarterullugulu.
++configLinkWarn=Una attavissarpoq kw3 Diagram Editor-mik. OK tooruk kissiat piginnaatitsisoq uppernarsiguk!
++configLinkConfirm=OK tooruk kw3 Diagram Editor aaqqissuussillugu nutarterullugulu.
+ container=Ilunni
+@@ -529,3 +529,3 @@ home=Saqqaa
+ homeEmptyHint=Taamaassummik nutaamik pilersitsigit, imaluunniit pioreersunik Google Drive-imit ilanngussigit.
+-homeFilesHint=Taamaassutit draw.io-mik pilersitatit ammagaatilluunniit kisimik allattorsimapput.
++homeFilesHint=Taamaassutit kw3 Diagram Editor-mik pilersitatit ammagaatilluunniit kisimik allattorsimapput.
+ horizontal=Saviminermut Tunngasut
+diff --git a/src/main/webapp/resources/dia_kn.txt b/src/main/webapp/resources/dia_kn.txt
+index 3c38b60..4bbf3e4 100644
+--- a/src/main/webapp/resources/dia_kn.txt
++++ b/src/main/webapp/resources/dia_kn.txt
+@@ -3,3 +3,3 @@ addFromDrive=Google Drive ನಿಂದ ಸೇರಿಸಿ
+ aiFreeModelHint=ಹೆಚ್ಚು ಕಳುಹಿಸಲು ಹೊಸ ಚಾಟ್ ಪ್ರಾರಂಭಿಸಿ ಅಥವಾ ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಚಿಕ್ಕದಾಗಿಸಿ.
+-aboutDrawio=draw.io ಕುರಿತು
++aboutDrawio=kw3 Diagram Editor ಕುರಿತು
+ accessDenied=ಪ್ರವೇಶ ನಿರಾಕರಿಸಲಾಗಿದೆ
+@@ -137,4 +137,4 @@ compressed=ಸಂಕುಚಿತ
+ commitMessage=ಕಮಿಟ್ ಸಂದೇಶ
+-configLinkWarn=ಈ ಲಿಂಕ್ draw.io ಅನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡುತ್ತದೆ. ಇದನ್ನು ನಿಮಗೆ ನೀಡಿದವರನ್ನು ನೀವು ನಂಬಿದರೆ ಮಾತ್ರ OK ಕ್ಲಿಕ್ ಮಾಡಿ!
+-configLinkConfirm=draw.io ಅನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಲು ಮತ್ತು ಮರುಪ್ರಾರಂಭಿಸಲು OK ಕ್ಲಿಕ್ ಮಾಡಿ.
++configLinkWarn=ಈ ಲಿಂಕ್ kw3 Diagram Editor ಅನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡುತ್ತದೆ. ಇದನ್ನು ನಿಮಗೆ ನೀಡಿದವರನ್ನು ನೀವು ನಂಬಿದರೆ ಮಾತ್ರ OK ಕ್ಲಿಕ್ ಮಾಡಿ!
++configLinkConfirm=kw3 Diagram Editor ಅನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಲು ಮತ್ತು ಮರುಪ್ರಾರಂಭಿಸಲು OK ಕ್ಲಿಕ್ ಮಾಡಿ.
+ container=ಕಂಟೇನರ್
+@@ -529,3 +529,3 @@ home=ಮುಖಪುಟ
+ homeEmptyHint=ಹೊಸ ರೇಖಾಚಿತ್ರವನ್ನು ರಚಿಸಿ, ಅಥವಾ Google Drive ನಿಂದ ಈಗಾಗಲೇ ಇರುವ ರೇಖಾಚಿತ್ರಗಳನ್ನು ಸೇರಿಸಿ.
+-homeFilesHint=ನೀವು draw.io ನೊಂದಿಗೆ ರಚಿಸಿದ ಅಥವಾ ತೆರೆದ ರೇಖಾಚಿತ್ರಗಳನ್ನು ಮಾತ್ರ ಪಟ್ಟಿ ಮಾಡಲಾಗಿದೆ.
++homeFilesHint=ನೀವು kw3 Diagram Editor ನೊಂದಿಗೆ ರಚಿಸಿದ ಅಥವಾ ತೆರೆದ ರೇಖಾಚಿತ್ರಗಳನ್ನು ಮಾತ್ರ ಪಟ್ಟಿ ಮಾಡಲಾಗಿದೆ.
+ horizontal=ಅಡ್ಡ
+diff --git a/src/main/webapp/resources/dia_ko.txt b/src/main/webapp/resources/dia_ko.txt
+index d602cbf..0894c94 100644
+--- a/src/main/webapp/resources/dia_ko.txt
++++ b/src/main/webapp/resources/dia_ko.txt
+@@ -3,3 +3,3 @@ addFromDrive=Google 드라이브에서 추가
+ aiFreeModelHint=더 보내려면 새 채팅을 시작하거나 메시지를 줄이세요.
+-aboutDrawio=draw.io 정보
++aboutDrawio=kw3 Diagram Editor 정보
+ accessDenied=접근이 거부되었습니다.
+@@ -137,4 +137,4 @@ compressed=압축됨
+ commitMessage=커밋 메시지
+-configLinkWarn=이 링크는 draw.io설정을 변경합니다. 보낸 사람을 신뢰할 수 있다면 확인을 선택하세요.
+-configLinkConfirm=설정을 완료하고 draw.io를 재시작하려면 확인을 선택하세요.
++configLinkWarn=이 링크는 kw3 Diagram Editor설정을 변경합니다. 보낸 사람을 신뢰할 수 있다면 확인을 선택하세요.
++configLinkConfirm=설정을 완료하고 kw3 Diagram Editor를 재시작하려면 확인을 선택하세요.
+ container=컨테이너
+@@ -529,3 +529,3 @@ home=홈
+ homeEmptyHint=새 다이어그램을 만들거나 Google 드라이브에서 기존 다이어그램을 추가하세요.
+-homeFilesHint=draw.io로 만들었거나 연 다이어그램만 표시됩니다.
++homeFilesHint=kw3 Diagram Editor로 만들었거나 연 다이어그램만 표시됩니다.
+ horizontal=수평
+diff --git a/src/main/webapp/resources/dia_lt.txt b/src/main/webapp/resources/dia_lt.txt
+index 33648da..96e7dcd 100644
+--- a/src/main/webapp/resources/dia_lt.txt
++++ b/src/main/webapp/resources/dia_lt.txt
+@@ -3,3 +3,3 @@ addFromDrive=Pridėti iš Google Drive
+ aiFreeModelHint=Pradėkite naują pokalbį arba sutrumpinkite žinutę, kad galėtumėte išsiųsti daugiau.
+-aboutDrawio=Apie draw.io
++aboutDrawio=Apie kw3 Diagram Editor
+ accessDenied=Prieiga draudžiama
+@@ -137,4 +137,4 @@ compressed=Suspaustas
+ commitMessage=Pakeitimo pranešimas
+-configLinkWarn=Ši nuoroda sukonfigūruoja draw.io. Spustelėkite Gerai tik tada, jei pasitikite tuo, kas jums ją davė!
+-configLinkConfirm=Spustelėkite Gerai, kad sukonfigūruotumėte ir paleistumėte draw.io iš naujo.
++configLinkWarn=Ši nuoroda sukonfigūruoja kw3 Diagram Editor. Spustelėkite Gerai tik tada, jei pasitikite tuo, kas jums ją davė!
++configLinkConfirm=Spustelėkite Gerai, kad sukonfigūruotumėte ir paleistumėte kw3 Diagram Editor iš naujo.
+ container=Konteineris
+@@ -529,3 +529,3 @@ home=Į pagrindinį
+ homeEmptyHint=Sukurkite naują diagramą arba pridėkite esamas iš Google Drive.
+-homeFilesHint=Rodomos tik diagramos, kurias sukūrėte arba atidarėte naudodami draw.io.
++homeFilesHint=Rodomos tik diagramos, kurias sukūrėte arba atidarėte naudodami kw3 Diagram Editor.
+ horizontal=Horizontalus
+diff --git a/src/main/webapp/resources/dia_lv.txt b/src/main/webapp/resources/dia_lv.txt
+index e88e390..4452634 100644
+--- a/src/main/webapp/resources/dia_lv.txt
++++ b/src/main/webapp/resources/dia_lv.txt
+@@ -3,3 +3,3 @@ addFromDrive=Pievienot no Google Drive
+ aiFreeModelHint=Sāciet jaunu tērzēšanu vai saīsiniet ziņojumu, lai nosūtītu vairāk.
+-aboutDrawio=Par draw.io
++aboutDrawio=Par kw3 Diagram Editor
+ accessDenied=Piekļuve liegta
+@@ -137,4 +137,4 @@ compressed=Saspiests
+ commitMessage=Commit ziņojums
+-configLinkWarn=Šī saite konfigurē draw.io. Noklikšķiniet uz Labi tikai tad, ja uzticaties tam, kurš jums to iedeva!
+-configLinkConfirm=Noklikšķiniet uz "Labi", lai konfigurētu un restartētu draw.io.
++configLinkWarn=Šī saite konfigurē kw3 Diagram Editor. Noklikšķiniet uz Labi tikai tad, ja uzticaties tam, kurš jums to iedeva!
++configLinkConfirm=Noklikšķiniet uz "Labi", lai konfigurētu un restartētu kw3 Diagram Editor.
+ container=Ietvars
+@@ -529,3 +529,3 @@ home=Uz sākotnējo
+ homeEmptyHint=Izveidojiet jaunu diagrammu vai pievienojiet esošās no Google Drive.
+-homeFilesHint=Sarakstā ir tikai diagrammas, kuras izveidojāt vai atvērāt ar draw.io.
++homeFilesHint=Sarakstā ir tikai diagrammas, kuras izveidojāt vai atvērāt ar kw3 Diagram Editor.
+ horizontal=Horizontāli
+diff --git a/src/main/webapp/resources/dia_ml.txt b/src/main/webapp/resources/dia_ml.txt
+index c863f98..24f1117 100644
+--- a/src/main/webapp/resources/dia_ml.txt
++++ b/src/main/webapp/resources/dia_ml.txt
+@@ -3,3 +3,3 @@ addFromDrive=Google Drive-ൽ നിന്ന് ചേർക്കുക
+ aiFreeModelHint=കൂടുതൽ അയയ്ക്കാൻ പുതിയ ചാറ്റ് ആരംഭിക്കുക അല്ലെങ്കിൽ സന്ദേശം ചുരുക്കുക.
+-aboutDrawio=draw.io-നെ കുറിച്ച്
++aboutDrawio=kw3 Diagram Editor-നെ കുറിച്ച്
+ accessDenied=പ്രവേശനം നിഷേധിച്ചു
+@@ -137,4 +137,4 @@ compressed=കംപ്രസ് ചെയ്തത്
+ commitMessage=കമ്മിറ്റ് സന്ദേശം
+-configLinkWarn=ഈ ലിങ്ക് draw.io കോൺഫിഗർ ചെയ്യുന്നു. ഇത് നൽകിയ ആളെ നിങ്ങൾ വിശ്വസിക്കുന്നുവെങ്കിൽ മാത്രം OK ക്ലിക്ക് ചെയ്യുക!
+-configLinkConfirm=draw.io കോൺഫിഗർ ചെയ്ത് പുനരാരംഭിക്കാൻ OK ക്ലിക്ക് ചെയ്യുക.
++configLinkWarn=ഈ ലിങ്ക് kw3 Diagram Editor കോൺഫിഗർ ചെയ്യുന്നു. ഇത് നൽകിയ ആളെ നിങ്ങൾ വിശ്വസിക്കുന്നുവെങ്കിൽ മാത്രം OK ക്ലിക്ക് ചെയ്യുക!
++configLinkConfirm=kw3 Diagram Editor കോൺഫിഗർ ചെയ്ത് പുനരാരംഭിക്കാൻ OK ക്ലിക്ക് ചെയ്യുക.
+ container=കണ്ടെയ്നർ
+@@ -529,3 +529,3 @@ home=ഹോം
+ homeEmptyHint=ഒരു പുതിയ ഡയഗ്രം സൃഷ്ടിക്കുക, അല്ലെങ്കിൽ Google Drive-ൽ നിന്ന് നിലവിലുള്ളവ ചേർക്കുക.
+-homeFilesHint=നിങ്ങൾ draw.io ഉപയോഗിച്ച് സൃഷ്ടിച്ചതോ തുറന്നതോ ആയ ഡയഗ്രമുകൾ മാത്രമേ ലിസ്റ്റ് ചെയ്തിട്ടുള്ളൂ.
++homeFilesHint=നിങ്ങൾ kw3 Diagram Editor ഉപയോഗിച്ച് സൃഷ്ടിച്ചതോ തുറന്നതോ ആയ ഡയഗ്രമുകൾ മാത്രമേ ലിസ്റ്റ് ചെയ്തിട്ടുള്ളൂ.
+ horizontal=തിരശ്ചീനം
+diff --git a/src/main/webapp/resources/dia_mr.txt b/src/main/webapp/resources/dia_mr.txt
+index b9be4ba..15299f7 100644
+--- a/src/main/webapp/resources/dia_mr.txt
++++ b/src/main/webapp/resources/dia_mr.txt
+@@ -3,3 +3,3 @@ addFromDrive=Google Drive मधून जोडा
+ aiFreeModelHint=अधिक पाठवण्यासाठी नवीन चॅट सुरू करा किंवा तुमचा संदेश लहान करा.
+-aboutDrawio=draw.io बद्दल
++aboutDrawio=kw3 Diagram Editor बद्दल
+ accessDenied=प्रवेश नाकारला
+@@ -137,4 +137,4 @@ compressed=संकुचित
+ commitMessage=कमिट संदेश
+-configLinkWarn=हा दुवा draw.io कॉन्फिगर करतो. ज्याने हे दिले त्यावर तुमचा विश्वास असेल तरच OK क्लिक करा!
+-configLinkConfirm=draw.io कॉन्फिगर करण्यासाठी आणि रीस्टार्ट करण्यासाठी OK क्लिक करा.
++configLinkWarn=हा दुवा kw3 Diagram Editor कॉन्फिगर करतो. ज्याने हे दिले त्यावर तुमचा विश्वास असेल तरच OK क्लिक करा!
++configLinkConfirm=kw3 Diagram Editor कॉन्फिगर करण्यासाठी आणि रीस्टार्ट करण्यासाठी OK क्लिक करा.
+ container=कंटेनर
+@@ -529,3 +529,3 @@ home=होम
+ homeEmptyHint=नवीन आकृती तयार करा, किंवा Google Drive मधून विद्यमान आकृत्या जोडा.
+-homeFilesHint=फक्त तुम्ही draw.io ने तयार केलेल्या किंवा उघडलेल्या आकृत्या सूचीबद्ध आहेत.
++homeFilesHint=फक्त तुम्ही kw3 Diagram Editor ने तयार केलेल्या किंवा उघडलेल्या आकृत्या सूचीबद्ध आहेत.
+ horizontal=क्षैतिज
+diff --git a/src/main/webapp/resources/dia_ms.txt b/src/main/webapp/resources/dia_ms.txt
+index e23a31a..bcc3e6c 100644
+--- a/src/main/webapp/resources/dia_ms.txt
++++ b/src/main/webapp/resources/dia_ms.txt
+@@ -3,3 +3,3 @@ addFromDrive=Tambah daripada Google Drive
+ aiFreeModelHint=Mulakan sembang baharu atau pendekkan mesej anda untuk menghantar lebih banyak.
+-aboutDrawio=Mengenai draw.io
++aboutDrawio=Mengenai kw3 Diagram Editor
+ accessDenied=Akses Ditolak
+@@ -137,4 +137,4 @@ compressed=Mampat
+ commitMessage=Mesej Komit
+-configLinkWarn=Pautan ini mengkonfigurasi draw.io. Hanya klik OK jika anda mempercayai sesiapa yang memberinya kepada anda!
+-configLinkConfirm=Klik OK untuk mengkonfigurasi dan memulakan semula draw.io.
++configLinkWarn=Pautan ini mengkonfigurasi kw3 Diagram Editor. Hanya klik OK jika anda mempercayai sesiapa yang memberinya kepada anda!
++configLinkConfirm=Klik OK untuk mengkonfigurasi dan memulakan semula kw3 Diagram Editor.
+ container=Bekas
+@@ -529,3 +529,3 @@ home=Halaman utama
+ homeEmptyHint=Cipta gambarajah baharu, atau tambah gambarajah sedia ada daripada Google Drive.
+-homeFilesHint=Hanya gambarajah yang anda cipta atau buka dengan draw.io disenaraikan.
++homeFilesHint=Hanya gambarajah yang anda cipta atau buka dengan kw3 Diagram Editor disenaraikan.
+ horizontal=Melintang
+diff --git a/src/main/webapp/resources/dia_my.txt b/src/main/webapp/resources/dia_my.txt
+index 01ad04e..8c8c0e9 100644
+--- a/src/main/webapp/resources/dia_my.txt
++++ b/src/main/webapp/resources/dia_my.txt
+@@ -3,3 +3,3 @@ addFromDrive=Google Drive မှ ထည့်ရန်
+ aiFreeModelHint=ပိုပြီးပို့ရန် ချက်အသစ်စတင်ပါ သို့မဟုတ် သင့်စာကို တိုတောင်းအောင်လုပ်ပါ။
+-aboutDrawio=draw.io အကြောင်း
++aboutDrawio=kw3 Diagram Editor အကြောင်း
+ accessDenied=ဝင်ရောက်ခွင့် ပိတ်ထားသည်
+@@ -137,4 +137,4 @@ compressed=ချုံ့ထားသည်
+ commitMessage=Commit မက်ဆေ့ချ်
+-configLinkWarn=ဤလင့်ခ်သည် draw.io ကို ပြင်ဆင်သတ်မှတ်ပါသည်။ သင့်အား ပေးသူကို ယုံကြည်မှသာ OK ကိုနှိပ်ပါ!
+-configLinkConfirm=draw.io ကို ပြင်ဆင်သတ်မှတ်ပြီး ပြန်လည်စတင်ရန် OK ကိုနှိပ်ပါ။
++configLinkWarn=ဤလင့်ခ်သည် kw3 Diagram Editor ကို ပြင်ဆင်သတ်မှတ်ပါသည်။ သင့်အား ပေးသူကို ယုံကြည်မှသာ OK ကိုနှိပ်ပါ!
++configLinkConfirm=kw3 Diagram Editor ကို ပြင်ဆင်သတ်မှတ်ပြီး ပြန်လည်စတင်ရန် OK ကိုနှိပ်ပါ။
+ container=ကွန်တိန်နာ
+@@ -529,3 +529,3 @@ home=ပင်မ
+ homeEmptyHint=ပုံကြမ်းအသစ် ဖန်တီးပါ၊ သို့မဟုတ် ရှိပြီးသားများကို Google Drive မှ ထည့်ပါ။
+-homeFilesHint=draw.io ဖြင့် သင်ဖန်တီးခဲ့သော သို့မဟုတ် ဖွင့်ခဲ့သော ပုံကြမ်းများကိုသာ စာရင်းပြထားသည်။
++homeFilesHint=kw3 Diagram Editor ဖြင့် သင်ဖန်တီးခဲ့သော သို့မဟုတ် ဖွင့်ခဲ့သော ပုံကြမ်းများကိုသာ စာရင်းပြထားသည်။
+ horizontal=အလျားလိုက်
+diff --git a/src/main/webapp/resources/dia_nl.txt b/src/main/webapp/resources/dia_nl.txt
+index af26421..90ff72d 100644
+--- a/src/main/webapp/resources/dia_nl.txt
++++ b/src/main/webapp/resources/dia_nl.txt
+@@ -3,3 +3,3 @@ addFromDrive=Toevoegen vanuit Google Drive
+ aiFreeModelHint=Begin een nieuwe chat of maak je bericht korter om meer te verzenden.
+-aboutDrawio=Over draw.io
++aboutDrawio=Over kw3 Diagram Editor
+ accessDenied=Toegang geweigerd
+@@ -134,4 +134,4 @@ compressed=Gecomprimeerd
+ commitMessage=Bericht vastleggen
+-configLinkWarn=Deze koppeling verwijst naar de instellingen van draw.io. Klik hier alleen op als je degene van wie je deze hebt gekregen vertrouwt.
+-configLinkConfirm=Klik OK om draw.io in te stellen en opnieuw te starten.
++configLinkWarn=Deze koppeling verwijst naar de instellingen van kw3 Diagram Editor. Klik hier alleen op als je degene van wie je deze hebt gekregen vertrouwt.
++configLinkConfirm=Klik OK om kw3 Diagram Editor in te stellen en opnieuw te starten.
+ container=Container
+@@ -528,3 +528,3 @@ home=Startpagina
+ homeEmptyHint=Maak een nieuw diagram of voeg bestaande diagrammen toe vanuit Google Drive.
+-homeFilesHint=Alleen diagrammen die u met draw.io hebt gemaakt of geopend, worden weergegeven.
++homeFilesHint=Alleen diagrammen die u met kw3 Diagram Editor hebt gemaakt of geopend, worden weergegeven.
+ horizontal=Horizontaal
+diff --git a/src/main/webapp/resources/dia_no.txt b/src/main/webapp/resources/dia_no.txt
+index d33acbb..2c84c67 100644
+--- a/src/main/webapp/resources/dia_no.txt
++++ b/src/main/webapp/resources/dia_no.txt
+@@ -3,3 +3,3 @@ addFromDrive=Legg til fra Google Drive
+ aiFreeModelHint=Start en ny chat eller forkort meldingen for å sende mer.
+-aboutDrawio=Om draw.io
++aboutDrawio=Om kw3 Diagram Editor
+ accessDenied=Tilgang nektet
+@@ -137,4 +137,4 @@ compressed=Komprimert
+ commitMessage=Commit-melding
+-configLinkWarn=Denne lenken konfigurerer draw.io. Klikk bare OK hvis du stoler på den som ga deg den!
+-configLinkConfirm=Klikk OK for å konfigurere og starte draw.io på nytt.
++configLinkWarn=Denne lenken konfigurerer kw3 Diagram Editor. Klikk bare OK hvis du stoler på den som ga deg den!
++configLinkConfirm=Klikk OK for å konfigurere og starte kw3 Diagram Editor på nytt.
+ container=Beholder
+@@ -529,3 +529,3 @@ home=Hjem
+ homeEmptyHint=Opprett et nytt diagram, eller legg til eksisterende diagrammer fra Google Drive.
+-homeFilesHint=Bare diagrammer du har opprettet eller åpnet med draw.io, vises.
++homeFilesHint=Bare diagrammer du har opprettet eller åpnet med kw3 Diagram Editor, vises.
+ horizontal=Horisontal
+diff --git a/src/main/webapp/resources/dia_pl.txt b/src/main/webapp/resources/dia_pl.txt
+index 9ffc638..4277672 100644
+--- a/src/main/webapp/resources/dia_pl.txt
++++ b/src/main/webapp/resources/dia_pl.txt
+@@ -3,3 +3,3 @@ addFromDrive=Dodaj z Dysku Google
+ aiFreeModelHint=Rozpocznij nowy czat lub skróć wiadomość, aby wysłać więcej.
+-aboutDrawio=O aplikacji draw.io
++aboutDrawio=O aplikacji kw3 Diagram Editor
+ accessDenied=Brak dostępu
+@@ -137,4 +137,4 @@ compressed=Skompresowany
+ commitMessage=commit Wiadomość
+-configLinkWarn=Ten link konfiguruje draw.io. Jeśli ufasz temu, kto ci go przekazał link, kliknij OK!
+-configLinkConfirm=Kliknij OK, aby skonfigurować i ponownie uruchomić draw.io.
++configLinkWarn=Ten link konfiguruje kw3 Diagram Editor. Jeśli ufasz temu, kto ci go przekazał link, kliknij OK!
++configLinkConfirm=Kliknij OK, aby skonfigurować i ponownie uruchomić kw3 Diagram Editor.
+ container=Kontener
+@@ -529,3 +529,3 @@ home=Początek
+ homeEmptyHint=Utwórz nowy diagram lub dodaj istniejące z Dysku Google.
+-homeFilesHint=Wyświetlane są tylko diagramy utworzone lub otwarte w draw.io.
++homeFilesHint=Wyświetlane są tylko diagramy utworzone lub otwarte w kw3 Diagram Editor.
+ horizontal=Poziomo
+diff --git a/src/main/webapp/resources/dia_pt-br.txt b/src/main/webapp/resources/dia_pt-br.txt
+index c5bbce4..1af9a5b 100644
+--- a/src/main/webapp/resources/dia_pt-br.txt
++++ b/src/main/webapp/resources/dia_pt-br.txt
+@@ -3,3 +3,3 @@ addFromDrive=Adicionar do Google Drive
+ aiFreeModelHint=Inicie um novo chat ou encurte sua mensagem para enviar mais.
+-aboutDrawio=Sobre draw.io
++aboutDrawio=Sobre kw3 Diagram Editor
+ accessDenied=Acesso negado
+@@ -137,4 +137,4 @@ compressed=Comprimido
+ commitMessage=Mensagem de envio
+-configLinkWarn=Este link configura o draw.io. Clique em OK apenas se você confiar em quem o enviou!
+-configLinkConfirm=Clique em OK para configurar e recarregar o draw.io.
++configLinkWarn=Este link configura o kw3 Diagram Editor. Clique em OK apenas se você confiar em quem o enviou!
++configLinkConfirm=Clique em OK para configurar e recarregar o kw3 Diagram Editor.
+ container=Contêiner
+@@ -529,3 +529,3 @@ home=Página inicial
+ homeEmptyHint=Crie um novo diagrama ou adicione diagramas existentes do Google Drive.
+-homeFilesHint=Somente os diagramas que você criou ou abriu com o draw.io são listados.
++homeFilesHint=Somente os diagramas que você criou ou abriu com o kw3 Diagram Editor são listados.
+ horizontal=Horizontal
+diff --git a/src/main/webapp/resources/dia_pt.txt b/src/main/webapp/resources/dia_pt.txt
+index df67a7a..13a4384 100644
+--- a/src/main/webapp/resources/dia_pt.txt
++++ b/src/main/webapp/resources/dia_pt.txt
+@@ -3,3 +3,3 @@ addFromDrive=Adicionar a partir do Google Drive
+ aiFreeModelHint=Inicie um novo chat ou encurte a sua mensagem para enviar mais.
+-aboutDrawio=Sobre draw.io
++aboutDrawio=Sobre kw3 Diagram Editor
+ accessDenied=Acesso Negado
+@@ -137,4 +137,4 @@ compressed=Compactado
+ commitMessage=Mensagem da alteração
+-configLinkWarn=Este link configura o draw.io. Apenas clique em OK se confiar em quem lho enviou!
+-configLinkConfirm=Clique em OK para configurar e reiniciar o draw.io.
++configLinkWarn=Este link configura o kw3 Diagram Editor. Apenas clique em OK se confiar em quem lho enviou!
++configLinkConfirm=Clique em OK para configurar e reiniciar o kw3 Diagram Editor.
+ container=Contentor
+@@ -529,3 +529,3 @@ home=Página inicial
+ homeEmptyHint=Crie um novo diagrama ou adicione diagramas existentes a partir do Google Drive.
+-homeFilesHint=Só são listados os diagramas que criou ou abriu com o draw.io.
++homeFilesHint=Só são listados os diagramas que criou ou abriu com o kw3 Diagram Editor.
+ horizontal=Horizontal
+diff --git a/src/main/webapp/resources/dia_ro.txt b/src/main/webapp/resources/dia_ro.txt
+index b5beedd..6264f70 100644
+--- a/src/main/webapp/resources/dia_ro.txt
++++ b/src/main/webapp/resources/dia_ro.txt
+@@ -3,3 +3,3 @@ addFromDrive=Adăugare din Google Drive
+ aiFreeModelHint=Începe o conversație nouă sau scurtează mesajul pentru a trimite mai mult.
+-aboutDrawio=Despre draw.io
++aboutDrawio=Despre kw3 Diagram Editor
+ accessDenied=Acces refuzat
+@@ -137,4 +137,4 @@ compressed=Comprimat
+ commitMessage=Comite mesaj
+-configLinkWarn=Această legătură configurează draw.io. Clic pe OK doar dacă ai încredere în cine ți-a dat-o!
+-configLinkConfirm=Clic pe OK pentru a configura și reporni draw.io.
++configLinkWarn=Această legătură configurează kw3 Diagram Editor. Clic pe OK doar dacă ai încredere în cine ți-a dat-o!
++configLinkConfirm=Clic pe OK pentru a configura și reporni kw3 Diagram Editor.
+ container=Container
+@@ -529,3 +529,3 @@ home=Acasă
+ homeEmptyHint=Creați o diagramă nouă sau adăugați diagrame existente din Google Drive.
+-homeFilesHint=Sunt listate doar diagramele pe care le-ați creat sau deschis cu draw.io.
++homeFilesHint=Sunt listate doar diagramele pe care le-ați creat sau deschis cu kw3 Diagram Editor.
+ horizontal=Orizontal
+diff --git a/src/main/webapp/resources/dia_ru.txt b/src/main/webapp/resources/dia_ru.txt
+index 2ee5ab7..50029e6 100644
+--- a/src/main/webapp/resources/dia_ru.txt
++++ b/src/main/webapp/resources/dia_ru.txt
+@@ -3,3 +3,3 @@ addFromDrive=Добавить из Google Диска
+ aiFreeModelHint=Начните новый чат или сократите сообщение, чтобы отправить больше.
+-aboutDrawio=О сервисе draw.io
++aboutDrawio=О сервисе kw3 Diagram Editor
+ accessDenied=Доступ запрещён
+@@ -137,4 +137,4 @@ compressed=Сжато
+ commitMessage=Сообщение при коммите
+-configLinkWarn=Эта ссылка настраивает draw.io. Нажмите «ОК» только, если вы доверяете тому, кто её вам дал!
+-configLinkConfirm=Нажмите «ОК», чтобы настроить и перезапустить draw.io.
++configLinkWarn=Эта ссылка настраивает kw3 Diagram Editor. Нажмите «ОК» только, если вы доверяете тому, кто её вам дал!
++configLinkConfirm=Нажмите «ОК», чтобы настроить и перезапустить kw3 Diagram Editor.
+ container=Контейнер
+@@ -529,3 +529,3 @@ home=Домой
+ homeEmptyHint=Создайте новую диаграмму или добавьте существующие из Google Диска.
+-homeFilesHint=Показаны только диаграммы, которые вы создали или открывали в draw.io.
++homeFilesHint=Показаны только диаграммы, которые вы создали или открывали в kw3 Diagram Editor.
+ horizontal=Горизонтально
+diff --git a/src/main/webapp/resources/dia_si.txt b/src/main/webapp/resources/dia_si.txt
+index 1d8b256..00f6347 100644
+--- a/src/main/webapp/resources/dia_si.txt
++++ b/src/main/webapp/resources/dia_si.txt
+@@ -3,3 +3,3 @@ addFromDrive=Google Drive වෙතින් එක් කරන්න
+ aiFreeModelHint=තව යැවීමට නව කතාබහක් අරඹන්න හෝ ඔබේ පණිවිඩය කෙටි කරන්න.
+-aboutDrawio=draw.io පිළිබඳව
++aboutDrawio=kw3 Diagram Editor පිළිබඳව
+ accessDenied=ප්‍රවේශය ප්‍රතික්ෂේප විය
+@@ -137,4 +137,4 @@ compressed=සම්පීඩිත
+ commitMessage=Commit පණිවිඩය
+-configLinkWarn=මෙම සබැඳිය draw.io වින්‍යාස කරයි. එය ඔබට ලබා දුන් අය විශ්වාස කරන්නේ නම් පමණක් OK ක්ලික් කරන්න!
+-configLinkConfirm=draw.io වින්‍යාස කර නැවත ආරම්භ කිරීමට OK ක්ලික් කරන්න.
++configLinkWarn=මෙම සබැඳිය kw3 Diagram Editor වින්‍යාස කරයි. එය ඔබට ලබා දුන් අය විශ්වාස කරන්නේ නම් පමණක් OK ක්ලික් කරන්න!
++configLinkConfirm=kw3 Diagram Editor වින්‍යාස කර නැවත ආරම්භ කිරීමට OK ක්ලික් කරන්න.
+ container=බහාලුම
+@@ -529,3 +529,3 @@ home=මුල් පිටුව
+ homeEmptyHint=නව රූප සටහනක් සාදන්න, නැතහොත් දැනටමත් පවතින ඒවා Google Drive වෙතින් එක් කරන්න.
+-homeFilesHint=ලැයිස්තුගත කර ඇත්තේ ඔබ draw.io සමඟ සෑදූ හෝ විවෘත කළ රූප සටහන් පමණි.
++homeFilesHint=ලැයිස්තුගත කර ඇත්තේ ඔබ kw3 Diagram Editor සමඟ සෑදූ හෝ විවෘත කළ රූප සටහන් පමණි.
+ horizontal=තිරස්
+diff --git a/src/main/webapp/resources/dia_sk.txt b/src/main/webapp/resources/dia_sk.txt
+index 60e82a1..7685c5e 100644
+--- a/src/main/webapp/resources/dia_sk.txt
++++ b/src/main/webapp/resources/dia_sk.txt
+@@ -3,3 +3,3 @@ addFromDrive=Pridať z Google Drive
+ aiFreeModelHint=Začnite nový chat alebo skráťte správu, aby ste mohli poslať viac.
+-aboutDrawio=O aplikácii draw.io
++aboutDrawio=O aplikácii kw3 Diagram Editor
+ accessDenied=Prístup zamietnutý
+@@ -137,4 +137,4 @@ compressed=Komprimované
+ commitMessage=Správa commitu
+-configLinkWarn=Tento odkaz konfiguruje draw.io. Kliknite na OK iba ak dôverujete tomu, kto vám ho dal!
+-configLinkConfirm=Kliknutím na OK nakonfigurujete a reštartujete draw.io.
++configLinkWarn=Tento odkaz konfiguruje kw3 Diagram Editor. Kliknite na OK iba ak dôverujete tomu, kto vám ho dal!
++configLinkConfirm=Kliknutím na OK nakonfigurujete a reštartujete kw3 Diagram Editor.
+ container=Kontajner
+@@ -529,3 +529,3 @@ home=Domov
+ homeEmptyHint=Vytvorte nový diagram alebo pridajte existujúce z Google Drive.
+-homeFilesHint=Zobrazujú sa iba diagramy, ktoré ste vytvorili alebo otvorili v draw.io.
++homeFilesHint=Zobrazujú sa iba diagramy, ktoré ste vytvorili alebo otvorili v kw3 Diagram Editor.
+ horizontal=Horizontálne
+diff --git a/src/main/webapp/resources/dia_sl.txt b/src/main/webapp/resources/dia_sl.txt
+index 588455d..a7ca881 100644
+--- a/src/main/webapp/resources/dia_sl.txt
++++ b/src/main/webapp/resources/dia_sl.txt
+@@ -3,3 +3,3 @@ addFromDrive=Dodaj iz storitve Google Drive
+ aiFreeModelHint=Začnite nov klepet ali skrajšajte sporočilo, da pošljete več.
+-aboutDrawio=O programu draw.io
++aboutDrawio=O programu kw3 Diagram Editor
+ accessDenied=Dostop zavrnjen
+@@ -137,4 +137,4 @@ compressed=Stisnjeno
+ commitMessage=Sporočilo objave
+-configLinkWarn=Ta povezava konfigurira draw.io. Kliknite V redu le, če zaupate osebi, ki vam jo je dala!
+-configLinkConfirm=Kliknite V redu za konfiguracijo in ponovni zagon draw.io.
++configLinkWarn=Ta povezava konfigurira kw3 Diagram Editor. Kliknite V redu le, če zaupate osebi, ki vam jo je dala!
++configLinkConfirm=Kliknite V redu za konfiguracijo in ponovni zagon kw3 Diagram Editor.
+ container=Vsebnik
+@@ -529,3 +529,3 @@ home=Domov
+ homeEmptyHint=Ustvarite nov diagram ali dodajte obstoječe iz storitve Google Drive.
+-homeFilesHint=Prikazani so samo diagrami, ki ste jih ustvarili ali odprli z draw.io.
++homeFilesHint=Prikazani so samo diagrami, ki ste jih ustvarili ali odprli z kw3 Diagram Editor.
+ horizontal=Vodoravno
+diff --git a/src/main/webapp/resources/dia_sr.txt b/src/main/webapp/resources/dia_sr.txt
+index 4b06f6b..72b9699 100644
+--- a/src/main/webapp/resources/dia_sr.txt
++++ b/src/main/webapp/resources/dia_sr.txt
+@@ -3,3 +3,3 @@ addFromDrive=Dodaj sa Google Drive-a
+ aiFreeModelHint=Započnite novi razgovor ili skratite poruku da biste poslali više.
+-aboutDrawio=O draw.io
++aboutDrawio=O kw3 Diagram Editor
+ accessDenied=Pristup je odbijen
+@@ -137,4 +137,4 @@ compressed=Komprimovan
+ commitMessage=Poruka urezivanja
+-configLinkWarn=Ovaj link konfiguriše draw.io. Kliknite OK samo ako verujete osobi koja vam ga je poslala!
+-configLinkConfirm=Kliknite OK da konfigurišete i ponovo pokrenete draw.io.
++configLinkWarn=Ovaj link konfiguriše kw3 Diagram Editor. Kliknite OK samo ako verujete osobi koja vam ga je poslala!
++configLinkConfirm=Kliknite OK da konfigurišete i ponovo pokrenete kw3 Diagram Editor.
+ container=Kontejner
+@@ -529,3 +529,3 @@ home=Početna
+ homeEmptyHint=Napravite novi dijagram ili dodajte postojeće sa Google Drive-a.
+-homeFilesHint=Prikazani su samo dijagrami koje ste napravili ili otvorili pomoću draw.io.
++homeFilesHint=Prikazani su samo dijagrami koje ste napravili ili otvorili pomoću kw3 Diagram Editor.
+ horizontal=Vodoravan
+diff --git a/src/main/webapp/resources/dia_sv.txt b/src/main/webapp/resources/dia_sv.txt
+index efd701a..86b3901 100644
+--- a/src/main/webapp/resources/dia_sv.txt
++++ b/src/main/webapp/resources/dia_sv.txt
+@@ -3,3 +3,3 @@ addFromDrive=Lägg till från Google Drive
+ aiFreeModelHint=Starta en ny chatt eller korta ner meddelandet för att skicka mer.
+-aboutDrawio=Om draw.io
++aboutDrawio=Om kw3 Diagram Editor
+ accessDenied=Åtkomst nekad
+@@ -137,4 +137,4 @@ compressed=Komprimerad
+ commitMessage=Commit-meddelande
+-configLinkWarn=Länken konfigurerar draw.io. Klicka bara OK om du litar på den du fick den av!
+-configLinkConfirm=Klicka OK för att konfigurera och starta om draw.io
++configLinkWarn=Länken konfigurerar kw3 Diagram Editor. Klicka bara OK om du litar på den du fick den av!
++configLinkConfirm=Klicka OK för att konfigurera och starta om kw3 Diagram Editor
+ container=Behållare
+@@ -529,3 +529,3 @@ home=Hem
+ homeEmptyHint=Skapa ett nytt diagram eller lägg till befintliga från Google Drive.
+-homeFilesHint=Endast diagram som du har skapat eller öppnat med draw.io visas.
++homeFilesHint=Endast diagram som du har skapat eller öppnat med kw3 Diagram Editor visas.
+ horizontal=Horisontell
+diff --git a/src/main/webapp/resources/dia_sw.txt b/src/main/webapp/resources/dia_sw.txt
+index 4b7d6f1..741e8b0 100644
+--- a/src/main/webapp/resources/dia_sw.txt
++++ b/src/main/webapp/resources/dia_sw.txt
+@@ -3,3 +3,3 @@ addFromDrive=Ongeza kutoka Google Drive
+ aiFreeModelHint=Anza gumzo jipya au fupisha ujumbe wako ili kutuma zaidi.
+-aboutDrawio=Kuhusu draw.io
++aboutDrawio=Kuhusu kw3 Diagram Editor
+ accessDenied=Ufikiaji Umekataliwa
+@@ -137,4 +137,4 @@ compressed=Imeshinikizwa
+ commitMessage=Ujumbe wa Kuwasilisha
+-configLinkWarn=Kiungo hiki kinasanidi draw.io. Bonyeza Sawa tu ikiwa unamwamini aliyekupa!
+-configLinkConfirm=Bonyeza Sawa kusanidi na kuanzisha upya draw.io.
++configLinkWarn=Kiungo hiki kinasanidi kw3 Diagram Editor. Bonyeza Sawa tu ikiwa unamwamini aliyekupa!
++configLinkConfirm=Bonyeza Sawa kusanidi na kuanzisha upya kw3 Diagram Editor.
+ container=Chombo
+@@ -529,3 +529,3 @@ home=Nyumbani
+ homeEmptyHint=Unda mchoro mpya, au ongeza iliyopo kutoka Google Drive.
+-homeFilesHint=Ni michoro uliyounda au kufungua kwa draw.io pekee ndiyo imeorodheshwa.
++homeFilesHint=Ni michoro uliyounda au kufungua kwa kw3 Diagram Editor pekee ndiyo imeorodheshwa.
+ horizontal=Mlalo
+diff --git a/src/main/webapp/resources/dia_ta.txt b/src/main/webapp/resources/dia_ta.txt
+index 814d0ad..4eeaf27 100644
+--- a/src/main/webapp/resources/dia_ta.txt
++++ b/src/main/webapp/resources/dia_ta.txt
+@@ -3,3 +3,3 @@ addFromDrive=Google Drive இலிருந்து சேர்
+ aiFreeModelHint=மேலும் அனுப்ப புதிய அரட்டையைத் தொடங்கவும் அல்லது உங்கள் செய்தியைச் சுருக்கவும்.
+-aboutDrawio=draw.io பற்றி
++aboutDrawio=kw3 Diagram Editor பற்றி
+ accessDenied=அணுகல் மறுக்கப்பட்டது
+@@ -137,4 +137,4 @@ compressed=சுருக்கப்பட்டது
+ commitMessage=Commit செய்தி
+-configLinkWarn=இந்த இணைப்பு draw.io-ஐ கட்டமைக்கிறது. இதை உங்களுக்கு கொடுத்தவரை நம்பினால் மட்டுமே சரி என்பதைக் கிளிக் செய்க!
+-configLinkConfirm=கட்டமைத்து draw.io-ஐ மறுதொடக்கம் செய்ய சரி என்பதைக் கிளிக் செய்க.
++configLinkWarn=இந்த இணைப்பு kw3 Diagram Editor-ஐ கட்டமைக்கிறது. இதை உங்களுக்கு கொடுத்தவரை நம்பினால் மட்டுமே சரி என்பதைக் கிளிக் செய்க!
++configLinkConfirm=கட்டமைத்து kw3 Diagram Editor-ஐ மறுதொடக்கம் செய்ய சரி என்பதைக் கிளிக் செய்க.
+ container=பெட்டகம்
+@@ -529,3 +529,3 @@ home=முகப்பு
+ homeEmptyHint=புதிய வரைபடத்தை உருவாக்கவும், அல்லது ஏற்கனவே உள்ளவற்றை Google Drive இலிருந்து சேர்க்கவும்.
+-homeFilesHint=நீங்கள் draw.io மூலம் உருவாக்கிய அல்லது திறந்த வரைபடங்கள் மட்டுமே பட்டியலிடப்பட்டுள்ளன.
++homeFilesHint=நீங்கள் kw3 Diagram Editor மூலம் உருவாக்கிய அல்லது திறந்த வரைபடங்கள் மட்டுமே பட்டியலிடப்பட்டுள்ளன.
+ horizontal=கிடைமட்டம்
+diff --git a/src/main/webapp/resources/dia_te.txt b/src/main/webapp/resources/dia_te.txt
+index a53fe72..7c2051f 100644
+--- a/src/main/webapp/resources/dia_te.txt
++++ b/src/main/webapp/resources/dia_te.txt
+@@ -3,3 +3,3 @@ addFromDrive=Google Drive నుండి జోడించు
+ aiFreeModelHint=మరింత పంపడానికి కొత్త చాట్ ప్రారంభించండి లేదా మీ సందేశాన్ని కుదించండి.
+-aboutDrawio=draw.io గురించి
++aboutDrawio=kw3 Diagram Editor గురించి
+ accessDenied=ప్రవేశం నిరాకరించబడింది
+@@ -137,4 +137,4 @@ compressed=కుదించబడింది
+ commitMessage=కమిట్ సందేశం
+-configLinkWarn=ఈ లింక్ draw.io ను కాన్ఫిగర్ చేస్తుంది. దీన్ని మీకు ఇచ్చిన వారిని మీరు విశ్వసిస్తే మాత్రమే OK క్లిక్ చేయండి!
+-configLinkConfirm=draw.io ను కాన్ఫిగర్ చేసి పునఃప్రారంభించడానికి OK క్లిక్ చేయండి.
++configLinkWarn=ఈ లింక్ kw3 Diagram Editor ను కాన్ఫిగర్ చేస్తుంది. దీన్ని మీకు ఇచ్చిన వారిని మీరు విశ్వసిస్తే మాత్రమే OK క్లిక్ చేయండి!
++configLinkConfirm=kw3 Diagram Editor ను కాన్ఫిగర్ చేసి పునఃప్రారంభించడానికి OK క్లిక్ చేయండి.
+ container=కంటైనర్
+@@ -529,3 +529,3 @@ home=హోమ్
+ homeEmptyHint=కొత్త రేఖాచిత్రాన్ని సృష్టించండి, లేదా ఇప్పటికే ఉన్నవాటిని Google Drive నుండి జోడించండి.
+-homeFilesHint=మీరు draw.ioతో సృష్టించిన లేదా తెరిచిన రేఖాచిత్రాలు మాత్రమే జాబితా చేయబడ్డాయి.
++homeFilesHint=మీరు kw3 Diagram Editorతో సృష్టించిన లేదా తెరిచిన రేఖాచిత్రాలు మాత్రమే జాబితా చేయబడ్డాయి.
+ horizontal=అడ్డంగా
+diff --git a/src/main/webapp/resources/dia_th.txt b/src/main/webapp/resources/dia_th.txt
+index 37efecc..54cd6aa 100644
+--- a/src/main/webapp/resources/dia_th.txt
++++ b/src/main/webapp/resources/dia_th.txt
+@@ -3,3 +3,3 @@ addFromDrive=เพิ่มจาก Google Drive
+ aiFreeModelHint=เริ่มแชทใหม่หรือย่อข้อความของคุณเพื่อส่งได้มากขึ้น
+-aboutDrawio=เกี่ยวกับ draw.io
++aboutDrawio=เกี่ยวกับ kw3 Diagram Editor
+ accessDenied=ปฏิเสธการเข้าถึง
+@@ -137,4 +137,4 @@ compressed=บีบอัดแล้ว
+ commitMessage=ข้อความคอมมิต
+-configLinkWarn=ลิงก์นี้กำหนดค่า draw.io คลิกตกลงเฉพาะเมื่อคุณไว้วางใจผู้ที่ให้ลิงก์นี้แก่คุณ!
+-configLinkConfirm=คลิกตกลงเพื่อกำหนดค่าและรีสตาร์ท draw.io
++configLinkWarn=ลิงก์นี้กำหนดค่า kw3 Diagram Editor คลิกตกลงเฉพาะเมื่อคุณไว้วางใจผู้ที่ให้ลิงก์นี้แก่คุณ!
++configLinkConfirm=คลิกตกลงเพื่อกำหนดค่าและรีสตาร์ท kw3 Diagram Editor
+ container=คอนเทนเนอร์
+@@ -529,3 +529,3 @@ home=หน้าแรก
+ homeEmptyHint=สร้างแผนภาพใหม่ หรือเพิ่มแผนภาพที่มีอยู่จาก Google Drive
+-homeFilesHint=แสดงเฉพาะแผนภาพที่คุณสร้างหรือเปิดด้วย draw.io เท่านั้น
++homeFilesHint=แสดงเฉพาะแผนภาพที่คุณสร้างหรือเปิดด้วย kw3 Diagram Editor เท่านั้น
+ horizontal=แนวนอน
+diff --git a/src/main/webapp/resources/dia_tr.txt b/src/main/webapp/resources/dia_tr.txt
+index 707fc91..12d8e0b 100644
+--- a/src/main/webapp/resources/dia_tr.txt
++++ b/src/main/webapp/resources/dia_tr.txt
+@@ -3,3 +3,3 @@ addFromDrive=Google Drive'dan ekle
+ aiFreeModelHint=Daha fazla göndermek için yeni bir sohbet başlatın veya mesajınızı kısaltın.
+-aboutDrawio=draw.io hakkında
++aboutDrawio=kw3 Diagram Editor hakkında
+ accessDenied=Erişim Engellendi
+@@ -137,4 +137,4 @@ compressed=Sıkıştırılmış
+ commitMessage=Commit Mesajı
+-configLinkWarn=Bu bağlantı draw.io'yu yapılandırır. Yalnızca size veren kişiye güveniyorsanız Tamam'a tıklayın!
+-configLinkConfirm=draw.io'yu yapılandırıp yeniden başlatmak için Tamam'ı tıklayınız
++configLinkWarn=Bu bağlantı kw3 Diagram Editor'yu yapılandırır. Yalnızca size veren kişiye güveniyorsanız Tamam'a tıklayın!
++configLinkConfirm=kw3 Diagram Editor'yu yapılandırıp yeniden başlatmak için Tamam'ı tıklayınız
+ container=Kapsayıcı
+@@ -529,3 +529,3 @@ home=Anasayfa
+ homeEmptyHint=Yeni bir diyagram oluşturun veya Google Drive'dan mevcut diyagramları ekleyin.
+-homeFilesHint=Yalnızca draw.io ile oluşturduğunuz veya açtığınız diyagramlar listelenir.
++homeFilesHint=Yalnızca kw3 Diagram Editor ile oluşturduğunuz veya açtığınız diyagramlar listelenir.
+ horizontal=Yatay
+diff --git a/src/main/webapp/resources/dia_uk.txt b/src/main/webapp/resources/dia_uk.txt
+index 20bfcb2..540c823 100644
+--- a/src/main/webapp/resources/dia_uk.txt
++++ b/src/main/webapp/resources/dia_uk.txt
+@@ -3,3 +3,3 @@ addFromDrive=Додати з Google Диска
+ aiFreeModelHint=Почніть новий чат або скоротіть повідомлення, щоб надіслати більше.
+-aboutDrawio=Про draw.io
++aboutDrawio=Про kw3 Diagram Editor
+ accessDenied=Доступ заборонено
+@@ -137,4 +137,4 @@ compressed=Стисло
+ commitMessage=Повідомлення при коміті
+-configLinkWarn=Це посилання налаштовує draw.io. Натискайте ОК тільки якщо ви довіряєте тому, хто вам його дав!
+-configLinkConfirm=Натисніть ОК, щоб налаштувати та перезапустити draw.io.
++configLinkWarn=Це посилання налаштовує kw3 Diagram Editor. Натискайте ОК тільки якщо ви довіряєте тому, хто вам його дав!
++configLinkConfirm=Натисніть ОК, щоб налаштувати та перезапустити kw3 Diagram Editor.
+ container=Контейнер
+@@ -529,3 +529,3 @@ home=На верхній рівень
+ homeEmptyHint=Створіть нову діаграму або додайте наявні з Google Диска.
+-homeFilesHint=Показано лише діаграми, які ви створили або відкривали в draw.io.
++homeFilesHint=Показано лише діаграми, які ви створили або відкривали в kw3 Diagram Editor.
+ horizontal=Горизонтально
+diff --git a/src/main/webapp/resources/dia_vi.txt b/src/main/webapp/resources/dia_vi.txt
+index 5685b50..3a3bcaa 100644
+--- a/src/main/webapp/resources/dia_vi.txt
++++ b/src/main/webapp/resources/dia_vi.txt
+@@ -3,3 +3,3 @@ addFromDrive=Thêm từ Google Drive
+ aiFreeModelHint=Bắt đầu cuộc trò chuyện mới hoặc rút ngắn tin nhắn để gửi thêm.
+-aboutDrawio=Giới thiệu về draw.io
++aboutDrawio=Giới thiệu về kw3 Diagram Editor
+ accessDenied=Truy cập bị từ chối
+@@ -137,4 +137,4 @@ compressed=Đã nén
+ commitMessage=Nội dung thay đổi
+-configLinkWarn=Liên kết này cấu hình draw.io. Chỉ nhấn OK nếu bạn tin tưởng người đã gửi nó cho bạn!
+-configLinkConfirm=Nhấn OK để cấu hình và khởi động lại draw.io.
++configLinkWarn=Liên kết này cấu hình kw3 Diagram Editor. Chỉ nhấn OK nếu bạn tin tưởng người đã gửi nó cho bạn!
++configLinkConfirm=Nhấn OK để cấu hình và khởi động lại kw3 Diagram Editor.
+ container=Vùng chứa
+@@ -529,3 +529,3 @@ home=Trang chủ
+ homeEmptyHint=Tạo biểu đồ mới hoặc thêm các biểu đồ hiện có từ Google Drive.
+-homeFilesHint=Chỉ những biểu đồ bạn đã tạo hoặc mở bằng draw.io mới được liệt kê.
++homeFilesHint=Chỉ những biểu đồ bạn đã tạo hoặc mở bằng kw3 Diagram Editor mới được liệt kê.
+ horizontal=Chiều ngang
+diff --git a/src/main/webapp/resources/dia_zh-tw.txt b/src/main/webapp/resources/dia_zh-tw.txt
+index 4636796..c364395 100644
+--- a/src/main/webapp/resources/dia_zh-tw.txt
++++ b/src/main/webapp/resources/dia_zh-tw.txt
+@@ -3,3 +3,3 @@ addFromDrive=從 Google 雲端硬碟新增
+ aiFreeModelHint=開始新對話或縮短訊息以傳送更多內容。
+-aboutDrawio=關於 draw.io
++aboutDrawio=關於 kw3 Diagram Editor
+ accessDenied=存取遭拒
+@@ -137,4 +137,4 @@ compressed=已壓縮
+ commitMessage=提交訊息
+-configLinkWarn=此連結將設定 draw.io。僅在您信任提供連結給你的人時才點擊確定。
+-configLinkConfirm=點擊確定進行設定並重新啟動 draw.io。
++configLinkWarn=此連結將設定 kw3 Diagram Editor。僅在您信任提供連結給你的人時才點擊確定。
++configLinkConfirm=點擊確定進行設定並重新啟動 kw3 Diagram Editor。
+ container=容器
+@@ -529,3 +529,3 @@ home=首頁
+ homeEmptyHint=建立新圖表，或從 Google 雲端硬碟新增現有圖表。
+-homeFilesHint=僅列出您使用 draw.io 建立或開啟過的圖表。
++homeFilesHint=僅列出您使用 kw3 Diagram Editor 建立或開啟過的圖表。
+ horizontal=水平
+diff --git a/src/main/webapp/resources/dia_zh.txt b/src/main/webapp/resources/dia_zh.txt
+index 7d560c1..4db647c 100644
+--- a/src/main/webapp/resources/dia_zh.txt
++++ b/src/main/webapp/resources/dia_zh.txt
+@@ -3,3 +3,3 @@ addFromDrive=从 Google Drive 添加
+ aiFreeModelHint=开始新对话或缩短消息以发送更多内容。
+-aboutDrawio=关于 draw.io
++aboutDrawio=关于 kw3 Diagram Editor
+ accessDenied=没有权限访问
+@@ -137,4 +137,4 @@ compressed=已压缩
+ commitMessage=提交信息
+-configLinkWarn=该链接将配置 draw.io。仅当您信任提供该链接的人时才点击确定！
+-configLinkConfirm=点击确定配置并重启 draw.io。
++configLinkWarn=该链接将配置 kw3 Diagram Editor。仅当您信任提供该链接的人时才点击确定！
++configLinkConfirm=点击确定配置并重启 kw3 Diagram Editor。
+ container=容器
+@@ -529,3 +529,3 @@ home=主页
+ homeEmptyHint=新建绘图，或从 Google Drive 添加现有绘图。
+-homeFilesHint=仅列出您使用 draw.io 创建或打开过的绘图。
++homeFilesHint=仅列出您使用 kw3 Diagram Editor 创建或打开过的绘图。
+ horizontal=水平
+diff --git a/src/main/webapp/service-worker.js b/src/main/webapp/service-worker.js
+index d9eee03..1fe24ac 100644
+--- a/src/main/webapp/service-worker.js
++++ b/src/main/webapp/service-worker.js
+@@ -34,5 +34,16 @@ self.skipWaiting();
+ var MANIFEST = [
++  {"url":"branding/identity.js","revision":"kw3-branding-1"},
++  {"url":"branding/kw3-diagram-editor.ico","revision":"kw3-branding-1"},
++  {"url":"branding/kw3-diagram-editor.svg","revision":"kw3-branding-1"},
++  {"url":"branding/kw3-diagram-editor-32.png","revision":"kw3-branding-1"},
++  {"url":"branding/kw3-diagram-editor-192.png","revision":"kw3-branding-1"},
++  {"url":"branding/kw3-diagram-editor-512.png","revision":"kw3-branding-1"},
++  {"url":"branding/kw3-diagram-editor-light.ico","revision":"kw3-branding-1"},
++  {"url":"branding/kw3-diagram-editor-light.svg","revision":"kw3-branding-1"},
++  {"url":"branding/kw3-diagram-editor-light-32.png","revision":"kw3-branding-1"},
++  {"url":"branding/kw3-diagram-editor-light-192.png","revision":"kw3-branding-1"},
++  {"url":"branding/kw3-diagram-editor-light-512.png","revision":"kw3-branding-1"},
+   {"url":"js/bootstrap.js","revision":"5052fe3ac7eb6ccacd0ec46d80940a21"},
+   {"url":"js/main.js","revision":"a8d40469d3d72ab4b11059362f3dd825"},
+-  {"url":"js/app.min.js","revision":"6f8ba788ca9e41f9487eaec1add24a92"},
++  {"url":"js/app.min.js","revision":"6f8ba788ca9e41f9487eaec1add24a92-kw3-branding-1"},
+   {"url":"js/extensions.min.js","revision":"62e7abb22f61d77848c4e8913114d3e5"},
+@@ -43,3 +54,3 @@ var MANIFEST = [
+   {"url":"js/math-print.js","revision":"6e1ff765ea66d2447c04b269cbefbb97"},
+-  {"url":"index.html","revision":"37d99867f01777601ef92aa76c1590aa-32.7.4"},
++  {"url":"index.html","revision":"37d99867f01777601ef92aa76c1590aa-32.7.4-kw3-branding-1"},
+   {"url":"open.html","revision":"d71816b3b00e769fc6019fcdd6921662-32.7.4"},
+@@ -47,3 +58,3 @@ var MANIFEST = [
+   {"url":"styles/fonts/ArchitectsDaughter-Regular.ttf","revision":"31c2153c0530e32553b31a49b3d70736"},
+-  {"url":"styles/grapheditor.css","revision":"8009b75b279617fd807420cd21b933f7"},
++  {"url":"styles/grapheditor.css","revision":"8009b75b279617fd807420cd21b933f7-kw3-branding-1"},
+   {"url":"styles/high-contrast.css","revision":"0c0219b1016c8bd6bbf859cfd53b5058"},
+@@ -52,19 +63,6 @@ var MANIFEST = [
+   {"url":"math4/es5/drawio-mathjax.min.js","revision":"a6ac5a84944a345c72b79df99146d038"},
+-  {"url":"resources/dia.txt","revision":"e347e56e23a706c75f36cb17d1e751e4"},
+-  {"url":"favicon.ico","revision":"b2bf17349e4b50ce4ba311f079f8bf7d"},
+-  {"url":"images/manifest.json","revision":"840dccdf2df72f46a63fb3b32ab6100e"},
+-  {"url":"images/logo.png","revision":"e4e0d092abdb1e668b5ec41a7fe0713c"},
+-  {"url":"images/drawlogo.svg","revision":"4bf4d14ebcf072d8bd4c5a1c89e88fc6"},
+-  {"url":"images/drawlogo48.png","revision":"8b13428373aca67b895364d025f42417"},
+-  {"url":"images/drawlogo-gray.svg","revision":"0aabacbc0873816e1e09e4736ae44c7d"},
+-  {"url":"images/drawlogo-text-bottom.svg","revision":"f6c438823ab31f290940bd4feb8dd9c2"},
+-  {"url":"images/logo-flat-small.png","revision":"4b178e59ff499d6dd1894fc498b59877"},
+-  {"url":"images/apple-touch-icon.png","revision":"732c29e21332a926318a7005d21ec450"},
+-  {"url":"images/icon-192-maskable.png","revision":"47e006d0ce4a35eb5beaa97f0c2bfed0"},
+-  {"url":"images/icon-192.png","revision":"d022403d52435d76afec82c4e24a17ef"},
+-  {"url":"images/icon-512-maskable.png","revision":"cf152feeb01fb21f3148a71a3540266e"},
+-  {"url":"images/icon-512.png","revision":"a3a0df7e7a385244b74073f81ecc45de"},
++  {"url":"resources/dia.txt","revision":"e347e56e23a706c75f36cb17d1e751e4-kw3-branding-1"},
++  {"url":"images/manifest.json","revision":"840dccdf2df72f46a63fb3b32ab6100e-kw3-branding-1"},
+   {"url":"images/delete.png","revision":"5f2350f2fd20f1a229637aed32ed8f29"},
+   {"url":"images/droptarget.png","revision":"bbf7f563fb6784de1ce96f329519b043"},
+-  {"url":"images/logo-flat.png","revision":"038070ab43aee6e54a791211859fc67b"},
+   {"url":"images/google-drive-logo.svg","revision":"5d9f2f5bbc7dcc252730a0072bb23059"},
+diff --git a/src/main/webapp/styles/grapheditor.css b/src/main/webapp/styles/grapheditor.css
+index b413aab..81e4989 100644
+--- a/src/main/webapp/styles/grapheditor.css
++++ b/src/main/webapp/styles/grapheditor.css
+@@ -294,3 +294,2 @@ div[id*="dgeMermaidOutput-"] {
+ 	border-radius: 4px;
+-	background-color: rgb(240, 135, 5);
+ 	background-position: center center;
+diff --git a/src/main/webapp/teams.html b/src/main/webapp/teams.html
+index 6ac917b..b0b4104 100644
+--- a/src/main/webapp/teams.html
++++ b/src/main/webapp/teams.html
+@@ -3,12 +3,9 @@
+ <head>
+-    <title>Flowchart Maker &amp; Online Diagram Software</title>
++    <title>kw3 Diagram Editor</title>
+     <meta charset="utf-8">
+     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+-    <meta name="Description" content="draw.io is free online diagram software for making flowcharts, process diagrams, org charts, UML, ER and network diagrams">
+-    <meta name="Keywords" content="drawio, diagram, online, flow chart, flowchart maker, uml, erd">
+-    <meta itemprop="name" content="draw.io - free flowchart maker and diagrams online">
+-	<meta itemprop="description" content="draw.io is a free online diagramming application and flowchart maker . You can use it to create UML, entity relationship,
+-		org charts, BPMN and BPM, database schema and networks. Also possible are telecommunication network, workflow, flowcharts, maps overlays and GIS, electronic 
+-		circuit and social network diagrams.">
+-	<meta itemprop="image" content="https://lh4.googleusercontent.com/-cLKEldMbT_E/Tx8qXDuw6eI/AAAAAAAAAAs/Ke0pnlk8Gpg/w500-h344-k/BPMN%2Bdiagram%2Brc2f.png">
++    <meta name="description" content="Diagram editor for Knowledge Workspace 3">
++    <meta itemprop="name" content="kw3 Diagram Editor">
++    <meta itemprop="description" content="Create and edit diagrams in Knowledge Workspace 3">
++    <meta itemprop="image" content="branding/kw3-diagram-editor-light-512.png">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+@@ -16,8 +13,7 @@
+     <meta name="mobile-web-app-capable" content="yes">
+-	<meta name="theme-color" content="#d89000">
+-    <link rel="canonical" href="https://app.diagrams.net">
++	<meta name="theme-color" content="#F0F6FA">
+ 	<link rel="manifest" href="images/manifest.json">
+-	<link rel="icon" href="favicon.ico" sizes="any">
+-	<link rel="shortcut icon" href="favicon.ico">
+-    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
++	<link rel="icon" data-kw3-icon href="branding/kw3-diagram-editor-light.ico" sizes="16x16 32x32 48x48 64x64">
++    <link rel="icon" data-kw3-icon href="branding/kw3-diagram-editor-light.svg" type="image/svg+xml" sizes="any">
++    <link rel="apple-touch-icon" href="branding/kw3-diagram-editor-light-192.png">
+     <link rel="stylesheet" type="text/css" href="styles/grapheditor.css">
+@@ -72,14 +68,8 @@
+ <div id="geInfo">
+-	<svg class="geSplashLogo" viewBox="0 0 161.6 161.6" role="img" aria-label="draw.io">
+-		<path fill="#F08705" d="m 161.6,154.7 c 0,3.9 -3.2,6.9 -6.9,6.9 H 6.9 C 3,161.6 0,158.4 0,154.7 V 6.9 C 0,3 3.2,0 6.9,0 h 147.8 c 3.9,0 6.9,3.2 6.9,6.9 z"/>
+-		<path fill="#DF6C0C" d="m 161.6,154.7 c 0,3.9 -3.2,6.9 -6.9,6.9 H 55.3 l -32.2,-32.7 20,-32.7 59.4,-73.8 58.9,60.7 z"/>
+-		<path fill="#FFFFFF" d="m 132.7,90.3 h -17 l -18,-30.6 c 4,-0.8 7,-4.4 7,-8.6 V 28 c 0,-4.9 -3.9,-8.8 -8.8,-8.8 h -30 c -4.9,0 -8.8,3.9 -8.8,8.8 v 23.1 c 0,4.3 3,7.8 6.9,8.6 L 46,90.4 H 29 c -4.9,0 -8.8,3.9 -8.8,8.8 v 23.1 c 0,4.9 3.9,8.8 8.8,8.8 h 30 c 4.9,0 8.8,-3.9 8.8,-8.8 V 99.2 c 0,-4.9 -3.9,-8.8 -8.8,-8.8 H 56.1 L 73.9,60 h 13.9 l 17.9,30.4 h -3 c -4.9,0 -8.8,3.9 -8.8,8.8 v 23.1 c 0,4.9 3.9,8.8 8.8,8.8 h 30 c 4.9,0 8.8,-3.9 8.8,-8.8 V 99.2 c 0,-4.9 -3.9,-8.9 -8.8,-8.9 z"/>
+-	</svg>
++	<img class="geSplashLogo" data-kw3-logo src="branding/kw3-diagram-editor-light.svg"
++        alt="kw3 Diagram Editor" width="72" height="72">
+ 	<div id="geStatus"></div>
+ 	<noscript>
+-		<h1>Flowchart Maker and Online Diagram Software</h1>
+-		<p>
+-			draw.io is free online diagram software. You can use it as a flowchart maker, network diagram software, to create UML online, as an ER diagram tool,
+-			to design database schema, to build BPMN online, as a circuit diagram maker, and more. draw.io can import .vsdx, Gliffy&trade; and Lucidchart&trade; files.
+-		</p>
++		<h1>kw3 Diagram Editor</h1>
++        <p>Create and edit diagrams in Knowledge Workspace 3.</p>
+ 		<p>
+@@ -89,2 +79,3 @@
+ </div>
++<script src="branding/identity.js"></script>
+ <script src="js/main.js"></script>

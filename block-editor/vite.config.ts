@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import { healthUrl, kw3Health } from './vite.health.ts'
 
 export default defineConfig(({ command }) => ({
+  build: { license: { fileName: 'THIRD-PARTY-NOTICES.md' } },
   plugins: [react(), tailwindcss(), kw3Health('block-editor', config => typeof config.COLLABORATION_URL === 'string'
     ? [{ service: 'block-editor-backend', healthUrl: healthUrl(config.COLLABORATION_URL) }]
     : [])],

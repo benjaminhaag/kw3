@@ -178,7 +178,7 @@ async function checkHttp(fileId) {
         const [publicationType] = types.publication.metadataFields;
         assert.equal(publicationType.default, "article");
         assert.deepEqual(publicationType.options.map(o => o.value), ["article", "handout", "blog", "wiki", "report", "book"]);
-        assert.deepEqual(types.drawio.exportFormats, ["svg"]);
+        assert.deepEqual(types.diagram.exportFormats, ["svg"]);
         assert.doesNotMatch(JSON.stringify(types), /hideExtension|template|providerUrl/);
         const minimalHealth = await call("/health");
         assert.equal(minimalHealth.headers.get("cache-control"), "no-store");
@@ -195,7 +195,7 @@ async function checkHttp(fileId) {
         for (const name of ["database", "storage", "oidc"]) {
             assert.deepEqual(health.dependencies[name], { required: true, status: "healthy" });
         }
-        assert.doesNotMatch(JSON.stringify(health), /postgres|127\.0\.0\.1|drawio-export|storage\/|\/tmp|secret/i);
+        assert.doesNotMatch(JSON.stringify(health), /postgres|127\.0\.0\.1|diagram-export|storage\/|\/tmp|secret/i);
         const full = await call(`/files/${ROOT_ID}/backup`, user);
         assert.equal(full.status, 200);
         const since = await cursor(Buffer.from(await full.arrayBuffer()));
@@ -255,7 +255,7 @@ async function checkHttp(fileId) {
             assert.equal((await send("/files", { parentId: ROOT_ID, name: "bad", ...fields })).status, 400);
         }
         const path = "/files/" + sourceId;
-        assert.equal((await send(path, { name: "bad", type: "drawio" }, "PATCH")).status, 400);
+        assert.equal((await send(path, { name: "bad", type: "diagram" }, "PATCH")).status, 400);
         assert.equal((await send(path + "/copy", { parentId: ROOT_ID, type: "block" })).status, 400);
         const metadata = path + "/metadata";
         const root = "/files/" + ROOT_ID + "/metadata";
@@ -350,7 +350,8 @@ async function checkLegacyMigration() {
             (${folder}, 'Docs.block', 'directory', NULL),
             (${known}, 'A.v2.BLoCK', 'file', ${folder}),
             (gen_random_uuid(), 'A.v2.block', 'file', ${folder}),
-            (gen_random_uuid(), '.cite', 'file', ${folder})`);
+            (gen_random_uuid(), '.cite', 'file', ${folder}),
+            (gen_random_uuid(), 'Plan.drawio', 'file', ${folder})`);
         await assert.rejects(migrate(db, { migrationsFolder: "./drizzle" }),
             error => error.cause.message.includes("Duplicate migrated name"));
         assert.equal((await db.execute(sql`SELECT type FROM entries WHERE id = ${known}`)).rows[0].type, "file");
@@ -364,6 +365,8 @@ async function checkLegacyMigration() {
         assert.ok(children.some(e => e.id === known && e.type === "block" && e.name === "A.v2"));
         assert.ok(children.some(e => e.type === "cite" && e.name === "A.v2"));
         assert.ok(children.some(e => e.type === "unknown" && e.name === ".cite"));
+        // 0005 derives the former drawio type from the suffix; 0009 renames it.
+        assert.ok(children.some(e => e.type === "diagram" && e.name === "Plan"));
         assert.equal((await getFile(id)).descriptor.type, "unknown");
         const { getMetadata, patchMetadata } = await import("../src/metadataStore.ts");
         assert.equal((await patchMetadata(id, (await getMetadata(id)).etag, { title: "Unknown" })).data.title, "Unknown");
@@ -396,7 +399,7 @@ async function checkBackupTypes() {
     `)).rows;
     const before = await state();
     for (const [formatVersion, type, status] of [[1, "file", 400], [2, "cite", 400], [3, "cite", 400], [4, "file", 400],
-        [4, "bogus", 400], [4, "directory", 400], [4, "drawio", 409]]) {
+        [4, "bogus", 400], [4, "directory", 400], [4, "diagram", 409], [4, "drawio", 409]]) {
         const zip = new ZipFile();
         zip.addBuffer(Buffer.from(JSON.stringify({ ...manifest, formatVersion })), "manifest.json");
         zip.addBuffer(Buffer.from(JSON.stringify([{ ...entry, type }])), "entries.json");
@@ -421,7 +424,7 @@ async function checkTypeConflicts() {
     }
     const folder = await createDirectory("Same", null);
     await race(make("Same"), make("Same"));
-    const diagram = await make("Same", null, "drawio");
+    const diagram = await make("Same", null, "diagram");
     await assert.rejects(db.execute(sql`UPDATE entries SET type = 'block' WHERE id = ${diagram.id}`));
     const a = await make("one"), b = await make("two");
     await race(updateEntry(a.id, { name: "renamed" }), updateEntry(b.id, { name: "renamed" }));

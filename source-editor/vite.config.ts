@@ -3,6 +3,7 @@ import { defineConfig } from 'vite'
 import { kw3Health } from './vite.health.ts'
 
 export default defineConfig(({ command }) => ({
+  build: { license: { fileName: 'THIRD-PARTY-NOTICES.md' } },
   plugins: [react(), kw3Health('source-editor')],
   server: {
     host: '0.0.0.0',

@@ -1,6 +1,7 @@
 // Run: docker exec kw3-frontend-1 node --test
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { MetadataDocument } from '../src/api/fileApi.ts';
 import {
     addTag,
     applyPatch,
@@ -33,7 +34,7 @@ const fields = [
     { key: 'abstract', type: 'text', label: 'Abstract', minLength: 2 },
 ] as never[];
 
-const empty = { title: null, description: null, tags: [], metadata: { publicationType: 'article' } };
+const empty: MetadataDocument = { title: null, description: null, tags: [], metadata: { publicationType: 'article' } };
 
 function edit(change: (draft: Draft) => void, base = empty) {
     const draft = draftFromDocument(base, fields);

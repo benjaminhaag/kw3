@@ -40,7 +40,7 @@ test('the Link tab keeps BlockNote URL handling and leaves references intact', (
 test('only block documents can be referenced', () => {
     assert.equal(isReferenceTarget(entry()), true);
     assert.equal(isReferenceTarget(entry({ name: 'GUIDE.BLOCK' })), true);
-    assert.equal(isReferenceTarget(entry({ name: 'Diagram.block', type: 'drawio' })), false);
+    assert.equal(isReferenceTarget(entry({ name: 'Diagram.block', type: 'diagram' })), false);
     assert.equal(isReferenceTarget(entry({ name: 'Folder.block', type: 'directory' })), false);
 });
 

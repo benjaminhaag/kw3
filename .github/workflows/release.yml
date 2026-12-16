@@ -1,0 +1,89 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      version: ${{ steps.tag.outputs.version }}
+      revision: ${{ steps.tag.outputs.revision }}
+      public: ${{ steps.tag.outputs.public }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+      - id: tag
+        name: Validate stable tag and main ancestry
+        run: |
+          {
+            bash ci/validate-tag.sh "$GITHUB_REF_NAME" "$GITHUB_SHA"
+            printf 'tag=%s\n' "$GITHUB_REF_NAME"
+            printf 'public=%s\n' "$(jq -er '.publicReleaseApproved | tostring' ci/publication-policy.json)"
+          } >> "$GITHUB_OUTPUT"
+          jq -r '.reason' ci/publication-policy.json
+          python3 ci/security_report.py policy
+
+  validate:
+    needs: prepare
+    uses: ./.github/workflows/validate.yml
+    with:
+      tag: ${{ needs.prepare.outputs.tag }}
+      version: ${{ needs.prepare.outputs.version }}
+      revision: ${{ needs.prepare.outputs.revision }}
+
+  publish:
+    needs: [prepare, validate]
+    if: ${{ needs.prepare.outputs.public == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    concurrency:
+      group: kw3-dockerhub-publication
+      cancel-in-progress: false
+    environment: dockerhub-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ needs.prepare.outputs.revision }}
+          fetch-depth: 0
+      - name: Recheck tag and main ancestry
+        run: bash ci/validate-tag.sh "$GITHUB_REF_NAME" "$GITHUB_SHA"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: validated-release-images
+          path: ${{ runner.temp }}/kw3-images
+      - name: Install OCI transport
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends skopeo
+      - name: Refresh security checks for the validated artifacts
+        run: |
+          bash ci/project-checks.sh audit "$RUNNER_TEMP/publication-npm-reports"
+          python3 ci/scan.py --verify-only --images "$RUNNER_TEMP/kw3-images" \
+            --reports "$RUNNER_TEMP/publication-image-reports"
+      - name: Publish verified OCI archives and create the release
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          KW3_RELEASE_REVISION: ${{ needs.prepare.outputs.revision }}
+        run: |
+          python3 ci/publish.py --images "$RUNNER_TEMP/kw3-images" \
+            --tag "$GITHUB_REF_NAME" --revision "$KW3_RELEASE_REVISION"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: publication-reports-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/publication-npm-reports
+            ${{ runner.temp }}/publication-image-reports
+          if-no-files-found: error

@@ -5,6 +5,7 @@ import { kw3Health } from './vite.health.ts'
 import { fileURLToPath, URL } from 'node:url'
 
 export default defineConfig(({ command }) => ({
+  build: { license: { fileName: 'THIRD-PARTY-NOTICES.md' } },
   plugins: [react(), tailwindcss(), kw3Health('explorer')],
   resolve: {
     alias: {

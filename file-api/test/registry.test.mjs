@@ -8,10 +8,10 @@ import { test } from "node:test";
 import { parseRegistry } from "../src/fileTypeConfig.ts";
 
 const env = {
-    DRAWIO_EDITOR_URL: "http://localhost:8000/services/drawio-adapter/",
+    DIAGRAM_EDITOR_URL: "http://localhost:8000/services/diagram-adapter/",
     SOURCE_EDITOR_URL: "http://localhost:8000/services/source-editor/",
     BLOCK_EDITOR_URL: "http://localhost:8000/services/block-editor/",
-    DRAWIO_EXPORT_URL: "http://drawio-export:3000",
+    DIAGRAM_EXPORT_URL: "http://diagram-export:3000",
 };
 const templates = new Set(["initial.drawio", "initial.cite", "initial.block", "initial.publication"]);
 const context = (extra = {}) => ({ source: "test", env: { ...env, ...extra }, templateExists: name => templates.has(name) });
@@ -26,9 +26,9 @@ test("the bundled registry defines the default types and publication options", (
     };
     assert.deepEqual(parse(defaultText), {
         unknown: { label: "Unknown", icon: "file", editor: null },
-        drawio: {
-            template: "initial.drawio", label: "Diagram", icon: "diagram-flow-horizontal", editor: env.DRAWIO_EDITOR_URL,
-            export: { providerUrl: env.DRAWIO_EXPORT_URL, formats: ["svg"], defaultFormat: "svg" },
+        diagram: {
+            template: "initial.drawio", label: "Diagram", icon: "diagram-flow-horizontal", editor: env.DIAGRAM_EDITOR_URL,
+            export: { providerUrl: env.DIAGRAM_EXPORT_URL, formats: ["svg"], defaultFormat: "svg" },
         },
         cite: { template: "initial.cite", label: "Source", icon: "book-open", editor: env.SOURCE_EDITOR_URL },
         block: { template: "initial.block",
@@ -81,8 +81,8 @@ for (const [name, change, message] of [
     ["collaborative type", { cite: { ...base.cite, collaborative: "yes" } }, /boolean/],
     ["invalid metadata", { publication: { ...base.publication, metadataFields: [{ key: "x", type: "json", label: "X" }] } }, /invalid field definition/],
     ["required without default", { publication: { ...base.publication, metadataFields: [{ key: "x", type: "string", label: "X", required: true }] } }, /needs a default/],
-    ["export default format", { drawio: { ...base.drawio, export: { ...base.drawio.export, defaultFormat: "png" } } }, /one of the formats/],
-    ["export property", { drawio: { ...base.drawio, export: { ...base.drawio.export, command: "rm" } } }, /unknown property/],
+    ["export default format", { diagram: { ...base.diagram, export: { ...base.diagram.export, defaultFormat: "png" } } }, /one of the formats/],
+    ["export property", { diagram: { ...base.diagram, export: { ...base.diagram.export, command: "rm" } } }, /unknown property/],
 ]) {
     test(`rejects ${name}`, () => {
         const registry = { ...base, ...change };
@@ -121,14 +121,14 @@ test("startup: complete override, additional editor, restart applies changes, fa
     const override = { ...base, markdown: {
         template: "initial.cite", label: "Markdown", icon: "file-code", editor: "${MARKDOWN_EDITOR_URL}",
     } };
-    delete override.drawio;
+    delete override.diagram;
     await writeFile(path, JSON.stringify(override));
     await chmod(path, 0o444);
     let result = startRegistry({ FILE_API_FILE_TYPES_PATH: path, MARKDOWN_EDITOR_URL: "https://md.example/editor/" });
     assert.equal(result.status, 0, result.stderr);
     const loaded = JSON.parse(result.stdout);
     assert.equal(loaded.types.markdown.editor, "https://md.example/editor/");
-    assert.equal(loaded.types.drawio, undefined, "an override replaces the default completely");
+    assert.equal(loaded.types.diagram, undefined, "an override replaces the default completely");
     assert.equal(loaded.removed, "Unknown", "unregistered stored types behave as unknown");
     assert.equal(loaded.registered, true);
     assert.doesNotMatch(result.stdout, /providerUrl|template|MARKDOWN_EDITOR_URL/);
@@ -136,7 +136,7 @@ test("startup: complete override, additional editor, restart applies changes, fa
     // Without the override the bundled default applies again (restart, no rebuild).
     result = startRegistry({ FILE_API_FILE_TYPES_PATH: "" });
     assert.equal(result.status, 0, result.stderr);
-    assert.ok(JSON.parse(result.stdout).types.drawio);
+    assert.ok(JSON.parse(result.stdout).types.diagram);
 
     for (const [file, content, message] of [
         [join(directory, "missing.json"), null, /Cannot read file type registry override .*missing\.json.*ENOENT/],

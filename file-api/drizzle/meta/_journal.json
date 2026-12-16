@@ -64,6 +64,13 @@
       "when": 1797333734991,
       "tag": "0008_users",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797336000000,
+      "tag": "0009_diagram_type",
+      "breakpoints": true
     }
   ]
 }

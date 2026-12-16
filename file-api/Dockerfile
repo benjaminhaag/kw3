@@ -31,6 +31,18 @@ RUN npm prune --omit=dev
 
 FROM node:26-alpine
 
+ARG KW3_VERSION=dev
+ARG KW3_REVISION
+ARG KW3_BUILT_AT
+
+LABEL org.opencontainers.image.title="kw3 File API" \
+      org.opencontainers.image.description="File storage, metadata, access control, and archive API for Knowledge Workspace 3" \
+      org.opencontainers.image.source="https://github.com/benjaminhaag/kw3" \
+      org.opencontainers.image.licenses="AGPL-3.0-only" \
+      org.opencontainers.image.version="${KW3_VERSION}" \
+      org.opencontainers.image.revision="${KW3_REVISION}" \
+      org.opencontainers.image.created="${KW3_BUILT_AT}"
+
 ENV NODE_ENV=production
 
 WORKDIR /app

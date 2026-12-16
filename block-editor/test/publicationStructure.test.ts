@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { BlockNoteEditor } from '@blocknote/core';
 import { Schema } from 'prosemirror-model';
 import type { Node } from 'prosemirror-model';
 import { EditorState } from 'prosemirror-state';
@@ -34,7 +35,7 @@ const schema = new Schema({
     },
 });
 
-type Spec = [string, string, Spec[]?] | [string, 'paragraph', string];
+type Spec = [id: string, type: string, children?: Spec[] | string];
 
 function container([id, type, children]: Spec): Node {
     const content = type === 'paragraph'
@@ -88,7 +89,8 @@ test('imports are leaves and only structural blocks are allowed', () => {
 });
 
 test('local edits cannot add invalid structure but may repair it', () => {
-    const plugin = publicationStructure().prosemirrorPlugins!.find(plugin => plugin.spec.filterTransaction)!;
+    const plugin = publicationStructure({ editor: BlockNoteEditor.create() })
+        .prosemirrorPlugins!.find(plugin => plugin.spec.filterTransaction)!;
     const state = EditorState.create({ schema, plugins: [plugin], doc: example });
     // Typing into an import container is impossible: try to nest an import.
     const invalid = doc(['b3', 'blockImport', [['x', 'blockImport']]]);

@@ -1,0 +1,27 @@
+services:
+  file-api:
+    image: kw3/file-api:${KW3_CI_ID:?required}
+    volumes:
+      - ./backup:/backup:ro
+  block-editor-backend:
+    image: kw3/block-editor-backend:${KW3_CI_ID:?required}
+  block-editor:
+    image: kw3/block-editor:${KW3_CI_ID:?required}
+  diagram-editor:
+    image: kw3/diagram-editor:${KW3_CI_ID:?required}
+  diagram-backend:
+    image: kw3/diagram-backend:${KW3_CI_ID:?required}
+  diagram-export:
+    image: kw3/diagram-export:${KW3_CI_ID:?required}
+  diagram-adapter:
+    image: kw3/diagram-adapter:${KW3_CI_ID:?required}
+  source-editor:
+    image: kw3/source-editor:${KW3_CI_ID:?required}
+  explorer:
+    image: kw3/explorer:${KW3_CI_ID:?required}
+  frontend:
+    image: kw3/frontend:${KW3_CI_ID:?required}
+  keycloak:
+    ports: !reset []
+  proxy:
+    ports: !reset []

@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App.tsx';
@@ -11,6 +11,16 @@ const router = createBrowserRouter([{ path: "*", element: <App /> }]);
 
 const root = createRoot(document.getElementById('root')!);
 
+function render(content: ReactNode) {
+    root.render(
+        <StrictMode>
+            <ThemeProvider>{content}</ThemeProvider>
+        </StrictMode>,
+    );
+}
+
+render(null);
+
 initAuth()
     .then(async (authenticated) => {
         if (!authenticated) {
@@ -19,18 +29,10 @@ initAuth()
 
         await initializeFileTypes();
 
-        root.render(
-            <StrictMode>
-                <ThemeProvider>
-                    <RouterProvider router={router} />
-                </ThemeProvider>
-            </StrictMode>,
-        );
+        render(<RouterProvider router={router} />);
     })
     .catch((error: unknown) => {
         console.error('Application initialization failed', error);
 
-        root.render(
-            <div>Application initialization failed.</div>,
-        );
+        render(<div>Application initialization failed.</div>);
     });

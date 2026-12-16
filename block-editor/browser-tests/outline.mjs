@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 // The editor outline in block and publication mode (test/outline-fixture.jsx):
 // a synchronized second editor for remote changes, a mocked File API and a
 // minimal host page that records and sends the overlay coordination messages.
-// Run: docker exec -i kw3-drawio-export-1 node --input-type=module < block-editor/browser-tests/outline.mjs
+// Run: docker exec -i kw3-diagram-export-1 node --input-type=module < block-editor/browser-tests/outline.mjs
 
 const origin = 'http://localhost:8000';
 const root = '00000000-0000-0000-0000-000000000000';
@@ -363,6 +363,39 @@ try {
     await page.getByRole('button', { name: 'Show outline' }).click();
     await page.getByRole('navigation', { name: 'Document outline' }).waitFor();
     console.log('ok: standalone editor without a host');
+
+    // BE-05: a nested block from the second session must survive undo/redo of
+    // the first session's block-type change and serialization in both sessions.
+    await page.goto(origin + '/test-host?mode=block');
+    await first.locator('.bn-editor').waitFor();
+    await run('first', `editor.replaceBlocks(editor.document, arg)`, [
+        { id: 'be05-parent', type: 'paragraph', content: 'Undo parent' },
+        { id: 'be05-child', type: 'bulletListItem', content: 'Nested child' },
+    ]);
+    await page.waitForTimeout(600);
+    await run('first', `editor.updateBlock('be05-parent', { type: 'bulletListItem' })`);
+    await run('second', `editor.transact(() => {
+        const child = editor.getBlock('be05-child');
+        editor.removeBlocks([child]);
+        editor.updateBlock('be05-parent', { children: [child] });
+    })`);
+    async function expectUndoParent(type, childText) {
+        const [local, remote] = await frame().evaluate(() => [
+            JSON.parse(window.firstSerialized()), JSON.parse(window.secondSerialized()),
+        ]);
+        assert.deepEqual(local, remote);
+        assert.equal(local[0].id, 'be05-parent');
+        assert.equal(local[0].type, type);
+        assert.equal(local[0].content[0].text, 'Undo parent');
+        assert.equal(local[0].children[0].id, 'be05-child');
+        assert.equal(local[0].children[0].content[0].text, childText);
+    }
+    await run('first', `editor.undo()`);
+    await expectUndoParent('paragraph', 'Nested child');
+    await run('second', `editor.updateBlock('be05-child', { content: 'Peer edit in nested child' })`);
+    await run('first', `editor.redo()`);
+    await expectUndoParent('bulletListItem', 'Peer edit in nested child');
+    console.log('ok: collaborative nested edits survive undo, redo and serialization');
 
     // ----- Publications -----
     await page.goto(origin + '/test-host?mode=publication');

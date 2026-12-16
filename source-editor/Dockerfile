@@ -36,6 +36,18 @@ RUN npm run build
 
 FROM nginx:alpine AS runtime
 
+ARG KW3_VERSION=dev
+ARG KW3_REVISION
+ARG KW3_BUILT_AT
+
+LABEL org.opencontainers.image.title="kw3 Source Editor" \
+      org.opencontainers.image.description="Editor for bibliographic sources in Knowledge Workspace 3" \
+      org.opencontainers.image.source="https://github.com/benjaminhaag/kw3" \
+      org.opencontainers.image.licenses="AGPL-3.0-only" \
+      org.opencontainers.image.version="${KW3_VERSION}" \
+      org.opencontainers.image.revision="${KW3_REVISION}" \
+      org.opencontainers.image.created="${KW3_BUILT_AT}"
+
 RUN apk add --no-cache jq
 
 COPY --from=build /app/dist /usr/share/nginx/html

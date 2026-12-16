@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    uses: ./.github/workflows/validate.yml
+
+  development-security:
+    uses: ./.github/workflows/development-security.yml
+
+  required:
+    name: CI required
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    needs: [validate, development-security]
+    if: always()
+    steps:
+      - env:
+          RESULT: ${{ needs.validate.result }}
+          FIXTURE_SECURITY: ${{ needs.development-security.result }}
+        run: test "$RESULT" = success && test "$FIXTURE_SECURITY" = success

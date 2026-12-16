@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { BlockNoteEditor } from '@blocknote/core';
 import { Schema } from 'prosemirror-model';
 import { EditorState } from 'prosemirror-state';
 import { ySyncPluginKey } from 'y-prosemirror';
@@ -18,7 +19,7 @@ const schema = new Schema({
 
 for (const isUndoRedoOperation of [false, true]) {
     test(`accepts synchronized nesting (undo/redo: ${isUndoRedoOperation}) and preserves children on editing`, () => {
-        const plugin = restrictNesting().prosemirrorPlugins![0];
+        const plugin = restrictNesting({ editor: BlockNoteEditor.create() }).prosemirrorPlugins![0];
         const child = schema.node('blockContainer', null, [
             schema.node('bulletListItem', null, schema.text('child')),
         ]);

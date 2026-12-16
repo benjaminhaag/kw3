@@ -1,7 +1,7 @@
 // Workspace sidebar: real frontend and Explorer behind the development proxy.
 // Simulated: authentication, the File API and every health endpoint (synthetic
 // services, including a custom editor that no code knows about).
-// Run: docker exec -i kw3-drawio-export-1 node --input-type=module < frontend/browser-tests/workspace.mjs
+// Run: docker exec -i kw3-diagram-export-1 node --input-type=module < frontend/browser-tests/workspace.mjs
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { connect, createServer } from 'node:net';
@@ -92,6 +92,19 @@ try {
     await page.route('**/custom/notes/', route => route.fulfill({ contentType: 'text/html', body: '<p>Notes editor</p>' }));
 
     await page.goto(origin + '/files');
+    const workspaceLogo = page.locator('header a img');
+    const favicon = page.locator('link[data-kw3-icon][type="image/svg+xml"]');
+    const verifyBranding = async suffix => {
+        await page.waitForFunction(expected => {
+            const logo = document.querySelector('header a img');
+            return logo?.complete && logo.naturalWidth > 0 && logo.src.endsWith(expected) &&
+                document.querySelector('link[data-kw3-icon][type="image/svg+xml"]').href.endsWith(expected);
+        }, `kw3-workspace${suffix}.svg`);
+        assert.deepEqual(await workspaceLogo.evaluate(logo => [logo.width, logo.height]), [32, 32]);
+        assert.equal(await page.title(), 'kw3 Workspace');
+        assert.ok((await page.request.get(new URL(await favicon.getAttribute('href'), page.url()).href)).ok());
+    };
+    await verifyBranding('-light');
     const explorer = page.frameLocator('iframe[title="File explorer"]');
     const draft = explorer.getByText('Draft', { exact: true });
     await draft.waitFor();
@@ -179,9 +192,24 @@ try {
     await draft.waitFor();
     await status.getByText(/^Checked /).waitFor();
     assert.equal(Number(await separator.getAttribute('aria-valuenow')), width + 16);
+    assert.equal(await sidebar.getByRole('link', { name: 'Deployed revision' }).getAttribute('href'),
+        'https://github.com/benjaminhaag/kw3/tree/4712e16a24e66689c4b0fa9f298d289fba80450b');
+    if (process.env.KW3_BRANDING_SCREENSHOTS) {
+        await page.screenshot({ path: '/tmp/kw3-workspace-light.png', animations: 'disabled' });
+    }
     await page.getByRole('button', { name: 'Change theme' }).click();
     await page.getByRole('menuitem', { name: 'Dark' }).click();
     assert.equal(await page.evaluate(() => document.documentElement.classList.contains('dark')), true);
+    await verifyBranding('');
+    if (process.env.KW3_BRANDING_SCREENSHOTS) {
+        await page.screenshot({ path: '/tmp/kw3-workspace-dark.png', animations: 'disabled' });
+    }
+    await page.getByRole('button', { name: 'Change theme' }).click();
+    await page.getByRole('menuitem', { name: 'System' }).click();
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await verifyBranding('');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await verifyBranding('-light');
     await row('frontend').getByText('Healthy').waitFor();
 
     // Only the main Explorer view: not in editors, not in the embedded Explorer.

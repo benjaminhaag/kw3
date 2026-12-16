@@ -32,9 +32,22 @@ CMD ["npm", "run", "dev"]
 FROM development AS build
 
 RUN npm run build
+RUN cp node_modules/@fontsource-variable/geist/LICENSE dist/GEIST-LICENSE.txt
 
 
 FROM nginx:alpine AS runtime
+
+ARG KW3_VERSION=dev
+ARG KW3_REVISION
+ARG KW3_BUILT_AT
+
+LABEL org.opencontainers.image.title="kw3 Explorer" \
+      org.opencontainers.image.description="File and directory browser for Knowledge Workspace 3" \
+      org.opencontainers.image.source="https://github.com/benjaminhaag/kw3" \
+      org.opencontainers.image.licenses="AGPL-3.0-only AND OFL-1.1" \
+      org.opencontainers.image.version="${KW3_VERSION}" \
+      org.opencontainers.image.revision="${KW3_REVISION}" \
+      org.opencontainers.image.created="${KW3_BUILT_AT}"
 
 RUN apk add --no-cache jq
 

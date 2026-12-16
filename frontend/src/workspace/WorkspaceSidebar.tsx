@@ -132,6 +132,10 @@ function WorkspaceContent() {
     useEffect(() => ensureServiceHealth(), []);
     const view = useMemo(() => snapshot ? workspaceView(snapshot) : null, [snapshot]);
     const finished = formatTime(view?.finishedAt ?? null);
+    const revision = view?.host?.revision;
+    const exactRevision = revision && /^[0-9a-f]{7,40}$/.test(revision);
+    const sourceUrl = 'https://github.com/benjaminhaag/kw3' +
+        (exactRevision ? `/tree/${revision}` : '');
 
     return (
         <>
@@ -142,12 +146,18 @@ function WorkspaceContent() {
                     </h3>
                     <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
                         <dt className="text-muted-foreground">System</dt>
-                        <dd>kw3</dd>
+                        <dd>kw3 Workspace</dd>
                         <dt className="text-muted-foreground">Release</dt>
                         <dd className={wrap}>
                             {!view ? (refreshing ? 'Loading…' : 'Unavailable') : versionText(view.host)}
                         </dd>
                         {view?.host && <BuildLines build={view.host} />}
+                        <dt className="text-muted-foreground">Source code</dt>
+                        <dd>
+                            <a href={sourceUrl} className="underline" target="_blank" rel="noreferrer">
+                                {exactRevision ? 'Deployed revision' : 'Project repository'}
+                            </a>
+                        </dd>
                         <dt className="text-muted-foreground">Address</dt>
                         <dd className={wrap}>{window.location.host || 'Unavailable'}</dd>
                     </dl>

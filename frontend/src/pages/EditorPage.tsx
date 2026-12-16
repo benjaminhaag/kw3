@@ -63,7 +63,7 @@ function EditorPageContent({ id }: { id: string | undefined }) {
                 key={id}
                 id={id}
                 url={fileType.editor}
-                guardChanges={['block', 'publication', 'drawio', 'cite'].includes(entry.type)}
+                guardChanges={['block', 'publication', 'diagram', 'cite'].includes(entry.type)}
             />
         </EntryContext.Provider>
     );

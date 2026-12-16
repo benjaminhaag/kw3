@@ -56,7 +56,7 @@ describe('publication outline', () => {
     };
     const titles = (blocks: Record<string, string>): PublicationTitles => ({
         block: id => ({ text: blocks[id] ?? '', fallback: id.startsWith('i') ? 'Source name' : 'Untitled section' }),
-        source: (importId, blockId) => sourceHeadingTexts(sources.s).get(blockId) ?? '',
+        source: (_importId, blockId) => sourceHeadingTexts(sources.s).get(blockId) ?? '',
         sourceFallback: 'Heading',
     });
 

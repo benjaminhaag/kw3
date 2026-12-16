@@ -140,15 +140,25 @@ try {
         await blockPeer.close();
     }
 
-    const drawio = await createFile("drawio");
-    const drawioPath = `**/api/files/files/${drawio}/content`;
-    const diagramSaves = await retryFirst(drawioPath, "PUT");
-    const frameReady = page.waitForEvent("framenavigated", frame => frame.url().includes("/services/drawio/?"));
-    await page.goto(`${BASE}/editor/${drawio}`);
+    const diagram = await createFile("diagram");
+    const diagramPath = `**/api/files/files/${diagram}/content`;
+    const diagramSaves = await retryFirst(diagramPath, "PUT");
+    const frameReady = page.waitForEvent("framenavigated", frame => frame.url().includes("/services/diagram-editor/?"));
+    await page.goto(`${BASE}/editor/${diagram}`);
     const frame = await frameReady;
     await frame.waitForFunction(() => window.kw3ActiveFile);
+    const adapter = frame.parentFrame();
+    const favicon = 'link[data-kw3-icon][type="image/svg+xml"]';
+    await frame.waitForFunction(selector => document.querySelector(selector).href.endsWith('-light.svg'), favicon);
+    await adapter.waitForFunction(selector => document.querySelector(selector).href.endsWith('-light.svg'), favicon);
+    await frame.evaluate(() => { window.brandingTestFile = window.kw3ActiveFile; });
+    await page.getByRole('button', { name: 'Change theme' }).click();
+    await page.getByRole('menuitem', { name: 'Dark' }).click();
+    await frame.waitForFunction(selector => document.querySelector(selector).href.endsWith('kw3-diagram-editor.svg'), favicon);
+    await adapter.waitForFunction(selector => document.querySelector(selector).href.endsWith('kw3-diagram-editor.svg'), favicon);
+    assert.ok(await frame.evaluate(() => window.brandingTestFile === window.kw3ActiveFile));
     const diagramSaved = page.waitForResponse(response =>
-        response.url().endsWith(`/files/${drawio}/content`) && response.request().method() === "PUT" && response.ok());
+        response.url().endsWith(`/files/${diagram}/content`) && response.request().method() === "PUT" && response.ok());
     await frame.evaluate(() => {
         const file = window.kw3ActiveFile;
         const graph = file.ui.editor.graph;
@@ -169,11 +179,18 @@ try {
             Graph.decompress(diagram.textContent.trim()).includes("Edit during lock"));
     }, diagramXml));
     assert.ok(diagramSaves() >= 2);
-    console.log("browser: draw.io retained its diagram and saved after 423");
+    for (const theme of ['light', 'dark']) {
+        const exported = await fetch('http://localhost:3000/export/svg?theme=' + theme, {
+            method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: diagramXml,
+        });
+        assert.equal(exported.status, 200);
+        assert.match(await exported.text(), /<svg[\s\S]*Edit during lock/);
+    }
+    console.log("browser: Diagram Editor retained its diagram and saved after 423");
     const diagramPeer = await page.context().newPage();
     try {
-        const peerReady = diagramPeer.waitForEvent("framenavigated", frame => frame.url().includes("/services/drawio/?"));
-        await diagramPeer.goto(`${BASE}/editor/${drawio}`);
+        const peerReady = diagramPeer.waitForEvent("framenavigated", frame => frame.url().includes("/services/diagram-editor/?"));
+        await diagramPeer.goto(`${BASE}/editor/${diagram}`);
         const peerFrame = await peerReady;
         await peerFrame.waitForFunction(() => window.kw3ActiveFile);
         await peerFrame.evaluate(() => {
@@ -184,7 +201,7 @@ try {
             const graph = window.kw3ActiveFile.ui.editor.graph;
             return Object.values(graph.getModel().cells).some(cell => cell.value === "Edit from peer");
         }, undefined, { timeout: 15_000 });
-        console.log("browser: two draw.io clients synchronized edits");
+        console.log("browser: two Diagram Editor clients synchronized edits");
     } finally {
         await diagramPeer.close();
     }

@@ -1,14 +1,29 @@
 # Knowledge Workspace 3
 
-[Backup and restore](backup/README.md) · [Metadata API and storage](file-api/METADATA.md) · [File type registry](#file-type-registry) · [Build information](#build-information) · [Service health](#service-health)
+[Backup and restore](backup/README.md) · [Metadata API and storage](file-api/METADATA.md) · [File type registry](#file-type-registry) · [Build information](#build-information) · [Service health](#service-health) · [CI and releases](ci/README.md)
 
 This version is built on top of nodejs 26 (current LTS as of Dec 2026)
 
+The original kw3 code is licensed under the GNU Affero General Public License
+v3.0 only ([AGPL-3.0-only](LICENSE)). See [third-party licenses and corresponding
+source](ci/LICENSING.md) for bundled components and public release requirements.
+
+The workspace and **kw3 Diagram Editor** use the supplied open-book assets
+from [kw3-branding](kw3-branding/). The diagram editor opens existing
+`.drawio` files and is based on the draw.io source code. Workspace information
+provides a source link for the running release. The editor's Help menu
+provides upstream attribution and licensing information. [Branding and builds](ci/README.md#branding-and-upstream-updates)
+
 ## Start
 
+```sh
+docker compose -f docker-compose.base.yml -f docker-compose.full.yml -f docker-compose.dev.yml up -d --build
 ```
-docker compose up -d
-```
+
+Use a local `.env` based on `env.example`. The development stack includes a
+local reverse proxy and Keycloak realm. The ten [release images](ci/README.md#production-inventory-and-docker-hub)
+are defined in the base Compose file. Production reverse proxy and identity
+provider provisioning are part of WP13.
 
 ## Entry types and deployment
 
@@ -20,7 +35,7 @@ Create an entry with `POST /api/files/files`, for example
 {"parentId":"00000000-0000-0000-0000-000000000000","name":"Architecture.v2","type":"block"}
 ```
 
-Use `block`, `publication`, `cite`, `drawio` or `directory`. The registry selects
+Use `block`, `publication`, `cite`, `diagram` or `directory`. The registry selects
 the template internally. The API rejects the previous `template` selector,
 the generic `file` value and separate `fileType` fields. A successful create
 returns HTTP 201 and a Location header. Rename and move accept only the
@@ -42,12 +57,35 @@ registry IDs. See [Explorer selection and navigation](#explorer-selection-and-na
    their full names as `unknown` and remain readable and copyable without an editor
    or creation template. If a name would be blank or conflict, resolve the reported
    UUIDs with the old release and retry. No automatic rename occurs.
-3. Deploy the collaboration backend, Block Editor, Source Editor, draw.io adapter,
+3. Deploy the collaboration backend, Block Editor, Source Editor, Diagram adapter,
    Explorer and frontend together. Reload open clients before reopening access.
    Earlier clients may append suffixes or select the wrong editor.
 4. Replace the backup scripts and make a [new full backup](backup/README.md)
    for each scope before enabling incremental jobs. An older archive cannot
    roll back this upgrade. Restore both offline copies with the old release if needed.
+
+### Upgrade to the `diagram` type id
+
+Diagrams previously used the type id `drawio`. Their names, content, the
+`initial.drawio` template and the `.drawio` file format are unchanged.
+
+1. Stop access, finish pending saves, close editor sessions and pause backup
+   jobs. Take a consistent offline copy of PostgreSQL and the file storage
+   volume together for rollback. Keep the matching old images.
+2. If `FILE_API_FILE_TYPES_PATH` names an administrator registry, rename its
+   `drawio` key to `diagram` before starting the new File API. Existing
+   diagrams are otherwise unavailable as an unregistered type.
+3. Start the new File API first. Its Drizzle startup applies
+   `0009_diagram_type` transactionally. If a diagram shares its parent and name
+   with an existing entry of type `diagram`, the migration reports the UUIDs
+   and changes nothing. Resolve them with the old release and retry.
+4. Deploy the frontend and the Diagram adapter together with the File API and
+   reload open clients. Earlier clients do not recognize the new type id.
+5. Make a [new full backup](backup/README.md) for each scope before enabling
+   incremental jobs. The migration invalidates the previous backup lineage.
+   Full archives from before the upgrade remain restorable: the File API
+   maps their `drawio` entries to `diagram`. An older delta archive cannot be
+   applied. To roll back, restore both offline copies with the old release.
 
 ## File type registry
 
@@ -94,18 +132,18 @@ are published by `GET /file-types` (without templates or export providers).
         "editor": "${NOTES_EDITOR_URL}",
         "collaborative": false
     },
-    "drawio": {
+    "diagram": {
         "template": "initial.drawio",
         "label": "Diagram",
         "icon": "diagram-flow-horizontal",
-        "editor": "https://kw3.example/services/drawio-adapter/",
-        "export": { "providerUrl": "${DRAWIO_EXPORT_URL}", "formats": ["svg"], "defaultFormat": "svg" }
+        "editor": "https://kw3.example/services/diagram-adapter/",
+        "export": { "providerUrl": "${DIAGRAM_EXPORT_URL}", "formats": ["svg"], "defaultFormat": "svg" }
     }
 }
 ```
 
-The bundled file references `DRAWIO_EDITOR_URL`, `SOURCE_EDITOR_URL`,
-`BLOCK_EDITOR_URL` and `DRAWIO_EXPORT_URL`. An editor registered for a new
+The bundled file references `DIAGRAM_EDITOR_URL`, `SOURCE_EDITOR_URL`,
+`BLOCK_EDITOR_URL` and `DIAGRAM_EXPORT_URL`. An editor registered for a new
 type must implement the editor protocol of the existing editors.
 
 **Compatibility is the administrator's responsibility.** The File API does not
@@ -122,19 +160,21 @@ API replica. Run the registry tests with
 
 ## Build information
 
-`VERSION` holds the common kw3 release version. Every kw3 service image
-(including draw.io) embeds
+`VERSION` supplies the version for local builds. Stable Git tags supply the
+release version in [GitHub Actions](ci/README.md). Application images
+(including the Diagram Editor) embed
 `/kw3/build-info.json` with `service`, `version`, `revision` and `builtAt`
 from the build arguments `KW3_VERSION`, `KW3_REVISION` (a git commit hash) and
 `KW3_BUILT_AT` (UTC, `YYYY-MM-DDTHH:MM:SSZ`). Upstream versions stay separate
-(`upstream`, e.g. draw.io). Without arguments the values are
+(`upstream`, e.g. the Diagram Editor's draw.io source tag). Without arguments the values are
 `dev`, `null` and `null`; invalid values fail the build. The runtime
-environment cannot override them. For a release, build all images at once so
-they share the same values:
+environment cannot override them. Production Dockerfiles use the same build
+arguments in their OCI labels. To build production images locally with common
+development metadata:
 
 ```sh
 KW3_VERSION=$(cat VERSION) KW3_REVISION=$(git rev-parse HEAD) \
-KW3_BUILT_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ) docker compose build
+KW3_BUILT_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ) docker compose -f docker-compose.base.yml build
 ```
 
 Windows CMD:
@@ -143,19 +183,20 @@ Windows CMD:
 set /p KW3_VERSION=<VERSION
 for /f %i in ('git rev-parse HEAD') do set KW3_REVISION=%i
 for /f %i in ('powershell -NoProfile -Command "(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')"') do set KW3_BUILT_AT=%i
-docker compose build
+docker compose -f docker-compose.base.yml build
 ```
 
-(Use `%%i` inside a `.bat` file.) A CI pipeline passes the same three
-variables. Only the small `build-info` stage changes with them, so other
-layers stay cached.
+(Use `%%i` inside a `.bat` file.) The base file uses the documented
+Docker Hub repositories with `${KW3_IMAGE_TAG:-local}`. The development
+overlay adds digest-pinned upstream Nginx and Keycloak with read-only
+configuration mounts.
 
 ## Service health
 
 Every service answers `GET /health` with `{"status":"healthy"}` (HTTP 200)
 or `{"status":"unhealthy"}` (HTTP 503). It is public, uncached and never
 contains details. The File API checks the database and the storage directory;
-the draw.io exporter checks its browser; the other services report that they
+the Diagram exporter checks its browser; the other services report that they
 serve requests.
 
 `GET /health/details` describes a service:
@@ -186,13 +227,13 @@ credentials and without following redirects.
 | --- | --- | --- |
 | File API | token (existing OIDC) | database, storage, oidc (JWKS); optional block-editor-backend, `export:<types>` per exporter in the registry |
 | Collaboration backend | token | oidc, file-api |
-| draw.io realtime backend | token | oidc |
-| draw.io exporter | internal only (no proxy route) | browser |
-| Frontend, Explorer, editors, draw.io | public, static | none |
+| Diagram backend | token | oidc |
+| Diagram exporter | internal only (no proxy route) | browser |
+| Frontend, Explorer, editors, Diagram Editor | public, static | none |
 
 Static services report `checkedAt: null` and declare `relatedServices` derived
 from their runtime configuration: the Block Editor its collaboration backend,
-the draw.io adapter draw.io, and draw.io its realtime backend. A
+the Diagram adapter the Diagram Editor, and the Diagram Editor its backend. A
 `healthUrl` may be relative to the declaring details URL. The reverse proxy
 and Keycloak are not part of kw3 and have no health contract;
 `/health/details` on the host origin is the frontend's.
@@ -214,7 +255,7 @@ the [workspace sidebar](#workspace-sidebar) shows the results.
 under the File API or under a prefix in `FRONTEND_HEALTH_TOKEN_URL_PREFIXES`
 (runtime config `HEALTH_TOKEN_URL_PREFIXES`), a JSON array of absolute URLs
 or paths on the host origin. The default trusts the bundled backends behind
-the proxy, `["${PROXY_BLOCK_EDITOR_WS_PATH}/","${PROXY_DRAWIO_API_PATH}/"]`.
+the proxy, `["${PROXY_BLOCK_EDITOR_WS_PATH}/","${PROXY_DIAGRAM_BACKEND_PATH}/"]`.
 URLs are normalized first; the origin must match exactly and the path must
 lie at or below the prefix on a segment boundary (`/api/files/` does not cover
 `/api/filesystem/`). Encoded slashes, credentials and fragments are rejected.
@@ -229,8 +270,8 @@ Check the endpoints with
 ```sh
 docker exec kw3-file-api-1 node --test test/health.test.mjs
 docker exec kw3-frontend-1 node --test
-docker exec -i kw3-drawio-export-1 node --input-type=module < frontend/browser-tests/health.mjs
-docker exec -i kw3-drawio-export-1 node --input-type=module < frontend/browser-tests/workspace.mjs
+docker exec -i kw3-diagram-export-1 node --input-type=module < frontend/browser-tests/health.mjs
+docker exec -i kw3-diagram-export-1 node --input-type=module < frontend/browser-tests/workspace.mjs
 ```
 
 ## Metadata upgrade
@@ -364,13 +405,13 @@ With the development stack running, pass one script at a time to Chromium.
 For example, from the project root on a shell with input redirection
 
 ```sh
-docker exec -i kw3-drawio-export-1 node --input-type=module < explorer/browser-tests/types.mjs
-docker exec -i kw3-drawio-export-1 node --input-type=module < frontend/browser-tests/selection.mjs
-docker exec -i kw3-drawio-export-1 node --input-type=module < frontend/browser-tests/properties.mjs
-docker exec -i kw3-drawio-export-1 node --input-type=module < block-editor/browser-tests/pickers.mjs
-docker exec -i kw3-drawio-export-1 node --input-type=module < block-editor/browser-tests/citation.mjs
-docker exec -i kw3-drawio-export-1 node --input-type=module < block-editor/browser-tests/publication.mjs
-docker exec -i kw3-drawio-export-1 node --input-type=module < frontend/browser-tests/health.mjs
+docker exec -i kw3-diagram-export-1 node --input-type=module < explorer/browser-tests/types.mjs
+docker exec -i kw3-diagram-export-1 node --input-type=module < frontend/browser-tests/selection.mjs
+docker exec -i kw3-diagram-export-1 node --input-type=module < frontend/browser-tests/properties.mjs
+docker exec -i kw3-diagram-export-1 node --input-type=module < block-editor/browser-tests/pickers.mjs
+docker exec -i kw3-diagram-export-1 node --input-type=module < block-editor/browser-tests/citation.mjs
+docker exec -i kw3-diagram-export-1 node --input-type=module < block-editor/browser-tests/publication.mjs
+docker exec -i kw3-diagram-export-1 node --input-type=module < frontend/browser-tests/health.mjs
 ```
 
 These use real frames and simulated API responses. The frontend test also
@@ -460,7 +501,7 @@ the properties sidebar).
   text and colour and its version; expanding a row shows its build, the time
   it reported, why it was found (e.g. `Editor for notes`) and its dependencies.
   Related services appear once, below the first service that declares them.
-  Internal services such as the draw.io exporter appear only as dependencies
+  Internal services such as the Diagram exporter appear only as dependencies
   of the services that report them. Nothing is hardcoded: a new editor or
   backend appears when the registry or a service declares it.
 - **External:** the identity provider, checked through its OpenID discovery
@@ -541,7 +582,7 @@ declared sidebar, and the editor ignores layouts after it declared none.
 Closing never answers, so there are no loops. Focus moves into an overlay;
 when the editor closes it, focus returns to its rail; when the host closes it
 by opening its own, focus stays in the host's overlay. Editors without a
-sidebar (Source Editor, draw.io) send nothing and get nothing. Without a host
+sidebar (Source Editor, Diagram Editor) send nothing and get nothing. Without a host
 (the editor opened directly) the outline is docked or a rail by preference.
 
 ## Source files and citations

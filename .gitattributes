@@ -1,2 +1,5 @@
 * text=auto
 *.patch text eol=lf
+/diagram-editor/patches/0002-independent-branding.patch whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+/ci/*.sh text eol=lf
+/LICENSE text eol=lf

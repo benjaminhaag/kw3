@@ -72,7 +72,7 @@ const mathBlock = createBlockSpec(
 
 const citation = createInlineContentSpec(
     {
-        type: 'citation',
+        type: 'citation' as const,
         propSchema: { fileId: { default: '' } },
         content: 'none',
     },
@@ -87,7 +87,7 @@ const citation = createInlineContentSpec(
 
 const inlineMath = createInlineContentSpec(
     {
-        type: 'inlineMath',
+        type: 'inlineMath' as const,
         propSchema: {},
         content: 'plain',
     },

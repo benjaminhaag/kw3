@@ -17,6 +17,8 @@ import { isUniqueViolation } from "./db/errors.ts";
 import { publishStagedContent } from "./storage.ts";
 import { acquireLock, assertWritable, coordinated, releaseLock } from "./writeLocks.ts";
 
+const LEGACY_DIAGRAM_TYPE = "drawio";
+
 type Metadata = {
     id: string;
     parentId: string | null;
@@ -106,6 +108,8 @@ export async function restoreZip(
         const incoming = new Map<string, StagedEntry>();
         const tombstones = new Map<string, Tombstone>();
         for await (const value of entryObjects(memberList.stagedPath, signal)) {
+            // Archives written before migration 0009 use the former diagram type id.
+            if (value && value.type === LEGACY_DIAGRAM_TYPE) value.type = "diagram";
             if (from?.revision === to.revision || incoming.size + journal.length >= MAX_ARCHIVE_ENTRIES ||
                 Object.keys(value).some(key => !["id", "parentId", "name", "modifiedDate", "type",
                     "contentPath", "size", "sha256", "title", "description", "tags", "metadata"].includes(key))) throw invalid();

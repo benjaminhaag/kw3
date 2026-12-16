@@ -648,7 +648,7 @@
       }
     }, {
       "id" : "2e81fafc-41b1-4b16-9114-a411afbccf1c",
-      "name" : "kw3-drawio-backend",
+      "name" : "kw3-diagram-backend",
       "protocol" : "openid-connect",
       "protocolMapper" : "oidc-audience-mapper",
       "consentRequired" : false,
@@ -657,7 +657,7 @@
         "lightweight.claim" : "false",
         "access.token.claim" : "true",
         "introspection.token.claim" : "true",
-        "included.custom.audience" : "kw3-drawio-backend"
+        "included.custom.audience" : "kw3-diagram-backend"
       }
     }, {
       "id" : "a306d471-581e-4564-9f52-8944f49145d7",

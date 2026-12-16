@@ -133,5 +133,5 @@ test('editors in the wrong mode cannot join a room', () => {
 test('authentication messages default to block mode for older clients', () => {
     assert.equal(parseAuthenticationMessage(JSON.stringify({ accessToken: 't', generation: null })).documentType, 'block');
     assert.equal(parseAuthenticationMessage(JSON.stringify({ accessToken: 't', generation: null, documentType: 'publication' })).documentType, 'publication');
-    assert.throws(() => parseAuthenticationMessage(JSON.stringify({ accessToken: 't', generation: null, documentType: 'drawio' })));
+    assert.throws(() => parseAuthenticationMessage(JSON.stringify({ accessToken: 't', generation: null, documentType: 'diagram' })));
 });

@@ -23,9 +23,9 @@ upstream block_editor_upstream {
     server block-editor:${BLOCK_EDITOR_PORT} resolve;
 }
 
-upstream drawio_adapter_upstream {
-    zone drawio_adapter_upstream 64k;
-    server drawio-adapter:${DRAWIO_ADAPTER_PORT} resolve;
+upstream diagram_adapter_upstream {
+    zone diagram_adapter_upstream 64k;
+    server diagram-adapter:${DIAGRAM_ADAPTER_PORT} resolve;
 }
 
 upstream source_editor_upstream {
@@ -33,9 +33,9 @@ upstream source_editor_upstream {
     server source-editor:${SOURCE_EDITOR_PORT} resolve;
 }
 
-upstream drawio_upstream {
-    zone drawio_upstream 64k;
-    server drawio:80 resolve;
+upstream diagram_editor_upstream {
+    zone diagram_editor_upstream 64k;
+    server diagram-editor:80 resolve;
 }
 
 # Backend upstreams
@@ -45,9 +45,9 @@ upstream file_api_upstream {
     server file-api:3000 resolve;
 }
 
-upstream drawio_backend_upstream {
-    zone drawio_backend_upstream 64k;
-    server drawio-backend:3000 resolve;
+upstream diagram_backend_upstream {
+    zone diagram_backend_upstream 64k;
+    server diagram-backend:3000 resolve;
 }
 
 upstream block_editor_backend_upstream {
@@ -84,24 +84,24 @@ server {
         return 200 "ok\n";
     }
 
-    # Draw.io
+    # Diagram Editor
 
-    location = ${DRAWIO_PATH} {
-        return 308 ${DRAWIO_PATH}/$is_args$args;
+    location = ${DIAGRAM_EDITOR_PATH} {
+        return 308 ${DIAGRAM_EDITOR_PATH}/$is_args$args;
     }
 
-    location ${DRAWIO_PATH}/ {
-        proxy_pass http://drawio_upstream/;
+    location ${DIAGRAM_EDITOR_PATH}/ {
+        proxy_pass http://diagram_editor_upstream/;
     }
 
-    # Draw.io adapter
+    # Diagram adapter
 
-    location = ${DRAWIO_ADAPTER_PATH} {
-        return 308 ${DRAWIO_ADAPTER_PATH}/$is_args$args;
+    location = ${DIAGRAM_ADAPTER_PATH} {
+        return 308 ${DIAGRAM_ADAPTER_PATH}/$is_args$args;
     }
 
-    location ${DRAWIO_ADAPTER_PATH}/ {
-        proxy_pass http://drawio_adapter_upstream${DRAWIO_ADAPTER_PROXY_SUFFIX};
+    location ${DIAGRAM_ADAPTER_PATH}/ {
+        proxy_pass http://diagram_adapter_upstream${DIAGRAM_ADAPTER_PROXY_SUFFIX};
     }
 
     # Source Editor
@@ -114,14 +114,14 @@ server {
         proxy_pass http://source_editor_upstream${SOURCE_EDITOR_PROXY_SUFFIX};
     }
 
-    # Draw.io backend
+    # Diagram backend
 
-    location = ${DRAWIO_API_PATH} {
-        return 308 ${DRAWIO_API_PATH}/$is_args$args;
+    location = ${DIAGRAM_BACKEND_PATH} {
+        return 308 ${DIAGRAM_BACKEND_PATH}/$is_args$args;
     }
 
-    location ${DRAWIO_API_PATH}/ {
-        proxy_pass http://drawio_backend_upstream/;
+    location ${DIAGRAM_BACKEND_PATH}/ {
+        proxy_pass http://diagram_backend_upstream/;
     }
 
     # File API

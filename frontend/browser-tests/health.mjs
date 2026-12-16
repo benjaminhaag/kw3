@@ -1,7 +1,7 @@
 // Health discovery against the real development stack behind the proxy.
 // Replaced: authentication (a fake token, which every backend rejects) and the
 // authenticated /file-types response (the real editor URLs). Everything else is real.
-// Run: docker exec -i kw3-drawio-export-1 node --input-type=module < frontend/browser-tests/health.mjs
+// Run: docker exec -i kw3-diagram-export-1 node --input-type=module < frontend/browser-tests/health.mjs
 import assert from 'node:assert/strict';
 import { connect, createServer } from 'node:net';
 import { once } from 'node:events';
@@ -27,7 +27,7 @@ try {
     }));
     await page.route('**/api/files/file-types', route => route.fulfill({ json: {
         unknown: { label: 'Unknown', icon: 'file', editor: null, exportFormats: [], defaultExportFormat: '' },
-        drawio: { label: 'Diagram', icon: 'file', editor: `${origin}/services/drawio-adapter/`, exportFormats: ['svg'], defaultExportFormat: 'svg' },
+        diagram: { label: 'Diagram', icon: 'file', editor: `${origin}/services/diagram-adapter/`, exportFormats: ['svg'], defaultExportFormat: 'svg' },
         cite: { label: 'Source', icon: 'file', editor: `${origin}/services/source-editor/`, exportFormats: [], defaultExportFormat: '' },
         block: { label: 'Block', icon: 'file', editor: `${origin}/services/block-editor/`, exportFormats: [], defaultExportFormat: '' },
         publication: { label: 'Publication', icon: 'file', editor: `${origin}/services/block-editor/`, exportFormats: [], defaultExportFormat: '' },
@@ -42,6 +42,8 @@ try {
 
     const snapshot = await page.evaluate(async () => {
         const health = await import('/src/health/serviceHealth.ts');
+        // Wait for startup discovery so it cannot enqueue both test calls together.
+        await health.refreshServiceHealth();
         const [first, second] = await Promise.all([health.refreshServiceHealth(), health.refreshServiceHealth()]);
         return { first: first.generation, ...second };
     });
@@ -60,15 +62,15 @@ try {
     assert.match(summary['/services/explorer/health/details'], /^explorer anonymous details healthy/);
     assert.match(summary['/services/source-editor/health/details'], /^source-editor anonymous details healthy/);
     assert.match(summary['/services/block-editor/health/details'], /^block-editor anonymous details healthy/);
-    assert.match(summary['/services/drawio-adapter/health/details'], /^drawio-adapter anonymous details healthy/);
+    assert.match(summary['/services/diagram-adapter/health/details'], /^diagram-adapter anonymous details healthy/);
     // Trusted endpoints got the (fake) token, rejected it, and fell back to the public /health.
     for (const path of ['/api/files/health/details', '/ws/blocks/health/details']) {
         assert.match(summary[path], /trusted authentication-failed minimal=healthy/, path);
     }
-    assert.ok(summary['/services/drawio/health/details'], 'related service of drawio-adapter discovered');
+    assert.ok(summary['/services/diagram-editor/health/details'], 'related service of diagram-adapter discovered');
     for (const url of tokenRequests) {
         const path = new URL(url).pathname;
-        assert.ok(new URL(url).origin === origin && /^\/(api\/files|ws\/blocks|api\/drawio)\//.test(path), `token sent to ${url}`);
+        assert.ok(new URL(url).origin === origin && /^\/(api\/files|ws\/blocks|api\/diagram-backend)\//.test(path), `token sent to ${url}`);
     }
     assert.ok(tokenRequests.length >= 2);
     console.log('health discovery against the development stack passed');

@@ -101,7 +101,7 @@ try {
             return route.fulfill({ json: {
                 block: { label: 'Block', icon: 'file-text', exportFormats: [] },
                 publication: { label: 'Publication', icon: 'library', exportFormats: [] },
-                drawio: { label: 'Diagram', icon: 'diagram-flow-horizontal', exportFormats: ['svg'] },
+                diagram: { label: 'Diagram', icon: 'diagram-flow-horizontal', exportFormats: ['svg'] },
                 cite: { label: 'Source', icon: 'book-open', exportFormats: [] },
             } });
         }
@@ -111,7 +111,7 @@ try {
                 { id: folder, name: 'Chapters', type: 'directory', parentId: root },
                 files[details].entry,
                 { id: nestedPublication, name: 'Nested', type: 'publication', parentId: root },
-                { id: diagram, name: 'Figure', type: 'drawio', parentId: root },
+                { id: diagram, name: 'Figure', type: 'diagram', parentId: root },
             ] });
         }
         if (path.endsWith(folder + '/children')) {
@@ -124,7 +124,7 @@ try {
             return route.fulfill({ contentType: 'image/svg+xml',
                 body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="red"/></svg>' });
         }
-        if (id === diagram) return route.fulfill({ json: { id: diagram, name: 'Figure', type: 'drawio', parentId: root } });
+        if (id === diagram) return route.fulfill({ json: { id: diagram, name: 'Figure', type: 'diagram', parentId: root } });
         if (id === cite) return route.fulfill({ json: { id: cite, name: 'Knuth1984', type: 'cite', parentId: root } });
         if (id === nestedPublication) {
             return route.fulfill({ json: { id, name: 'Nested', type: 'publication', parentId: root, etag: 'n' } });

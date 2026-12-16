@@ -1,0 +1,52 @@
+name: Daily security
+
+on:
+  schedule:
+    - cron: '21 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  development-security:
+    uses: ./.github/workflows/development-security.yml
+    with:
+      ref: main
+
+  dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: main
+          persist-credentials: false
+      - run: bash ci/project-checks.sh audit "$RUNNER_TEMP/npm-reports"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: dependency-reports-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/npm-reports
+          if-no-files-found: error
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Install OCI transport
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends skopeo
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/scan.py --published --reports "$RUNNER_TEMP/image-reports"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: image-reports-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/image-reports
+          if-no-files-found: error

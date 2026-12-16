@@ -19,6 +19,7 @@ FROM node:26-alpine AS development
 WORKDIR /app
 
 COPY package.json package-lock.json ./
+COPY scripts/patch-yjs.mjs ./scripts/patch-yjs.mjs
 
 RUN npm ci
 
@@ -32,9 +33,23 @@ CMD ["npm", "run", "dev"]
 FROM development AS build
 
 RUN npm run build
+RUN cp node_modules/@fontsource-variable/geist/LICENSE dist/GEIST-LICENSE.txt \
+    && cp node_modules/katex/LICENSE dist/KATEX-LICENSE.txt
 
 
 FROM nginx:alpine AS runtime
+
+ARG KW3_VERSION=dev
+ARG KW3_REVISION
+ARG KW3_BUILT_AT
+
+LABEL org.opencontainers.image.title="kw3 Block Editor" \
+      org.opencontainers.image.description="Editor for collaborative block documents and publications" \
+      org.opencontainers.image.source="https://github.com/benjaminhaag/kw3" \
+      org.opencontainers.image.licenses="AGPL-3.0-only AND MPL-2.0 AND OFL-1.1" \
+      org.opencontainers.image.version="${KW3_VERSION}" \
+      org.opencontainers.image.revision="${KW3_REVISION}" \
+      org.opencontainers.image.created="${KW3_BUILT_AT}"
 
 RUN apk add --no-cache jq
 

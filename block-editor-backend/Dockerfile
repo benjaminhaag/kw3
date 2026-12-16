@@ -19,6 +19,7 @@ FROM node:26-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
+COPY scripts/patch-yjs.mjs ./scripts/patch-yjs.mjs
 
 RUN npm ci
 
@@ -30,6 +31,18 @@ RUN npm prune --omit=dev
 
 
 FROM node:26-alpine
+
+ARG KW3_VERSION=dev
+ARG KW3_REVISION
+ARG KW3_BUILT_AT
+
+LABEL org.opencontainers.image.title="kw3 Block Editor Backend" \
+      org.opencontainers.image.description="Collaboration server for block documents and publications" \
+      org.opencontainers.image.source="https://github.com/benjaminhaag/kw3" \
+      org.opencontainers.image.licenses="AGPL-3.0-only AND MPL-2.0" \
+      org.opencontainers.image.version="${KW3_VERSION}" \
+      org.opencontainers.image.revision="${KW3_REVISION}" \
+      org.opencontainers.image.created="${KW3_BUILT_AT}"
 
 ENV NODE_ENV=production
 

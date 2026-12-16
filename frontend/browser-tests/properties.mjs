@@ -1,6 +1,6 @@
 // Properties Sidebar with the development proxy, the real frontend and the real
 // Explorer iframe. Authentication, the File API and the editor are simulated.
-// docker exec -i kw3-drawio-export-1 node --input-type=module < frontend/browser-tests/properties.mjs
+// docker exec -i kw3-diagram-export-1 node --input-type=module < frontend/browser-tests/properties.mjs
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { connect, createServer } from 'node:net';
@@ -104,14 +104,15 @@ try {
     }));
     await context.route('**/fake-editor*', route => route.fulfill({ contentType: 'text/html', body: `<p>Editor</p><script>
         const host = new URLSearchParams(location.search).get('hostOrigin');
-        parent.postMessage({ event: 'ready' }, host);
         addEventListener('message', ({ data }) => {
             (top.editorActions ??= []).push(data.action);
+            if (data.action === 'init') document.documentElement.dataset.editorInitialized = data.id;
             if (data.action === 'prepareLeave') {
                 parent.postMessage({ event: 'leaveStatus', requestId: data.requestId,
                     status: top.editorLeaveStatus ?? 'dirty' }, host);
             }
         });
+        parent.postMessage({ event: 'ready' }, host);
     </script>` }));
     await context.route('**/api/files/**', async route => {
         const request = route.request();
@@ -200,6 +201,8 @@ try {
 
     const sidebar = page.getByRole('complementary', { name: 'Properties' });
     const explorer = page.frameLocator('iframe[title="File explorer"]');
+    const editorReady = id => page.frameLocator('iframe[title="Document editor"]')
+        .locator(`html[data-editor-initialized="${id}"]`).waitFor();
     // Rows are named by their icon label and the entry name.
     const row = name => explorer.locator('button[aria-pressed]').filter({
         has: explorer.getByText(name, { exact: true }),
@@ -274,6 +277,7 @@ try {
     await row('Notes').press('Enter');
     await page.waitForURL(origin + '/editor/' + notes.id);
     await uuid(notes.id).waitFor();
+    await editorReady(notes.id);
     await page.evaluate(() => { window.editorLeaveStatus = 'saved'; });
     await page.goBack();
     await row('Notes').waitFor();
@@ -683,6 +687,7 @@ try {
     await dialog.getByRole('button', { name: 'Discard' }).click();
     await page.waitForURL(origin + '/editor/' + other.id);
     await uuid(other.id).waitFor();
+    await editorReady(other.id);
     await settle();
     assert.equal(await dialog.count(), 0);
 
@@ -703,6 +708,7 @@ try {
     // Neither: content reports saved, no dialog at all.
     await page.goto(origin + '/editor/' + other.id);
     await uuid(other.id).waitFor();
+    await editorReady(other.id);
     await page.evaluate(() => { window.editorLeaveStatus = 'saved'; });
     await page.getByRole('link', { name: 'Knowledge Workspace 3' }).click();
     await page.waitForURL(origin + '/files');
@@ -710,6 +716,7 @@ try {
     await row('Other').click({ modifiers: ['Shift'] });
     await page.waitForURL(origin + '/editor/' + other.id);
     await uuid(other.id).waitFor();
+    await editorReady(other.id);
     await page.evaluate(() => { window.editorLeaveStatus = 'saved'; });
     await title.fill('Cancelled');
     await page.goBack();
@@ -727,6 +734,7 @@ try {
     await title.fill('Carried');
     await row('Pub').click();
     await page.waitForURL(origin + '/editor/' + pub.id);
+    await editorReady(pub.id);
     assert.equal(await title.inputValue(), 'Carried');
     await page.evaluate(() => { window.editorLeaveStatus = 'saved'; });
     await page.goBack();

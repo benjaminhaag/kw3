@@ -1,3 +1,4 @@
+# Local proxy and identity-provider fixtures for development and CI.
 services:
 
   keycloak-db:
@@ -17,9 +18,10 @@ services:
     restart: unless-stopped
 
   keycloak:
-    image: kw3/keycloak:local
-    build:
-      context: ./keycloak
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:0b4b4b816b16e81ffaac5d1db0860e8ec41a490e8d28b1a0a8493d8dd34e8ab4
+    command: start --import-realm
+    volumes:
+      - ./keycloak/import/prod:/opt/keycloak/data/import:ro
     environment:
       KC_DB: postgres
       KC_DB_URL: ${KEYCLOAK_DB_URL:?required}
@@ -68,10 +70,70 @@ services:
       keycloak:
         condition: service_healthy
 
-  drawio-backend:
+  diagram-backend:
     depends_on:
       keycloak:
         condition: service_healthy
+
+  proxy:
+    image: docker.io/library/nginx:1.31-alpine@sha256:fce2b71d84902b403d4049ba71a7d04131a6f22e9d3229bca6bbd9e9bb367b3e
+    volumes:
+      - ./proxy/templates:/etc/nginx/templates:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    environment:
+      SERVER_NAME: ${PROXY_SERVER_NAME:?required}
+
+      FRONTEND_PORT: "80"
+      EXPLORER_PORT: "80"
+      BLOCK_EDITOR_PORT: "80"
+      DIAGRAM_ADAPTER_PORT: "80"
+      SOURCE_EDITOR_PORT: "80"
+
+      EXPLORER_PROXY_SUFFIX: "/"
+      BLOCK_EDITOR_PROXY_SUFFIX: "/"
+      DIAGRAM_ADAPTER_PROXY_SUFFIX: "/"
+      SOURCE_EDITOR_PROXY_SUFFIX: "/"
+
+      DIAGRAM_EDITOR_PATH: ${PROXY_DIAGRAM_EDITOR_PATH:?required}
+      DIAGRAM_ADAPTER_PATH: ${PROXY_DIAGRAM_ADAPTER_PATH:?required}
+      SOURCE_EDITOR_PATH: ${PROXY_SOURCE_EDITOR_PATH:?required}
+      DIAGRAM_BACKEND_PATH: ${PROXY_DIAGRAM_BACKEND_PATH:?required}
+      FILE_API_PATH: ${PROXY_FILE_API_PATH:?required}
+      BLOCK_EDITOR_PATH: ${PROXY_BLOCK_EDITOR_PATH:?required}
+      BLOCK_EDITOR_WS_PATH: ${PROXY_BLOCK_EDITOR_WS_PATH:?required}
+      EXPLORER_PATH: ${PROXY_EXPLORER_PATH:?required}
+
+      NGINX_ENVSUBST_FILTER: '^(SERVER_NAME|.*_PORT|.*_PATH|.*_PROXY_SUFFIX)$'
+
+    ports:
+      - "127.0.0.1:${PROXY_PORT:?required}:80"
+
+    depends_on:
+      frontend:
+        condition: service_healthy
+      explorer:
+        condition: service_healthy
+      block-editor:
+        condition: service_healthy
+      block-editor-backend:
+        condition: service_healthy
+      diagram-editor:
+        condition: service_healthy
+      diagram-adapter:
+        condition: service_healthy
+      source-editor:
+        condition: service_healthy
+      diagram-backend:
+        condition: service_healthy
+      file-api:
+        condition: service_healthy
+
+    restart: unless-stopped
 
 volumes:
   keycloak_db_data:

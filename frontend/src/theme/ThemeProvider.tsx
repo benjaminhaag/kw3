@@ -54,6 +54,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             'dark',
             resolvedTheme === 'dark'
         );
+        for (const icon of document.querySelectorAll<HTMLLinkElement>('link[data-kw3-icon]')) {
+            icon.href = icon.href.replace(
+                /(?:-light)?(\.(?:ico|svg))$/,
+                resolvedTheme === 'light' ? '-light$1' : '$1',
+            );
+        }
     }, [resolvedTheme]);
 
     useEffect(() => {

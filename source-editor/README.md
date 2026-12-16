@@ -25,6 +25,6 @@ Run the source model tests in the development container with
 `docker compose exec -T source-editor node --test` using your usual Compose files.
 The [source browser test](browser-tests/source.mjs) and the
 [citation browser test](../block-editor/browser-tests/citation.mjs) use
-Chromium from the `drawio-export` development container and the running
+Chromium from the `diagram-export` development container and the running
 development proxy. On PowerShell, pass one script at a time to the container
-using `Get-Content -Raw <script> | docker compose exec -T drawio-export node --input-type=module`.
+using `Get-Content -Raw <script> | docker compose exec -T diagram-export node --input-type=module`.

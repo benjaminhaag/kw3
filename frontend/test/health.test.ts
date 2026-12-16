@@ -5,14 +5,14 @@ import { isTrusted, normalizeUrl, parseTrustedPrefix } from '../src/health/trust
 import { createHealthDiscovery, detailsUrlFor, parseDetails } from '../src/health/discovery.ts';
 
 const ORIGIN = 'https://kw3.example';
-const prefixes = ['/api/files', '/ws/blocks/', 'https://other.example/api/drawio/']
+const prefixes = ['/api/files', '/ws/blocks/', 'https://other.example/api/diagram-backend/']
     .map(value => parseTrustedPrefix(value, ORIGIN)!);
 const trusted = (value: string) => isTrusted(normalizeUrl(value, ORIGIN)!, prefixes);
 
 test('trust: exact origin and segment boundaries', () => {
     assert.ok(trusted('/api/files/health/details'));
     assert.ok(trusted('https://kw3.example/ws/blocks/health/details'));
-    assert.ok(trusted('https://other.example/api/drawio/health/details'));
+    assert.ok(trusted('https://other.example/api/diagram-backend/health/details'));
     assert.ok(!trusted('/api/filesystem/health/details'), 'no naive string prefix');
     assert.ok(!trusted('https://kw3.example.evil/api/files/health/details'));
     assert.ok(!trusted('http://kw3.example/api/files/health/details'), 'scheme is part of the origin');
@@ -30,8 +30,8 @@ test('trust: exact origin and segment boundaries', () => {
 
 test('details URLs are derived next to the service URL', () => {
     assert.equal(detailsUrlFor('ws://localhost:8000/ws/blocks/', ORIGIN), 'http://localhost:8000/ws/blocks/health/details');
-    assert.equal(detailsUrlFor('wss://kw3.example/api/drawio/rt', ORIGIN), 'https://kw3.example/api/drawio/health/details');
-    assert.equal(detailsUrlFor('/services/drawio-adapter/?x=1', ORIGIN), 'https://kw3.example/services/drawio-adapter/health/details');
+    assert.equal(detailsUrlFor('wss://kw3.example/api/diagram-backend/rt', ORIGIN), 'https://kw3.example/api/diagram-backend/health/details');
+    assert.equal(detailsUrlFor('/services/diagram-adapter/?x=1', ORIGIN), 'https://kw3.example/services/diagram-adapter/health/details');
 });
 
 const details = (service: string, extra: Record<string, unknown> = {}) => ({

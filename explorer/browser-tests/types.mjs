@@ -1,4 +1,4 @@
-// Run through drawio-export with the development proxy, as in source-editor/README.md.
+// Run through diagram-export with the development proxy, as in source-editor/README.md.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { chromium } from 'playwright';

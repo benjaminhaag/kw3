@@ -18,8 +18,10 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { ThemeSwitcher } from '../ThemeSwitcher'
 import { Link } from 'react-router'
+import { useTheme } from '@/theme/ThemeContext'
 
 export function Topbar() {
+  const { resolvedTheme } = useTheme()
   const username =
     keycloak.tokenParsed?.preferred_username ?? 'User'
 
@@ -29,7 +31,13 @@ export function Topbar() {
   return (
     <header className="h-14 w-full shrink-0 border-b bg-background">
       <div className="flex h-full items-center justify-between px-4">
-        <Link to="/">
+        <Link to="/" className="flex items-center gap-2">
+          <img
+            src={`/branding/kw3-workspace${resolvedTheme === 'light' ? '-light' : ''}.svg`}
+            alt=""
+            width={32}
+            height={32}
+          />
           <h1 className="text-lg font-semibold">
             Knowledge Workspace 3
           </h1>

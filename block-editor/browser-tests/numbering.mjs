@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 
 // Publication heading numbering in two editors with isolated, synchronized Yjs
 // documents (test/publication-fixture.jsx) and a mocked File API.
-// Run: docker exec -i kw3-drawio-export-1 node --input-type=module < block-editor/browser-tests/numbering.mjs
+// Run: docker exec -i kw3-diagram-export-1 node --input-type=module < block-editor/browser-tests/numbering.mjs
 
 const origin = 'http://localhost:8000';
 const root = '00000000-0000-0000-0000-000000000000';

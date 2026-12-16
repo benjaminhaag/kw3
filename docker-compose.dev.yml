@@ -1,5 +1,6 @@
 services:
   file-api:
+    image: kw3/file-api:local
     user: root
     environment:
       NODE_ENV: development
@@ -16,6 +17,7 @@ services:
     restart: "no"
 
   block-editor-backend:
+    image: kw3/block-editor-backend:local
     user: root
     environment:
       NODE_ENV: development
@@ -43,33 +45,35 @@ services:
       start_period: 30s
     restart: "no"
 
-  drawio:
+  diagram-editor:
+    image: kw3/diagram-editor:local
     volumes:
-      - ./drawio/config/PreConfig.js:/opt/kw3/config/PreConfig.js:ro
-      - ./drawio/config/PostConfig.js:/usr/share/nginx/html/js/PostConfig.js:ro
-      - ./drawio/plugins:/usr/share/nginx/html/plugins:ro
+      - ./diagram-editor/config/PreConfig.js:/opt/kw3/config/PreConfig.js:ro
+      - ./diagram-editor/config/PostConfig.js:/usr/share/nginx/html/js/PostConfig.js:ro
+      - ./diagram-editor/plugins:/usr/share/nginx/html/plugins:ro
     restart: "no"
 
-  drawio-backend:
+  diagram-backend:
+    image: kw3/diagram-backend:local
     user: root
     environment:
       NODE_ENV: development
     volumes:
-      - ./drawio-backend:/app
+      - ./diagram-backend:/app
       - /app/node_modules
     command: >
       sh -c "npm ci && exec npm run dev"
     restart: "no"
 
-  drawio-export:
-    image: kw3/drawio-export:dev
+  diagram-export:
+    image: kw3/diagram-export:dev
     build:
       target: development
     user: root
     environment:
       NODE_ENV: development
     volumes:
-      - ./drawio-export:/app
+      - ./diagram-export:/app
       - /app/node_modules
     command: >
       sh -c "npm ci && exec npm run dev"
@@ -85,17 +89,18 @@ services:
       start_period: 60s
     restart: "no"
 
-  drawio-adapter:
-    image: kw3/drawio-adapter:dev
+  diagram-adapter:
+    image: kw3/diagram-adapter:dev
     build:
       target: development
     volumes:
-      - ./drawio-adapter:/app
+      - ./diagram-adapter:/app
+      - ./kw3-branding:/app/public/branding:ro
       - /app/node_modules
     command: >
       sh -c "npm ci && exec npm run dev"
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5173/services/drawio-adapter/"]
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5173/services/diagram-adapter/"]
       interval: 10s
       timeout: 3s
       retries: 5
@@ -142,6 +147,7 @@ services:
       target: development
     volumes:
       - ./frontend:/app
+      - ./kw3-branding:/app/public/branding:ro
       - /app/node_modules
     command: >
       sh -c "npm ci && exec npm run dev"
@@ -167,15 +173,12 @@ services:
       FRONTEND_PORT: "5173"
       EXPLORER_PORT: "5176"
       BLOCK_EDITOR_PORT: "5173"
-      DRAWIO_ADAPTER_PORT: "5173"
+      DIAGRAM_ADAPTER_PORT: "5173"
       SOURCE_EDITOR_PORT: "5173"
 
       EXPLORER_PROXY_SUFFIX: ""
       BLOCK_EDITOR_PROXY_SUFFIX: ""
-      DRAWIO_ADAPTER_PROXY_SUFFIX: ""
+      DIAGRAM_ADAPTER_PROXY_SUFFIX: ""
       SOURCE_EDITOR_PROXY_SUFFIX: ""
-
-    volumes:
-      - ./proxy/templates:/etc/nginx/templates:ro
 
     restart: "no"

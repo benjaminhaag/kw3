@@ -2,7 +2,7 @@
 // frontend and Explorer, the block editor's outline fixture as an editor with a
 // left sidebar, and a plain editor without one. Authentication and the File
 // API are simulated; the fixture's collaboration is local Yjs.
-// docker exec -i kw3-drawio-export-1 node --input-type=module < frontend/browser-tests/outline-overlay.mjs
+// docker exec -i kw3-diagram-export-1 node --input-type=module < frontend/browser-tests/outline-overlay.mjs
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { connect, createServer } from 'node:net';

@@ -1,0 +1,112 @@
+name: Validate kw3
+
+on:
+  workflow_call:
+    inputs:
+      revision:
+        type: string
+        default: ''
+      tag:
+        type: string
+        default: ''
+      version:
+        type: string
+        default: dev
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+      - name: Workflow and release logic
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.11@sha256:6f03470d0152251d7f07f7c4dc019dbe7024c72cd952f839544c7798843efa8f
+          python3 -m unittest discover -s ci -p 'test_*.py'
+          python3 ci/images.py inventory
+          cmp block-editor/scripts/patch-yjs.mjs block-editor-backend/scripts/patch-yjs.mjs
+          python3 -m compileall -q backup ci
+          git diff-tree --check -m -r HEAD
+      - name: Lint, typecheck, test, build and audit npm projects
+        run: bash ci/project-checks.sh validate "$RUNNER_TEMP/npm-reports"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: dependency-reports-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/npm-reports
+          if-no-files-found: error
+
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+      - name: Isolated integration and browser suites
+        run: bash ci/integration.sh "kw3-ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+      - name: Install OCI transport
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends skopeo
+      - name: Build single-platform OCI archives
+        env:
+          KW3_RELEASE_TAG: ${{ inputs.tag }}
+          KW3_RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          docker buildx create --name kw3-oci --driver docker-container
+          trap 'docker buildx rm kw3-oci' EXIT
+          args=()
+          if [[ -n "$KW3_RELEASE_TAG" ]]; then args+=(--tag "$KW3_RELEASE_TAG"); fi
+          python3 ci/images.py build --output "$RUNNER_TEMP/kw3-images" --builder kw3-oci \
+            --version "$KW3_RELEASE_VERSION" --revision "$(git rev-parse HEAD)" \
+            --created "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${args[@]}"
+      - name: Smoke-test release images with local fixtures
+        run: |
+          python3 ci/images.py smoke --output "$RUNNER_TEMP/kw3-images" \
+            --project "kw3-smoke-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Scan production and runtime dependencies
+        if: ${{ !cancelled() }}
+        run: |
+          python3 ci/scan.py --images "$RUNNER_TEMP/kw3-images" --reports "$RUNNER_TEMP/image-reports"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: image-reports-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/image-reports
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: ${{ inputs.tag != '' && 'release-evidence' || 'build-evidence' }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/kw3-images/*.cdx.json
+            ${{ runner.temp }}/kw3-images/release-manifest.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ success() && inputs.tag != '' }}
+        with:
+          name: validated-release-images
+          path: |
+            ${{ runner.temp }}/kw3-images/*.tar
+            ${{ runner.temp }}/kw3-images/*.cdx.json
+            ${{ runner.temp }}/kw3-images/release-manifest.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90

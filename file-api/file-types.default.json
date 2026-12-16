@@ -4,13 +4,13 @@
         "icon": "file",
         "editor": null
     },
-    "drawio": {
+    "diagram": {
         "template": "initial.drawio",
         "label": "Diagram",
         "icon": "diagram-flow-horizontal",
-        "editor": "${DRAWIO_EDITOR_URL}",
+        "editor": "${DIAGRAM_EDITOR_URL}",
         "export": {
-            "providerUrl": "${DRAWIO_EXPORT_URL}",
+            "providerUrl": "${DIAGRAM_EXPORT_URL}",
             "formats": ["svg"],
             "defaultFormat": "svg"
         }

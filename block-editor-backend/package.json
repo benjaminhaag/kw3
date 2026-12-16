@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
+    "postinstall": "node scripts/patch-yjs.mjs",
     "dev": "node --watch src/server.ts",
     "build": "tsc -p tsconfig.build.json",
     "start": "node src/server.ts",
@@ -12,7 +13,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "dependencies": {
     "@blocknote/core": "0.57.0",

@@ -1,0 +1,6 @@
+{
+  "phase": "internal-beta",
+  "vulnerabilityFindings": "report",
+  "reassessBefore": "public-beta",
+  "reason": "The maintainer accepted the reported vulnerability findings for the internal beta. Remediation is deferred to public beta preparation, when this policy must be reassessed. Scanner, database, report and evidence failures remain blocking."
+}
