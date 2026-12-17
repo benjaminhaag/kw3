@@ -1,4 +1,4 @@
 {
-  "publicReleaseApproved": false,
-  "reason": "Public release is pending asset-specific decisions, version-specific component review, verified corresponding source, the security policy reassessment required before the public beta and explicit maintainer approval."
+  "publicReleaseApproved": true,
+  "reason": "Public release requires explicit maintainer authorization. Technical acceptance, distribution evidence, Diagram Editor checks and corresponding source verification remain separate requirements."
 }

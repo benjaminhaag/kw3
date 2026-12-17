@@ -3,4 +3,11 @@
 /diagram-editor/patches/0002-independent-branding.patch whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 /ci/*.sh text eol=lf
 /LICENSE text eol=lf
-/diagram-editor/licensing/evidence/** -text
+/diagram-editor/licensing/evidence/** -text -whitespace
+# Preserve exact upstream license files and patch context bytes.
+/ci/npm-notices/*.txt -text -whitespace
+/ci/apk-evidence/*.txt -text -whitespace
+/ci/deb-evidence/*.txt -text -whitespace
+/diagram-editor/patches/0003-public-beta-optional-features.patch whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+/diagram-editor/patches/0004-remove-rating-banner.patch whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+/ci/distribution-notices/*.txt -text -whitespace

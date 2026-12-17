@@ -135,10 +135,42 @@ def validate_package(package, requirement):
         raise LicenseError(f"{package['name']}: missing required source material roles {sorted(required - roles)}")
 
 
+def distribution_input(package, material):
+    """Treat locked public distribution packages as opaque, never unpack them."""
+    url = urlsplit(material["url"])
+    if url.scheme != "https" or url.query or url.fragment:
+        return False
+    name = material["name"]
+    kind = package["kind"]
+    if kind == "deb":
+        return (url.netloc == "deb.debian.org" and url.path.endswith("/" + name)
+                and url.path.startswith(("/debian/pool/", "/debian-security/pool/")))
+    if kind == "apk":
+        return ((url.netloc == "distfiles.alpinelinux.org" and
+                 re.fullmatch(r"/distfiles/v[0-9]+[.][0-9]+/" + re.escape(name), url.path))
+                or (url.netloc == "raw.githubusercontent.com" and
+                    url.path == f"/alpinelinux/aports/{package['revision']}/main/{package['name']}/{name}"))
+    if kind == "reviewed":
+        version = package["version"]
+        official = {
+            "node": f"https://nodejs.org/dist/v{version}/node-v{version}.tar.xz",
+            "chromium-headless-shell": ("https://commondatastorage.googleapis.com/"
+                                        f"chromium-browser-official/chromium-{version}.tar.xz"),
+        }
+        return material["url"] == official.get(package["name"]) and url.path.endswith("/" + name)
+    return False
+
+
 def validate_materials(package, paths):
     materials = {m["name"]: m for m in package["materials"]}
     for material in materials.values():
-        inspect_material(package, material, paths[material["path"]])
+        path = paths[material["path"]]
+        if file_digest(path) != material["sha256"]:
+            raise LicenseError("Incorrect source checksum")
+        # Public inputs are authenticated by the release lock and distro checksums.
+        # Locally supplied materials retain the full credential and path checks.
+        if not distribution_input(package, material):
+            inspect_material(package, material, path)
         with paths[material["path"]].open("rb") as stream:
             prefix = stream.read(4096).lstrip().lower()
         if prefix.startswith((b"<!doctype html", b"<html")):
@@ -155,11 +187,15 @@ def validate_materials(package, paths):
         block = re.search(r"^Checksums-Sha256:\s*\n((?: [^\n]+\n?)+)", text, re.M)
         if not block:
             raise LicenseError(f"{package['name']}: Debian .dsc lacks source checksums")
+        expected = {recipes[0]}
         for row in block[1].splitlines():
             checksum, size, name = row.split()
+            expected.add(name)
             material = materials.get(name)
             if not material or material["sha256"] != checksum or paths[material["path"]].stat().st_size != int(size):
                 raise LicenseError(f"{package['name']}: missing or incorrect Debian source file {name}")
+        if set(materials) != expected:
+            raise LicenseError("Unlisted material outside Debian source descriptor")
     elif package["kind"] == "apk":
         recipe = materials.get("APKBUILD")
         if not recipe or recipe["role"] != "recipe" or package["revision"] not in urlsplit(recipe["url"]).path.split("/"):
@@ -174,11 +210,15 @@ def validate_materials(package, paths):
         sums = re.search(r'^sha512sums="([^"]+)"', text, re.M)
         if not sums or not sums[1].strip():
             raise LicenseError(f"{package['name']}: APKBUILD source checksums are missing")
+        expected = {"APKBUILD"}
         for row in sums[1].strip().splitlines():
             checksum, name = row.split()
+            expected.add(name)
             material = materials.get(name)
             if not material or file_digest(paths[material["path"]], "sha512") != checksum:
                 raise LicenseError(f"{package['name']}: missing or incorrect APKBUILD input {name}")
+        if set(materials) != expected:
+            raise LicenseError("Unlisted material outside Alpine source recipe")
     elif package["kind"] == "npm":
         tarballs = [m for m in materials.values() if m["role"] == "npm-tarball"]
         if len(tarballs) != 1:
@@ -247,6 +287,10 @@ def collect(directory, document, files, part_size):
                     info.size = cached.stat().st_size
                     with cached.open("rb") as stream:
                         archive.addfile(info, stream)
+            # The tar now holds all inputs. Release the download cache before
+            # creating upload parts, especially for multi-GiB browser sources.
+            for cached in set(paths.values()):
+                cached.unlink()
             with tar.open("rb") as stream:
                 remaining = tar.stat().st_size
                 while remaining:

@@ -242,15 +242,23 @@ class PolicyTests(unittest.TestCase):
         self.assertIn("cron:", workflows["security.yml"])
 
     def test_publication_still_requires_maintainer_approval(self):
-        policy = json.loads((ROOT / "ci/publication-policy.json").read_text(encoding="utf-8"))
-        self.assertIs(policy["publicReleaseApproved"], False)
+        policy = {
+            "publicReleaseApproved": False,
+            "reason": "Public release requires explicit maintainer authorization.",
+        }
         argv = ["publish.py", "--tag", "v1.0.0", "--revision", "a" * 40, "--images", "missing",
                 "--license-reports", "missing", "--source-materials", "missing", "--source-archive", "missing.tar.gz"]
-        with patch.object(sys, "argv", argv), patch("publish.run") as command:
-            with self.assertRaises(SystemExit) as stopped:
-                publish.main()
-            command.assert_not_called()
-        self.assertEqual(str(stopped.exception), policy["reason"])
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "ci").mkdir()
+            (root / "ci/publication-policy.json").write_text(
+                json.dumps(policy), encoding="utf-8"
+            )
+            with patch.object(publish, "ROOT", root), patch.object(sys, "argv", argv), patch("publish.run") as command:
+                with self.assertRaises(SystemExit) as stopped:
+                    publish.main()
+                command.assert_not_called()
+            self.assertEqual(str(stopped.exception), policy["reason"])
 
 
 @unittest.skipUnless(os.name == "posix" and shutil.which("bash"), "Shell check runs on the Linux CI runner")

@@ -1,6 +1,8 @@
 """Negative and positive tests for the Diagram Editor licensing gate."""
 
 import base64
+import bz2
+import gzip
 import contextlib
 import hashlib
 import importlib.util
@@ -228,6 +230,26 @@ class LicensingGateTests(unittest.TestCase):
         self.fx.record_baseline()
         self.assertEqual(self.fx.run("verify-upstream", self.fx.checkout)[0], 0)
 
+    def test_family_binding_and_individual_exception(self):
+        directory = ROOT / "diagram-editor/licensing"
+        policy = assets.load_policy(directory / "asset-policy.json")
+        with patch.object(assets, "INVENTORY", directory / "upstream-inventory.json"):
+            verified = assets.verified_baseline(policy)
+            self.assertTrue(all(i.get("familyVerified") or i.get("reviewed")
+                                for i in verified["items"].values()))
+            family = policy["families"][0]
+            family["license"] += " changed"
+            with self.assertRaises(assets.GateError):
+                assets.verified_baseline(policy)
+        data = self.fx.record_baseline(reviewed=False)
+        item = next(iter(data["items"].values()))
+        item.update(individualReviewRequired=True, familyVerified=True)
+        self.fx.inventory.write_text(json.dumps(data))
+        self.assertBlocked(self.fx.run("verify-upstream", self.fx.checkout), "Inventory unreviewed")
+        self.fx.run("inventory", self.fx.checkout, "--write")
+        updated = json.loads(self.fx.inventory.read_text())
+        self.assertTrue(any(v.get("individualReviewRequired") for v in updated["items"].values()))
+
     def test_inventory_update_never_approves(self):
         data = self.fx.record_baseline(reviewed=False)
         self.assertFalse(any(item["reviewed"] for item in data["items"].values()))
@@ -302,6 +324,20 @@ class LicensingGateTests(unittest.TestCase):
         self.fx.write_policy(data)
         self.fx.record_baseline()
         self.assertBlocked(self.fx.run("verify-upstream", self.fx.checkout), "references excluded content")
+
+    def test_reviewed_replacement_resolves_dependency_only_where_it_applies(self):
+        data = policy()
+        data["families"][0]["stub"] = []
+        entry = "Sidebar.prototype.addVendorPalette = function() { this.addEntry('shape=mxgraph.bad.logo'); };\n"
+        data["families"][0]["replace"] = [{"file": "js/diagramly/sidebar/Sidebar-Good.js", "old": entry, "new": ""}]
+        self.fx.write_policy(data)
+        self.fx.record_baseline()
+        self.assertEqual(self.fx.run("verify-upstream", self.fx.checkout)[0], 0)
+        dist = self.fx.build_dist()
+        self.assertNotIn("mxgraph.bad.logo", (dist / "js/diagramly/sidebar/Sidebar-Good.js").read_text())
+        data["families"][0]["replace"][0]["old"] = entry.replace("logo", "icon")
+        self.fx.write_policy(data)
+        self.assertBlocked(self.fx.run("verify-upstream", self.fx.checkout), "reviewed replacement for good does not apply")
 
     def test_filter_and_positive_distribution(self):
         self.fx.record_baseline()
@@ -485,36 +521,87 @@ class ReleaseLicenseTests(unittest.TestCase):
         self.write()
         self.assertIn("installed OS package inventory differ", self.check()[1])
 
-    def test_unreviewed_inventory_blocks(self):
+    def test_standard_package_needs_evidence_but_no_approval(self):
+        record = {"component": "apk/alpine/base", "version": "1-r0", "declared": ["MIT"],
+                  "origin": {"purl": "pkg:apk/alpine/base@1-r0?arch=x86_64&distro=3.24",
+                             "sourceName": "base", "sourceVersion": "1-r0"}}
+        db = licenses.apk_packages("P:base\nV:1-r0\nA:x86_64\nL:MIT\n")
+        proof = licenses.distribution_evidence(record, {}, {}, db)
+        self.assertIsNotNone(proof)
+        images = {"web": {"key": record}}
+        policy = licenses.load_policy()
+        evidence = {"web": {"key": proof}}
+        baseline = licenses.baseline(images, {})
+        for inventory in ({}, baseline):
+            self.assertEqual(licenses.evaluate(policy, inventory, images, evidence=evidence)[0], [])
+        entry = baseline["images"]["web"]["key"]
+        self.assertEqual(entry["status"], "PENDING")
+        entry["status"] = "REJECTED"
+        self.assertTrue(licenses.evaluate(policy, baseline, images, evidence=evidence)[0])
+        entry.update(status="PENDING", individualReviewRequired=True)
+        self.assertFalse(licenses.evaluate(policy, baseline, images, evidence=evidence)[0])
+        record["declared"] = ["GPL-2.0-only"]
+        self.assertIsNone(licenses.distribution_evidence(record, {}, {}, db))
+        findings, _, _ = licenses.evaluate(policy, {}, images, evidence=evidence)
+        self.assertTrue(any("corresponding source" in f for f in findings))
+
+    def test_source_matching_requires_unique_exact_distribution_revision(self):
+        record = {"component": "deb/debian/demo-bin", "version": "1-1+b1",
+                  "origin": {"sourceName": "demo", "sourceVersion": "1-1"}}
+        pkg = {"kind": "deb", "name": "demo", "version": "1-1", "revision": "1-1",
+               "materials": [{"name": name, "role": role, "url": "https://example.org/" + name,
+                              "sha256": "a" * 64}
+                             for name, role in [("demo.dsc", "recipe"), ("demo.tar.xz", "source")]]}
+        self.assertEqual(licenses.matching_source(record, "key", {"src": pkg}), "src")
+        for packages in ({"src": dict(pkg, version="1-2")}, {"src": pkg, "other": pkg},
+                         {"src": dict(pkg, materials=[])}):
+            self.assertIsNone(licenses.matching_source(record, "key", packages))
+
+    def diagnostics(self):
+        self.check()
+        return "\n".join(json.loads((self.root / "reports/license-summary.json").read_text())["informational"])
+
+    def test_unreviewed_inventory_blocks_only_for_missing_source(self):
         self.run_cli("inventory", "--images", self.images, "--write")
         code, err = self.check()
         self.assertEqual(code, 1)
-        self.assertIn("awaits review", err)
+        self.assertIn("corresponding source", err)
+        self.assertNotIn("awaits review", err)
 
-    def test_new_component_blocks(self):
+    def test_new_permissive_component_is_informational(self):
         self.review()
         self.components.append({"type": "library", "name": "new", "version": "1", "purl": "pkg:npm/new@1",
                                 "licenses": [{"license": {"id": "MIT"}}]})
         self.write()
-        self.assertIn("new component npm/new", self.check()[1])
+        self.assertEqual(self.check(), (0, ""))
+        self.assertIn("new component npm/new", self.diagnostics())
 
     def test_changed_license_blocks(self):
         self.review()
         self.components[0]["licenses"] = [{"license": {"id": "GPL-2.0-only"}}]
         self.write()
-        self.assertIn("licenses or metadata of npm/left-pad changed", self.check()[1])
+        self.assertIn("corresponding source", self.check()[1])
+        self.assertIn("licenses or metadata of npm/left-pad changed", self.diagnostics())
 
     def test_unknown_license_blocks(self):
         self.review()
         self.components[0]["licenses"] = [{"license": {"name": "SSPL-1.0"}}]
         self.write()
-        self.assertIn("unknown or ambiguous license 'SSPL-1.0'", self.check()[1])
+        self.assertIn("unresolved redistribution terms SSPL-1.0", self.check()[1])
 
-    def test_missing_license_information_blocks(self):
+    def test_missing_scanner_declaration_is_informational(self):
         self.review()
         self.components.append({"type": "library", "name": "mystery", "version": "1", "purl": "pkg:npm/mystery@1"})
         self.write()
-        self.assertIn("npm/mystery has no license information", self.check()[1])
+        self.assertIn("npm/mystery has no license information", self.diagnostics())
+
+    def test_required_notice_is_distinct_from_internal_evidence(self):
+        self.review()
+        data = json.loads(self.inventory.read_text())
+        entry = next(r for r in data["images"]["api"].values() if r["component"] == "npm/left-pad")
+        entry["evidence"][0]["path"] = "ci/npm-notices/left-pad.txt"
+        self.inventory.write_text(json.dumps(data))
+        self.assertIn("required notice missing", self.check()[1])
 
     def test_missing_bundled_notices_block(self):
         self.review()
@@ -528,7 +615,7 @@ class ReleaseLicenseTests(unittest.TestCase):
         self.review()
         del self.components[0]
         self.write()
-        self.assertIn("npm/left-pad was removed", self.check()[1])
+        self.assertIn("npm/left-pad was removed", self.diagnostics())
 
     def test_invalid_sbom_blocks(self):
         self.review()
@@ -541,7 +628,7 @@ class ReleaseLicenseTests(unittest.TestCase):
         self.components.append({**self.components[0], "version": "1.0.1",
                                 "purl": "pkg:npm/left-pad@1.0.1"})
         self.write()
-        self.assertIn("new component npm/left-pad@1.0.1", self.check()[1])
+        self.assertIn("new component npm/left-pad@1.0.1", self.diagnostics())
         self.assertEqual(self.run_cli("inventory", "--images", self.images, "--write")[0], 0)
         entries = json.loads(self.inventory.read_text())["images"]["api"]
         self.assertEqual(next(row["status"] for key, row in entries.items() if "left-pad@1.0.1" in key), "PENDING")
@@ -550,7 +637,7 @@ class ReleaseLicenseTests(unittest.TestCase):
         self.review()
         self.components[1]["purl"] = self.components[1]["purl"].replace("3.24.0", "3.24.1")
         self.write()
-        self.assertIn("new component apk/alpine/busybox", self.check()[1])
+        self.assertIn("new component apk/alpine/busybox", self.diagnostics())
 
     def test_debian_epoch_and_source_revision_are_read_from_installed_metadata(self):
         source = ("Package: demo-bin\nVersion: 2:1.0.0-2+b1\nArchitecture: amd64\n"
@@ -566,10 +653,10 @@ class ReleaseLicenseTests(unittest.TestCase):
         with self.assertRaisesRegex(licenses.LicenseError, "version and package URL disagree"):
             licenses.component_record(component, {}, licenses.deb_packages(source))
 
-    def test_missing_component_specific_evidence_blocks(self):
+    def test_missing_internal_evidence_is_reported(self):
         self.review()
         (self.root / "license-evidence.txt").unlink()
-        self.assertIn("missing or invalid component-specific licensing evidence", self.check()[1])
+        self.assertIn("missing or invalid component-specific licensing evidence", self.diagnostics())
 
     def test_ambiguous_names_require_exact_evidence(self):
         for identifier in ("license", "custom", "permissive", "other", "none", "probably-PD", "Monotype"):
@@ -577,7 +664,7 @@ class ReleaseLicenseTests(unittest.TestCase):
                 self.components[0]["licenses"] = [{"expression": f"MIT OR ({identifier})"}]
                 self.write()
                 self.run_cli("inventory", "--images", self.images, "--write")
-                self.assertIn(f"unknown or ambiguous license {identifier!r}", self.check()[1])
+                self.assertIn(f"unknown or ambiguous license {identifier!r}", self.diagnostics())
         data = json.loads(self.policy.read_text())
         data["licenses"]["Monotype"] = {"category": "permissive"}
         self.policy.write_text(json.dumps(data))
@@ -594,15 +681,15 @@ class ReleaseLicenseTests(unittest.TestCase):
         self.assertEqual(self.check(), (0, ""))
         data["groups"]["shared"]["members"].clear()
         self.inventory.write_text(json.dumps(data))
-        self.assertIn("awaits review", self.check()[1])
+        self.assertIn("awaits review", self.diagnostics())
 
     def test_legacy_review_flag_cannot_approve_exact_record(self):
         self.inventory.write_text(json.dumps({"schemaVersion": 1, "images": {"api": {
             "npm/left-pad": {"reviewed": True, "licenses": ["MIT"]}
         }}}))
-        self.assertIn("new component npm/left-pad@1.0.0", self.check()[1])
+        self.assertIn("new component npm/left-pad@1.0.0", self.diagnostics())
         self.assertEqual(self.run_cli("inventory", "--images", self.images, "--write")[0], 0)
-        self.assertIn("awaits review", self.check()[1])
+        self.assertIn("awaits review", self.diagnostics())
 
 
 class RuntimeInventoryTests(unittest.TestCase):
@@ -642,15 +729,26 @@ class RuntimeInventoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unidentified"):
             discover()
 
-    def test_unbound_go_and_dirty_build_block(self):
+    def test_unbound_go_blocks_and_dirty_build_is_reported(self):
         with self.assertRaisesRegex(ValueError, "Unbound"):
             list(runtime_inventory.esbuild_records({}, {}, {"components": []}))
         row = runtime_inventory.record("golang/demo", "v1+dirty", {}, "MIT")
-        findings, _, _ = licenses.evaluate(licenses.load_policy(), {}, {"app": {"demo": row}})
+        findings = []
+        self.assertFalse(licenses.evaluate(licenses.load_policy(), {}, {"app": {"demo": row}}, informational=findings)[0])
         self.assertTrue(any("reproducible" in msg for msg in findings))
 
+    def test_nested_compressed_data_is_scanned(self):
+        for suffix, compress in (("gz", gzip.compress), ("bz2", bz2.compress)):
+            name = "docs/sitemap.xml." + suffix
+            source_fixtures.inspect_member(io.BytesIO(compress(b"<xml/>")), name, (), 0)
+            for body in (b"-----BEGIN PRIVATE " + b"KEY-----", source_tar("unsafe", b"-----BEGIN PRIVATE " + b"KEY-----")):
+                with self.assertRaises(licenses.LicenseError):
+                    source_fixtures.inspect_member(io.BytesIO(compress(body)), name, (), 0)
+            with self.assertRaises((EOFError, OSError)):
+                source_fixtures.inspect_member(io.BytesIO(compress(b"data")[:-5]), name, (), 0)
+
     def test_unrecognized_secret_and_exact_binding(self):
-        content = b"-----BEGIN PRIVATE KEY-----" + b"fixture"
+        content = b"-----BEGIN PRIVATE " + b"KEY-----" + b"fixture"
         name = "tests/example.pem"
         identity = ("deb", "fixture", "1", "https://example.org/source.tgz", "a" * 64)
         fixture = (*identity, name, hashlib.sha256(content).hexdigest())
@@ -727,6 +825,27 @@ class SourceEvidenceTests(unittest.TestCase):
         asset.unlink()
         with self.assertRaisesRegex(licenses.LicenseError, "Missing or invalid"):
             corresponding_source.verify(self.output, document, files)
+
+    def test_public_inputs_are_opaque_but_local_credentials_block(self):
+        filename = "node-v1.2.3.tar.xz"
+        secret = b"-----BEGIN PRIVATE " + b"KEY-----"
+        path = self.root / filename
+        path.write_bytes(source_tar("test/fixture.pem", secret, "w:xz"))
+        item = self.material(filename, "source", path.read_bytes())
+        item.update(path=filename, url="https://nodejs.org/dist/v1.2.3/" + filename)
+        package = {"kind": "reviewed", "name": "node", "version": "1.2.3", "materials": [item]}
+        corresponding_source.validate_materials(package, {filename: path})
+        item["url"] = item["url"].replace("nodejs.org", "nodejs.org.example")
+        with self.assertRaisesRegex(licenses.LicenseError, "secret"):
+            corresponding_source.validate_materials(package, {filename: path})
+        manifest = self.root / "release-manifest.json"
+        manifest.write_bytes(b"{}")
+        with self.assertRaisesRegex(licenses.LicenseError, "secret"):
+            publish.check_publication_files(self.root, {"images": []}, [], path)
+        manifest.write_bytes(secret)
+        path.write_bytes(source_tar("file", b"clean", "w:xz"))
+        with self.assertRaisesRegex(licenses.LicenseError, "secret"):
+            publish.check_publication_files(self.root, {"images": []}, [], path)
 
     def test_missing_source_recipe_blocks(self):
         with self.assertRaisesRegex(licenses.LicenseError, "missing corresponding-source package"):

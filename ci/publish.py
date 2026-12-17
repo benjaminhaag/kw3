@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 import corresponding_source
 import licenses
+import source_fixtures
 from images import ROOT, inventory, sbom_filename, validate_image_inventory, validate_runtime_inventory
 from registry import DIGEST, PLATFORM, digest, inspect_raw, run, version_key
 
@@ -194,8 +195,11 @@ def license_evidence(directory, manifest, images, source_materials, kw3_archive)
     if editor.get("image", {}).get("sha256") != corresponding_source.file_digest(images / "diagram-editor.tar"):
         raise ValueError("Diagram Editor licensing evidence belongs to a different OCI archive")
     policy = licenses.load_policy()
-    _, components = licenses.read_images(images, policy)
-    findings, requirements, _ = licenses.evaluate(policy, licenses.load(licenses.INVENTORY), components)
+    evidence = {}
+    _, components = licenses.read_images(images, policy, evidence)
+    findings, requirements, _ = licenses.evaluate(
+        policy, licenses.load(licenses.INVENTORY), components, evidence=evidence,
+        packages=licenses.load(corresponding_source.LOCK)["packages"])
     if findings:
         raise ValueError(f"Component licensing verification failed: {findings[0]}")
     if requirements != summary.get("correspondingSource") or requirements != licenses.load(paths[2]):
@@ -214,6 +218,17 @@ def verify_kw3_source(archive, tag, revision):
         expected = hashlib.file_digest(git.stdout, "sha256").hexdigest()
         if git.wait() or expected != corresponding_source.file_digest(archive):
             raise ValueError("Corresponding kw3 source archive does not match the release revision")
+
+
+def check_publication_files(images, manifest, evidence, archive):
+    # Source parts contain opaque locked distributions already verified above.
+    paths = [images / "release-manifest.json", *(images / item["sbom"] for item in manifest["images"]),
+             *(path for path in evidence if not path.name.startswith("third-party-source.tar.part-"))]
+    for path in paths:
+        with path.open("rb") as stream:
+            source_fixtures.inspect_text(stream, path.name, (), 0)
+    with archive.open("rb") as stream:
+        source_fixtures.inspect_stream(stream, archive.name, (), 0)
 
 
 def main():
@@ -235,6 +250,8 @@ def main():
     validate_artifact(manifest, args.images, args.tag, args.revision)
     evidence = license_evidence(args.license_reports, manifest, args.images, args.source_materials, args.source_archive)
     verify_kw3_source(args.source_archive, args.tag, args.revision)
+    evidence.extend(sorted((ROOT / "ci/distribution-notices").glob("*.txt")))
+    check_publication_files(args.images, manifest, evidence, args.source_archive)
     evidence.append(args.source_archive)
     if run("gh", "repo", "view", "--json", "visibility", "--jq", ".visibility", capture=True).strip() != b"PUBLIC":
         raise ValueError("The corresponding source and GitHub Release must be publicly accessible before image publication")

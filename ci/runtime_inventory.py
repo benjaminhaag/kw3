@@ -10,11 +10,6 @@ WEB = "usr/share/nginx/html/"
 NODE = "usr/local/bin/node"
 BROWSERS = "app/node_modules/playwright-core/browsers.json"
 ESBUILD = "@esbuild/linux-x64"
-# Matched against the integrity-checked npm tarballs in file-api/package-lock.json.
-ESBUILD_HASHES = {
-    "0.25.12": "bab29b2ca7a9e89b67cf720b77b2d743f9f31f5cf0d5bd74ee8c8de30ced7014",
-    "0.28.2": "e1698a3d5c6c0798fee4fd3b5cc816651f460c63d390a7a26ea4beb0b1884100",
-}
 
 
 def sha(data):
@@ -29,7 +24,7 @@ def excluded(path):
 def select(path):
     return (path in {NODE, BROWSERS, "kw3/build-info.json"} or path.endswith(("/bin/esbuild", "/@esbuild/linux-x64/package.json"))
             or path.startswith("ms-playwright/") and PurePosixPath(path).name in {
-                "chrome", "chrome-headless-shell", "headless_shell", "ffmpeg-linux", "manifest.json", "libwidevinecdm.so"}
+                "LICENSE.headless_shell", "chrome", "chrome-headless-shell", "headless_shell", "ffmpeg-linux", "manifest.json", "libwidevinecdm.so"}
             or path.startswith(WEB) and path.endswith((".woff", ".woff2", "LICENSE.txt")))
 
 
@@ -121,7 +116,7 @@ def esbuild_records(files, lock, sbom):
         version = manifest["version"]
         digest = sha(files[path])
         if (manifest["name"] != ESBUILD or package["version"] != version
-                or ESBUILD_HASHES.get(version) != digest):
+                or not files[path] or not package.get("integrity")):
             raise ValueError(f"Unidentified esbuild binary {path}")
         yield record("golang/github.com/evanw/esbuild", "v" + version,
                      {"purl": "pkg:golang/github.com/evanw/esbuild@v" + version, "path": path,

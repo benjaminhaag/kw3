@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from images import DEVELOPMENT_IMAGES, RELEASE_IMAGES, ROOT, development_inventory, pin_dockerfile
-from publish import alias_versions, check_exact, promote_aliases, publish_images, validate_artifact
+from publish import announce, alias_versions, check_exact, promote_aliases, publish_images, validate_artifact
 from registry import digest, version_key
 from scan import extract_layout, published_targets
 
@@ -88,6 +88,26 @@ class PublicationTests(unittest.TestCase):
             command.return_value = json.dumps(config).encode()
             with self.assertRaisesRegex(ValueError, "must use a pinned upstream image"):
                 development_inventory()
+
+    def test_release_draft_precedes_registry_writes_and_retry(self):
+        manifest = {"gitTag": "v1.2.3", "version": "1.2.3", "revision": "a" * 40,
+                    "builtAt": "2026-01-01T00:00:00Z", "images": []}
+        events = []
+        def gh(*args, **kwargs):
+            events.append(args[2])
+        def interrupted():
+            events.append("registry")
+            raise RuntimeError("interrupted")
+        with patch("publish.stable_releases", return_value=[]), patch("publish.run", side_effect=gh), \
+                patch("publish.subprocess.run") as view:
+            view.return_value = subprocess.CompletedProcess([], 1, "", "release not found")
+            with self.assertRaisesRegex(RuntimeError, "interrupted"):
+                announce(manifest, Path("."), [Path("source-manifest.json")], interrupted)
+            self.assertEqual(events, ["create", "upload", "registry"])
+            events.clear()
+            view.return_value = subprocess.CompletedProcess([], 0, "true", "")
+            announce(manifest, Path("."), [Path("source-manifest.json")], lambda: events.append("registry"))
+            self.assertEqual(events, ["upload", "registry", "edit"])
 
     def test_conflict_prevents_first_write(self):
         records = [

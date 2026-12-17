@@ -28,6 +28,10 @@ COPY src ./src
 
 RUN npm run build
 RUN npm prune --omit=dev
+# TypeScript is a build tool here. npm keeps it after pruning only as an
+# optional peer of frimousse. Keep the compiler out of the runtime.
+RUN rm -rf node_modules/typescript node_modules/@typescript node_modules/.bin/tsc node_modules/.bin/tsserver \
+    && ! grep -rqs --include='*.js' -e "from ['\"]typescript['\"]" -e "require(['\"]typescript['\"])" dist
 
 
 FROM node:26-alpine

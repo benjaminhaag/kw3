@@ -346,6 +346,14 @@ def dependency_report(policy, checkout, items):
         if stubs:
             # Members the filter neutralises do not count as dependencies.
             text = stub_members(text, set(stubs))[0]
+        for change in families[item["family"]].get("replace") or []:
+            # Reviewed replacements the filter applies to this file, e.g. removed palette entries.
+            if change["file"] != rel:
+                continue
+            if text.count(change["old"]) != 1:
+                problems.append(f"{rel}: reviewed replacement for {item['family']} does not apply")
+                continue
+            text = text.replace(change["old"], change["new"])
         shapes, images = references(text)
         missing = set()
         for shape in shapes:
@@ -368,6 +376,39 @@ def dependency_report(policy, checkout, items):
 
 # Inventory baseline -------------------------------------------------------
 
+def family_digest(policy, family, members):
+    evidence = {path: sha256((HERE / path).read_bytes()) for path in family["evidence"]
+                if not path.startswith(("https://", "http://"))}
+    if distributable(family) and (not evidence or not family["publisher"] or not family["license"]):
+        raise GateError(f"{family['id']}: incomplete family evidence")
+    return sha256(json.dumps([policy["upstream"], family, evidence, members],
+                             sort_keys=True).encode())
+
+
+def verified_baseline(policy):
+    baseline = load_json(INVENTORY)
+    for item in baseline["items"].values():
+        item.pop("familyVerified", None)
+    reviews = HERE / "family-review.json"
+    if not reviews.exists():
+        return baseline
+    decisions = load_json(reviews)
+    for family in policy["families"]:
+        key = family["id"]
+        members = {k: v for k, v in baseline["items"].items()
+                   if v.get("family") == key and not v.get("individualReviewRequired")}
+        if key not in decisions or not members:
+            continue
+        if not (distributable(family) or
+                (family["status"] == "REJECTED" and family["disposition"] == "REMOVE")):
+            raise GateError(f"{key}: unresolved family decision")
+        if decisions[key] != family_digest(policy, family, members):
+            raise GateError(f"{key}: family evidence or membership changed")
+        for item in members.values():
+            item["familyVerified"] = True
+    return baseline
+
+
 def compare(baseline, items):
     old = baseline.get("items", {})
     added = sorted(set(items) - set(old))
@@ -375,7 +416,7 @@ def compare(baseline, items):
     changed = sorted(k for k in set(items) & set(old) if items[k]["sha256"] != old[k]["sha256"])
     reassigned = sorted(
         k for k in set(items) & set(old) if k not in changed and items[k].get("family") != old[k].get("family"))
-    unreviewed = sorted(k for k, v in old.items() if k in items and not v.get("reviewed"))
+    unreviewed = sorted(k for k, v in old.items() if k in items and not (v.get("reviewed") or v.get("familyVerified")))
     return {"added": added, "removed": removed, "changed": changed, "reassigned": reassigned, "unreviewed": unreviewed}
 
 
@@ -441,6 +482,8 @@ def baseline_document(policy, items, previous=None):
         # A reviewer sets reviewed=true in the diff; changes never inherit it.
         entry["reviewed"] = bool(old and old.get("reviewed") and old["sha256"] == item["sha256"]
                                  and old.get("family") == item["family"])
+        if old and old.get("individualReviewRequired"):
+            entry["individualReviewRequired"] = True
         entries[ident] = entry
     return {
         "schemaVersion": 1,
@@ -646,7 +689,7 @@ def exclusion_index(policy, baseline):
     allowed = {"hashes": set(), "embedded": set(), "stencils": set()}
     for ident, item in baseline["items"].items():
         family = families.get(item.get("family"))
-        ok = family is not None and distributable(family) and item.get("reviewed")
+        ok = family is not None and distributable(family) and (item.get("reviewed") or item.get("familyVerified"))
         if item["kind"] == "file":
             (allowed["hashes"].add(item["sha256"]) if ok else
              blocked["hashes"].setdefault(item["sha256"], ident))
@@ -855,7 +898,7 @@ def command_inventory(args, policy):
 def command_verify_upstream(args, policy):
     items = scan_checkout(args.checkout)
     assign(policy, items)
-    baseline = load_json(INVENTORY)
+    baseline = verified_baseline(policy)
     findings, diff = upstream_problems(policy, args.checkout, items, baseline)
     findings += evidence_problems(policy)
     if args.require_final_dispositions:
@@ -882,7 +925,7 @@ def command_filter(args, policy):
 
 
 def command_verify_dist(args, policy):
-    baseline = load_json(INVENTORY)
+    baseline = verified_baseline(policy)
     files = dist_files(args.root)
     dist = policy["distribution"]
     own = {sha256(data) for rel, data in files if _local(rel, dist["local"])}
@@ -892,7 +935,7 @@ def command_verify_dist(args, policy):
 
 
 def command_verify_image(args, policy):
-    baseline = load_json(INVENTORY)
+    baseline = verified_baseline(policy)
     dist = dict(policy["distribution"])
     # Files of the Nginx base image in its default web root, e.g. 50x.html.
     dist["local"] = dist["local"] + dist.get("baseImage", [])

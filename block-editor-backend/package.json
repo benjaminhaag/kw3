@@ -27,7 +27,7 @@
   "devDependencies": {
     "@types/node": "^24.19.4",
     "oxlint": "^1.96.0",
-    "typescript": "^7.0.2"
+    "typescript": "6.0.3"
   },
   "overrides": {
     "@blocknote/react": "0.57.0"

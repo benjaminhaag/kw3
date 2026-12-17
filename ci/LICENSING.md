@@ -32,7 +32,7 @@ stack and complements the running application's link. [AGPL sections 1, 6 and 13
 | --- | --- |
 | BlockNote | The installed core, React, shadcn and server-util packages declare MPL-2.0. The lockfiles do not include BlockNote XL packages. Keep MPL notices and provide access to the exact MPL source. The exact versions under `@blocknote/*` identify the packages to review for corresponding source. The browser build emits bundled dependency notices, and the backend retains npm license files. [BlockNote licensing](https://github.com/TypeCellOS/BlockNote#license) · [Mozilla MPL FAQ](https://www.mozilla.org/en-US/MPL/2.0/FAQ/) |
 | Yjs | The pinned Yjs package retains its MIT notice. The first-party BE-05 install script records the exact change applied to Yjs 13.6.33. Distribute that script with the corresponding kw3 source. [Yjs license](https://github.com/yjs/yjs/blob/main/LICENSE) |
-| draw.io | The editor source at v32.7.4 is Apache-2.0. kw3 compiles it from the pinned source revision and applies cursor-timing and independent-branding patches. A fail-closed asset gate filters the bundled libraries, templates and vendor graphics before the build. See [Diagram Editor asset compliance](#diagram-editor-asset-compliance). The Apache license does not grant use of the draw.io marks. [Pinned license](https://github.com/jgraph/drawio/blob/v32.7.4/LICENSE) · [Pinned README](https://github.com/jgraph/drawio/blob/v32.7.4/README.md) · [Trademark guidelines](https://www.drawio.com/trust/trademarks/) |
+| draw.io | The editor source at v32.7.4 is Apache-2.0. kw3 compiles it from the pinned source revision and applies cursor-timing, independent-branding and public beta feature-removal patches. A fail-closed asset gate filters the bundled libraries, templates and vendor graphics before the build. See [Diagram Editor asset compliance](#diagram-editor-asset-compliance). The Apache license does not grant use of the draw.io marks. [Pinned license](https://github.com/jgraph/drawio/blob/v32.7.4/LICENSE) · [Pinned README](https://github.com/jgraph/drawio/blob/v32.7.4/README.md) · [Trademark guidelines](https://www.drawio.com/trust/trademarks/) |
 | Development Keycloak and proxy | The local Keycloak fixture retains the upstream Apache-2.0 distribution and notices alongside the kw3 realm and build configuration. The local proxy uses Nginx. These fixtures have separate CI scan records. [Pinned Keycloak license](https://github.com/keycloak/keycloak/blob/26.8.2/LICENSE.txt) |
 | Fonts and icons | Geist is OFL-1.1 and ships with its npm license. The BlockNote Inter font identifies version 3.019 at upstream revision `0a5106e0b`; the matching OFL notice ships in the block-editor web root. The apps also use npm icon packages including Lucide and React Icons. Retain the package and icon-set attribution in bundled notices. [Geist](https://www.npmjs.com/package/geist) · [Inter notice](https://github.com/rsms/inter/blob/0a5106e0b/LICENSE.txt) · [React Icons licensing](https://github.com/react-icons/react-icons#licence) |
 | npm packages and browser builds | Vite emits `THIRD-PARTY-NOTICES.md` for dependencies used in its output. CSS-loaded fonts have their accompanying license files copied explicitly. Node images retain license files in shipped packages. The lockfile inventory also includes Can I Use data under CC-BY-4.0, used by build tooling. [Vite license output](https://vite.dev/config/build-options.html#build-license) · [Can I Use license](https://github.com/browserslist/caniuse-lite/blob/main/LICENSE) |
@@ -87,8 +87,8 @@ governed by files under [`diagram-editor/licensing/`](../diagram-editor/licensin
 
 | File | Role |
 | --- | --- |
-| `asset-policy.json` | 103 asset families. Each family has a stable id, publisher, license, evidence, conditions, attribution, trademark and modification notes, dependencies, the desired disposition (KEEP, REMOVE, REPLACE, PARTIAL_KEEP), the review status (PENDING, APPROVED, APPROVED_WITH_CONDITIONS, REJECTED), the reason and the compatibility effect. Only APPROVED or APPROVED_WITH_CONDITIONS families with KEEP or PARTIAL_KEEP disposition are distributed; KEEP with PENDING is not. |
-| `upstream-inventory.json` | The reviewed baseline: 4,804 items with SHA-256 hashes. These cover every upstream file, every stencil family inside `js/stencils.min.js`, and every embedded data-URI image (at least 64 characters) in JavaScript, XML and templates. Each item carries a `reviewed` flag that only a person sets. |
+| `asset-policy.json` | 105 asset families. Each family has a stable id, publisher, license, evidence, conditions, attribution, trademark and modification notes, dependencies, the desired disposition (KEEP, REMOVE, REPLACE, PARTIAL_KEEP), the review status (PENDING, APPROVED, APPROVED_WITH_CONDITIONS, REJECTED), the reason and the compatibility effect. Only APPROVED or APPROVED_WITH_CONDITIONS families with KEEP or PARTIAL_KEEP disposition are distributed; KEEP with PENDING is not. |
+| `upstream-inventory.json` | The baseline: 4,804 items with SHA-256 hashes. These cover every upstream file, every stencil family inside `js/stencils.min.js`, and every embedded data-URI image (at least 64 characters) in JavaScript, XML and templates. The `reviewed` field records individual decisions. Group coverage is verified separately. |
 | `THIRD-PARTY-NOTICES.md` | Attribution for every kept family, addressed by `<!-- notice:ID -->` markers that the gate requires. The image ships it as `licenses/THIRD-PARTY-NOTICES.md`, with the license texts under `licenses/third-party/`. |
 | `evidence/` | Byte-exact copies of the pinned upstream license files, third-party license texts, the pending decision records and the web sources consulted. |
 | `assets.py` | The gate and the filter, described below. |
@@ -104,7 +104,7 @@ compiled or copied into the runtime image:
    checks evidence files, notice markers and dependencies from kept content on
    excluded content. Any new, changed, renamed, removed or unreviewed item blocks
    the build.
-2. The kw3 patches are applied.
+2. The kw3 patches are applied one at a time, in file name order.
 3. `assets.py filter` makes these changes:
    - deletes excluded files and removes excluded stencil families from
      `js/stencils.min.js`;
@@ -138,8 +138,11 @@ Markdown reports, and `assets.py validate-report` rejects malformed reports.
    command never approves anything.
 3. Review the diff. Classify new content in `asset-policy.json`, with evidence,
    and update the license-text hashes if the terms changed.
-4. Set `reviewed: true` only for items you have reviewed, and commit the
-   baseline together with the policy. The build stays blocked until then.
+4. Record a family digest in `family-review.json` only after verifying the
+   common provenance, terms and obligations for that exact set. Use
+   `family_digest(policy, family, members)` with the inventory entries keyed
+   by identity, excluding individual exceptions. A digest is a binding to the
+   evidence and membership, never an independent grant of rights.
 
 ## Release image license gate
 
@@ -147,8 +150,28 @@ Markdown reports, and `assets.py validate-report` rejects malformed reports.
 Alpine and Debian package provenance against their installed databases, and reads bundle
 notices from the browser images. The Diagram Editor check also identifies
 bundled JavaScript by the pinned draw.io revision and the shipped bytes.
-Missing approvals, unknown or ambiguous identifiers, unexpected components
-and unidentified exact versions or distribution revisions block release.
+Standard open-source components can qualify without an individual approval.
+For each exact observation the check reads the installed Alpine license field,
+the Debian package copyright file and SBOM declarations, or the npm package
+manifest and matching license text. The release report records these inputs
+in `distributionEvidence`. An automatic decision does not change an inventory
+status or attest a personal review. New standard packages can qualify on
+their own current evidence. Every build still needs exact versions and origins.
+
+Official Debian, Alpine, Node.js, NGINX and Chromium distribution records
+and upstream license files are accepted evidence. Keep applicable copyright
+and license texts in the images and release source. The [distribution
+notices](distribution-notices/README.md) document the upstream grants,
+including the MIT license shipped with @npmcli/redact 4.0.0. Its ISC
+registry declaration remains visible.
+
+Missing individual decisions, stale internal references and nonstandard
+scanner labels are informational in `license-summary.json`. They confer no
+rights. Check concrete conflicts against the applicable distribution terms.
+Explicit redistribution restrictions, missing required notices and unavailable
+required sources block licensing. Technical integrity checks, the Diagram
+Editor allowlist and exclusions, and publication authorization remain separate
+mandatory controls.
 
 Run `python3 ci/licenses.py inventory --images DIR --write` to record exact
 observations as PENDING. The inventory stores the version, origin and the
@@ -158,7 +181,7 @@ and `evidence` entries with `path` and `sha256`. Evidence paths in the checked-i
 inventory are relative to the repository root and must document the specific component's license
 and redistribution conditions. Treat the legacy entries as a historical list
 for review. A new version, distribution revision or different declared terms
-requires its own decision.
+requires fresh verification.
 
 A review group shares one status, declared expression, effective license
 expressions, evidence and obligations. Set `group` on each corresponding
@@ -170,8 +193,12 @@ the group's `source` field.
 
 ## Corresponding source
 
-For each third-party source obligation, the approved component record points to
-a source package in `ci/source-packages.json`. First-party npm packages with
+For each third-party source obligation, use the exact source reference
+or resolve a unique compatible entry in `ci/source-packages.json` using
+the collector’s name, version, revision and material checks. Missing internal
+references alone do not block release. An unmatched source lock entry needs
+reconciliation. It does not prove that upstream source is unavailable.
+The collector still requires the actual archives and checksums. First-party npm packages with
 matching manifests in the image and release checkout use the kw3 source archive.
 Each third-party source package records its `kind`,
 `name`, `version`, `revision` and every required material with its `name`,
@@ -221,26 +248,81 @@ in some Gliffy and Lucidchart imports. Saving preserves the original style
 strings. User images and custom libraries continue to work. The filtered
 template catalog omits remote libraries.
 
-## Pending decisions
+## Public beta decisions (WP12.3.4)
 
-The asset policy identifies families that await the maintainer's decision.
-Their dispositions remain recorded. In particular, draw.io library terms,
-vendor symbol evidence, the source for libavoid and Eclipse Layout Kernel,
-and the exact PlantUML bundle license need asset-specific review. See
+The maintainer's WP12.3.4 decisions close the pending asset decisions. See
 [the asset review record](../diagram-editor/licensing/evidence/decisions.md).
-Both inventories still require review. The publication policy remains closed.
+
+| Decision | Status | Effect |
+| --- | --- | --- |
+| `implicit-asset-license` | APPROVED_WITH_CONDITIONS | 28 draw.io-authored library families are distributed with the library terms, the upstream license and README beside them. Kubernetes keeps its CC BY 4.0 attribution and Bootstrap its MIT attribution. |
+| `vendor-symbol-risk` | REJECTED | Cisco, Cisco 2019, Cisco SAFE, Cisco rack, OpenStack, Active Directory, Apple `ios7/misc` and Microsoft `mscae/intune` are removed. |
+| `bundled-library-risk` | REJECTED | The PlantUML converter, libavoid and the Eclipse Layout Kernel bundle are removed. |
+| `vendor-default-exclusion` | REJECTED | Unchanged, plus `prebuilt-bundles`: the upstream prebuilt bundles are deleted before Ant regenerates them, so content of excluded libraries embedded in them is never allowed by hash. |
+
+Bootstrap and Infographic are PARTIAL_KEEP: reviewed replacements remove the
+three carousel entries and the Ribbon List entry that depended on removed
+symbols. The dependency check applies those replacements before it looks for
+references to excluded content. Templates that depend on removed symbols are
+withdrawn.
+
+### Evidence-based component and asset review
+
+Automated checks may verify identical origins, licensing terms and distribution
+obligations across a component or asset family. Each decision must cite evidence
+and cover the exact version or revision. The editor verifies the complete family
+record, pinned upstream identity, local evidence bytes and inventory membership.
+It accepts only approved KEEP or PARTIAL_KEEP content for distribution.
+REJECTED REMOVE records authorize exclusion only. An unknown, changed,
+unclassified or unauthorized asset blocks verification.
+
+Mark exceptions, ambiguous provenance and conflicting evidence with
+`individualReviewRequired: true`. Exclude them from family decisions and
+document the individual evidence and disposition before setting `reviewed: true`.
+Remove optional assets with unresolved rights from the beta. A group cannot
+override an exception or substitute for license texts, notices, attribution,
+source availability or other obligations. No personal attestation is implied
+by automated verification. Public release authorization remains independent.
+
+## Optional functionality unavailable in the public beta
+
+| Removed | Effect on existing diagrams and use |
+| --- | --- |
+| Cisco, Cisco 2019, Cisco SAFE and Cisco rack symbols, OpenStack, Apple iOS 7 misc and Microsoft Intune symbols | The libraries are not offered. Existing shapes keep their style strings and render as plain rectangles with their labels and colours. Saving does not change them. |
+| Active Directory symbols | Not offered. Existing image references render as broken-image placeholders and are saved unchanged. |
+| Bootstrap carousels with controls, indicators or captions; Infographic Ribbon List | Not offered in the palettes. Existing copies keep their content; the iOS 7 chevrons and Intune icons inside them render as plain rectangles. |
+| Cisco network templates and the data-flow templates that use iOS 7 UI shapes | Not offered in the template dialog. |
+| Upstream rating banner | The rating prompt and its embedded star graphic are omitted. No document data depends on the prompt. |
+| PlantUML conversion | Insert > Advanced > PlantUML is removed. Diagrams created from PlantUML keep their shapes and stored PlantUML text; editing that text reports that the converter is unavailable. |
+| ELK layouts | The ELK entries in Arrange > Layout and the layout picker are hidden. CSV imports and layout containers that request an ELK-based layout report that the layout is unavailable; stored geometry is unchanged. Mermaid imports use Mermaid's own layout without the ELK relayout. |
+| libavoid orthogonal routing | Arrange > Layout > Orthogonal Routing and the auto-routing controls are hidden. Edges keep their stored waypoints and `libavoidRouting` styles. |
+
+No data migration is applied. Documents, stored diagram data and the `.drawio`
+format are unchanged, and the removed functionality may be reconsidered after
+the public beta.
 
 ### Runtime and source checks added in WP12.3.3
 
 The release inventory requires all ten services. It compares OS packages with
 the installed database and joins the OCI files and configuration with the
 browser registry, font payloads, project lockfiles and draw.io pin. Runtime
-entries use the same pending review and version-specific identity rules as
-the SBOM entries. The raw scanner output stays unchanged. For esbuild, both
-the application path from the SBOM dependency graph and the installed Linux
-executables are checked. When updating esbuild, independently compare the
-binaries with the integrity-verified npm tarballs before changing their SHA-256
-pins. A dirty compiler build still blocks review.
+records preserve exact identities. For esbuild, verify the installed package,
+version, lockfile integrity metadata and executable path against the dependency
+graph. Record binary hashes for traceability. Reproducing a binary hash is
+not an independent licensing condition.
+
+All nine TypeScript projects pin the JavaScript compiler from the official
+[TypeScript 6.0.3 package](https://registry.npmjs.org/typescript/6.0.3)
+with SHA-512 lockfile integrity. The registry records source revision
+[050880ce](https://github.com/microsoft/TypeScript/tree/050880ce59e30b356b686bd3144efe24f875ebc8).
+This replaces the native compiler reporting a modified Go checkout. The
+existing typecheck commands and tsconfig coverage remain in place. The
+block-editor-backend build removes the optional compiler peer after pruning.
+
+The source lock includes the four BlockNote 0.57.0 npm archives with original
+TypeScript sources and license files. Source lock entries cover individual
+packages. The complete release still requires the image-bound source manifest,
+the matching kw3 archive and successful collection and verification.
 
 The exporter installs only the Chromium headless shell and discards the
 Playwright video recorder in the same Docker instruction. Every release layer
@@ -249,11 +331,26 @@ browser screenshot and print paths. See diagram-export/browser-tests/render.mjs.
 
 The musl build input named `__stack_chk_fail_local.c` is a specific filename
 exception. No other leading underscore or path separator is enabled.
-Collection and verification inspect original source materials, including nested
-tar and ZIP members. Matching private-key or credential markers block packaging
-unless a public fixture has an exact, code-reviewed binding in source_fixtures.py.
-The only current binding is the Debian apt 2.6.2 integration fixture from the
-public security pool. Its source archive SHA-256 comes from apt_2.6.2.dsc.
-Neither a source lock entry nor a matching filename authorizes a new exception.
-Marker checks cannot establish absence of every possible secret or replace
-source review. No original archive is rewritten.
+The collector verifies locked public distribution packages against their
+origin, revision, recipe where applicable and checksums. It retains them
+unmodified without extracting upstream archives. Public test data and unusual
+archive members have no independent licensing effect. Keep safe paths and
+exact membership checks on the outer release archive. Scan kw3 source,
+release metadata, reports and locally supplied materials for credentials
+before publication. Never add private build credentials to a release.
+
+### WP12.3.4 evidence locations
+
+The version-specific records in `ci/license-inventory.json` reference the
+original npm license texts in `ci/npm-notices/`, revision-specific Alpine
+recipes in `ci/apk-evidence/` and applicable Debian copyright records in
+`ci/deb-evidence/`. The recipes identify distribution metadata. They do
+not replace upstream copyright notices. Preserve the referenced notices
+and license texts with the corresponding release. PENDING means no individual decision was recorded. The release check
+evaluates current evidence and obligations independently of that label.
+
+The editor's Ant extensions target rebuilds `js/orgchart.min.js` from the
+two Bridge files, OrgChart.Layout and the draw.io adapter. This byte-identical
+output has a separate family with Apache-2.0 and MIT obligations. The public
+beta patch modifies `js/diagramly/Dialogs.js` to remove optional functionality.
+The checked-in rating banner removal patch removes the prompt before compilation.

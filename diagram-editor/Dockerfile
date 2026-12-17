@@ -46,8 +46,11 @@ RUN python3 /opt/kw3-licensing/assets.py verify-upstream /src/drawio \
 # Patch the drawio source code
 COPY patches/ /tmp/patches/
 
-RUN git -C /src/drawio apply --check /tmp/patches/*.patch
-RUN git -C /src/drawio apply /tmp/patches/*.patch
+# Apply in order: later patches build on earlier ones (git apply checks a
+# multi-patch invocation against the original tree).
+RUN for patch in /tmp/patches/*.patch; do \
+        git -C /src/drawio apply --check "$patch" && git -C /src/drawio apply "$patch" || exit 1; \
+    done
 
 # Remove excluded assets before anything is compiled or copied.
 RUN python3 /opt/kw3-licensing/assets.py filter /src/drawio \

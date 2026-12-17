@@ -2,3 +2,7 @@ node_modules
 storage
 *.tar
 /ci/__pycache__/
+
+# Local licensing tools and non-release evidence
+/diagram-editor/licensing/__pycache__/
+/kw3-wp12.3.4-evidence.zip

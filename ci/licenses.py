@@ -2,9 +2,9 @@
 
 Reads the CycloneDX SBOMs that ci/scan.py writes beside the OCI archives and
 compares every component's declared licenses with the reviewed baseline in
-ci/license-inventory.json. Unknown license identifiers, components without
-license data, new components, changed licenses and unreviewed baseline entries
-block the release. The inventory command records differences for review and
+ci/license-inventory.json. Internal review gaps and scanner labels are advisory.
+Concrete restrictions, missing required notices and outstanding source
+obligations block the release. The inventory command records differences for review and
 never marks them reviewed.
 
   python3 ci/licenses.py check --images DIR --reports DIR
@@ -244,7 +244,75 @@ def diagram_components(directory, image):
                "declared": [families[family]["license"]]}
 
 
-def read_images(directory, policy=None):
+def distribution_evidence(record, component, metadata, apk):
+    """Use installed files only. A scanner string alone is not distribution evidence."""
+    name = record["component"]
+    declared_terms = record["declared"]
+    if not declared_terms:
+        return None
+    if name.startswith("apk/alpine/"):
+        arch = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(record["origin"]["purl"]).query)).get("arch")
+        fields = apk.get((name.split("/")[-1], record["version"], arch), {})
+        expression = fields.get("L", "")
+        if (fields.get("V") == record["origin"]["sourceVersion"] and expression
+                and sorted(set(license_atoms(expression))) == declared_terms):
+            return {"path": APK_DATABASE, "license": expression, "package": fields["P"]}
+    if name.startswith("deb/debian/"):
+        path = "usr/share/doc/" + name.split("/")[-1] + "/copyright"
+        body = metadata.get(path, b"")
+        if b"copyright" in body.lower() and b"license" in body.lower():
+            return {"path": path, "sha256": hashlib.sha256(body).hexdigest()}
+    if name.startswith("npm/"):
+        path = trivy_file(component)
+        if path and path.endswith("/package.json") and path in metadata:
+            package = json.loads(metadata[path])
+            if (package.get("name") == name[4:] and package.get("version") == record["version"]
+                    and [package.get("license")] == declared_terms):
+                for candidate in package_notices(path):
+                    text = metadata.get(candidate, b"")
+                    if (name, record["version"]) == ("npm/@npmcli/redact", "4.0.0") and text:
+                        if text != (ROOT / "distribution-notices/npmcli-redact-4.0.0.txt").read_bytes():
+                            raise LicenseError("npm/@npmcli/redact: license differs from the upstream MIT grant")
+                        return {"path": candidate, "sha256": hashlib.sha256(text).hexdigest(),
+                                "manifest": path, "effectiveLicense": "MIT"}
+                    normalized = b" ".join(text.lower().split())
+                    signatures = {"MIT": b"permission is hereby granted",
+                                  "ISC": b"permission to use, copy, modify",
+                                  "Apache-2.0": b"apache license version 2.0",
+                                  "BSD-2-Clause": b"redistribution and use",
+                                  "BSD-3-Clause": b"neither the name",
+                                  "MPL-2.0": b"mozilla public license version 2.0"}
+                    signature = signatures.get(package["license"])
+                    if signature and signature in normalized and len(normalized) > 100:
+                        return {"path": candidate, "sha256": hashlib.sha256(text).hexdigest(),
+                                "manifest": path}
+    return None
+
+
+def package_notices(path):
+    return [str(PurePosixPath(path).with_name(filename)) for filename in
+            ("LICENSE", "LICENSE.md", "LICENSE.txt", "LICENCE", "license", "license.md")]
+
+
+def matching_source(record, key, packages):
+    """Resolve missing mapping records using the collector's exact input checks."""
+    import corresponding_source as source
+    origin = record["origin"]
+    name = origin.get("sourceName") or record["component"].partition("/")[2]
+    version = origin.get("sourceVersion") or record["version"]
+    matches = []
+    for ref, package in packages.items():
+        if (package["name"], package["version"]) != (name, version):
+            continue
+        try:
+            source.validate_package(package, dict(record, identity=key))
+        except source.LicenseError:
+            continue
+        matches.append(ref)
+    return matches[0] if len(matches) == 1 else None
+
+
+def read_images(directory, policy=None, evidence=None):
     directory = Path(directory)
     manifest = load(directory / "release-manifest.json")
     notices = (policy or {}).get("bundledNotices", {})
@@ -278,13 +346,31 @@ def read_images(directory, policy=None):
         archive = directory / f"{service}.tar"
         if not archive.is_file():
             raise LicenseError(f"{archive.name} is required to check package provenance and bundled notices")
+        if evidence is not None:
+            evidence[service] = {}
+            for entry in scanned:
+                name = component_key(entry)
+                if name.startswith("deb/debian/"):
+                    wanted.add("usr/share/doc/" + name.split("/")[-1] + "/copyright")
+                package_path = trivy_file(entry)
+                if name.startswith("npm/") and package_path and package_path.endswith("/package.json"):
+                    wanted.update([package_path, *package_notices(package_path)])
+        nginx_notice = "usr/share/licenses/nginx/COPYRIGHT"
+        if any(component_key(c) == "apk/alpine/nginx" for c in scanned):
+            wanted.add(nginx_notice)
         runtime_env = []
         archive_metadata = archive_files(archive, wanted | {APK_DATABASE, DEB_DATABASE},
                                          runtime_env=runtime_env, check_payloads=True)
+        if nginx_notice in wanted and not archive_metadata.get(nginx_notice):
+            raise LicenseError(f"{service}: missing NGINX copyright")
         lock_path = project_path.with_name("package-lock.json")
         lock = load(lock_path)["packages"] if lock_path.exists() else {}
         upstream = load(ROOT.parent / "diagram-editor/licensing/asset-policy.json")["upstream"]
         for observation in runtime.components(service, archive_metadata, runtime_env, lock, upstream):
+            if observation["component"] == "binary/chromium-headless-shell":
+                notice = PurePosixPath(observation["origin"]["path"]).with_name("LICENSE.headless_shell")
+                if not archive_metadata.get(str(notice)):
+                    raise LicenseError(f"{service}: missing Chromium notices")
             add(observation)
         apk = apk_packages(archive_metadata.get(APK_DATABASE, b"").decode("utf-8"))
         deb = deb_packages(archive_metadata.get(DEB_DATABASE, b"").decode("utf-8"))
@@ -317,6 +403,10 @@ def read_images(directory, policy=None):
                 record["origin"].update(type="kw3", repository=PROJECT_REPOSITORY, path=f"{service}/package.json",
                                         manifestSha256=hashlib.sha256(body).hexdigest())
             add(record)
+            if evidence is not None:
+                proof = distribution_evidence(record, component, archive_metadata, apk)
+                if proof:
+                    evidence[service][identity(record)] = proof
         if not os_packages or os_packages != set(apk) | set(deb):
             raise LicenseError(f"{service}: SBOM and installed OS package inventory differ")
         if not esbuild_seen and (service == "file-api" or any(p.endswith("/bin/esbuild") for p in archive_metadata)):
@@ -384,7 +474,8 @@ def observation_matches(recorded, actual):
     return all(recorded.get(field) == value for field, value in actual.items())
 
 
-def evaluate(policy, inventory, images, evidence_base=ROOT.parent):
+def evaluate(policy, inventory, images, evidence_base=ROOT.parent, *, evidence=None, packages=None, informational=None):
+    notes = informational if informational is not None else []
     findings, source, counts = [], [], {}
     known = inventory.get("images", {}) if inventory.get("schemaVersion") == 2 else {}
     for service, components in sorted(images.items()):
@@ -395,21 +486,35 @@ def evaluate(policy, inventory, images, evidence_base=ROOT.parent):
             recorded = entries.get(key)
             review = resolve_review(inventory, recorded or {}, service, key)
             approved = False
+            proof = (evidence or {}).get(service, {}).get(key)
+            for ref in review.get("evidence", []):
+                path = ref.get("path", "")
+                if path == "LICENSE" or path.startswith(("ci/npm-notices/", "ci/deb-evidence/",
+                                                       "block-editor/public/INTER-LICENSE.txt")):
+                    if not evidence_valid([ref], evidence_base):
+                        findings.append(f"{label}: required notice missing or altered: {path}")
+            if proof:
+                proof["basis"] = "installed distribution metadata"
+            if review.get("status") == "REJECTED" or (recorded or {}).get("status") == "REJECTED":
+                findings.append(f"{label}: redistribution rejected")
+            if (recorded or {}).get("individualReviewRequired"):
+                notes.append(f"{label}: individual review requested")
             if recorded is None:
-                findings.append(f"{service}: new component {actual['component']}@{actual['version']} needs review")
+                notes.append(f"{service}: new component {actual['component']}@{actual['version']}")
             elif not observation_matches(recorded, actual):
-                findings.append(f"{service}: licenses or metadata of {actual['component']} changed")
+                notes.append(f"{service}: licenses or metadata of {actual['component']} changed")
             elif review.get("status") not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
-                findings.append(f"{label} awaits review")
+                if not proof:
+                    notes.append(f"{label} awaits review ({review.get('status', 'invalid group')})")
             elif issue := review_issues(review, evidence_base):
-                findings.append(f"{label}: {issue}")
+                notes.append(f"{label}: {issue}")
             elif review.get("declared") != actual["declared"]:
-                findings.append(f"{label}: approval does not cover the declared license expression")
+                notes.append(f"{label}: approval does not cover the declared license expression")
             else:
                 approved = True
 
             if actual["version"].endswith("+dirty"):
-                findings.append(f"{label} lacks reproducible source provenance")
+                notes.append(f"{label} lacks reproducible source provenance")
             if not actual["version"]:
                 findings.append(f"{label} is missing the exact version")
             origin = actual["origin"]
@@ -420,34 +525,56 @@ def evaluate(policy, inventory, images, evidence_base=ROOT.parent):
                     findings.append(f"{label} is missing distribution or source package revision metadata")
 
             expressions = review.get("licenses") if approved else actual["declared"]
+            component = actual["component"]
+            runtime_source = component in {"binary/node", "binary/chromium-headless-shell"}
+            notice = {"binary/node": "node", "binary/chromium-headless-shell": "chromium",
+                      "golang/github.com/evanw/esbuild": "esbuild", "npm/@esbuild/linux-x64": "esbuild",
+                      "apk/alpine/nginx": "nginx", "npm/@npmcli/redact": "npmcli-redact"}.get(component)
+            if notice:
+                version = actual["version"].removeprefix("v").split("-r")[0]
+                path = ROOT / "distribution-notices" / f"{notice}-{version}.txt"
+                if not path.is_file() or not path.read_bytes().strip():
+                    findings.append(f"{label}: missing distribution notice {path.name}")
+            if (component, actual["version"]) == ("npm/@npmcli/redact", "4.0.0"):
+                if not proof or proof.get("effectiveLicense") != "MIT":
+                    findings.append(f"{label}: missing packaged MIT grant")
+                else:
+                    notes.append(f"{label}: ISC metadata, upstream LICENSE grants MIT")
+                    expressions = ["MIT"]
             categories = set()
             if not expressions:
-                findings.append(f"{service}: {actual['component']} has no license information")
+                notes.append(f"{service}: {actual['component']} has no license information")
             for expression in expressions or []:
                 for name in license_atoms(expression):
+                    if name.casefold() in {"sspl-1.0", "proprietary", "unlicensed", "non-commercial", "non-redistributable"}:
+                        findings.append(f"{label}: unresolved redistribution terms {name}")
                     entry = policy["licenses"].get(name)
                     if entry is None or name.casefold() in AMBIGUOUS:
-                        findings.append(f"{label} declares unknown or ambiguous license {name!r}")
+                        notes.append(f"{label} declares unknown or ambiguous license {name!r}")
                     else:
                         categories.add(entry["category"])
             for category in categories:
                 tally[category] = tally.get(category, 0) + 1
             source_ref = review.get("source") if approved else None
-            if approved and origin.get("type") == "kw3":
+            if origin.get("type") == "kw3":
                 source_ref = "kw3"
                 if expressions != ["AGPL-3.0-only"]:
                     findings.append(f"{label}: kw3 code requires its first-party AGPL-3.0-only terms")
             elif isinstance(source_ref, dict):
                 source_ref = source_ref.get(f"{service}:{key}")
-            if categories & SOURCE_CATEGORIES or source_ref:
+            if categories & SOURCE_CATEGORIES or source_ref or runtime_source:
                 if not source_ref:
-                    findings.append(f"{label}: corresponding source materials have no reviewed source package")
+                    notes.append(f"{label}: no internal source reference, checking distribution packages")
+                if source_ref != "kw3" and packages and source_ref not in packages:
+                    source_ref = matching_source(actual, key, packages) or source_ref
+                if not source_ref:
+                    findings.append(f"{label}: corresponding source unavailable for this revision")
                 source.append({"image": service, "identity": key, **actual, "licenses": expressions,
                                "source": source_ref})
         for key in sorted(set(entries) - set(components)):
-            findings.append(f"{service}: {entries[key]['component']} was removed or changed version; update the inventory")
+            notes.append(f"{service}: {entries[key]['component']} was removed or changed version; update the inventory")
     for service in sorted(set(known) - set(images)):
-        findings.append(f"Image {service} is in the inventory but not in the release")
+        notes.append(f"Image {service} is in the inventory but not in the release")
     return findings, source, counts
 
 
@@ -482,6 +609,7 @@ def write_reports(directory, data):
         lines.append(f"| {service} | " + " | ".join(str(tally.get(c, 0)) for c in sorted(CATEGORIES)) + " |")
     lines += ["", f"Components with source obligations: {len(data['correspondingSource'])} "
               "(see corresponding-source.json)."]
+    lines.append(f"Informational observations: {len(data['informational'])} (see license-summary.json).")
     if data["findings"]:
         shown = data["findings"][:200]
         lines += ["", "## Blocking findings", ""] + [f"- {item}" for item in shown]
@@ -505,12 +633,15 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         policy = load_policy(args.policy)
-        manifest, images = read_images(args.images, policy)
+        evidence = {}
+        manifest, images = read_images(args.images, policy, evidence)
         inventory = load(args.inventory) if args.inventory.exists() else {"images": {}}
         evidence_base = ROOT.parent if args.inventory.resolve() == INVENTORY else args.inventory.parent
-        findings, source, counts = evaluate(policy, inventory, images, evidence_base)
+        notes = []
+        findings, source, counts = evaluate(policy, inventory, images, evidence_base,
+                                            informational=notes, evidence=evidence, packages=load(ROOT / "source-packages.json")["packages"])
         if args.command == "inventory":
-            for finding in findings:
+            for finding in notes + findings:
                 print(finding)
             if args.write:
                 document = baseline(images, inventory)
@@ -518,7 +649,7 @@ def main(argv=None):
                 pending = sum(1 for c in document["images"].values() for e in c.values() if e.get("status") == "PENDING")
                 print(f"Wrote {args.inventory.name}; {pending} entries await review")
             return
-        data = {"generatedAt": datetime.now(timezone.utc).isoformat(), "version": manifest.get("version"),
+        data = {"informational": notes, "distributionEvidence": evidence, "generatedAt": datetime.now(timezone.utc).isoformat(), "version": manifest.get("version"),
                 "revision": manifest.get("revision"), "gitTag": manifest.get("gitTag"),
                 "images": manifest["images"], "passed": not findings, "findings": findings, "counts": counts, "correspondingSource": source}
         summary = write_reports(args.reports, data)

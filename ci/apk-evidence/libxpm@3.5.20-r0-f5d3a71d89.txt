@@ -1,0 +1,53 @@
+https://raw.githubusercontent.com/alpinelinux/aports/f5d3a71d8949514ce4a8057ae2002180a6f42321/main/libxpm/APKBUILD
+
+# Maintainer: Natanael Copa <ncopa@alpinelinux.org>
+pkgname=libxpm
+pkgver=3.5.20
+pkgrel=0
+pkgdesc="X11 pixmap library"
+url="https://xorg.freedesktop.org/"
+arch="all"
+license="X11"
+makedepends="
+	libxt-dev
+	libxext-dev
+	util-linux-dev
+	util-macros
+	"
+subpackages="$pkgname-dev $pkgname-doc"
+source="https://www.x.org/releases/individual/lib/libXpm-$pkgver.tar.xz"
+builddir="$srcdir"/libXpm-$pkgver
+options="!check"  # No test suite.
+
+# secfixes:
+#   3.5.20-r0:
+#     - CVE-2026-94287
+#   3.5.19-r0:
+#     - CVE-2026-4367
+#   3.5.17-r0:
+#     - CVE-2023-43788
+#     - CVE-2023-43789
+#   3.5.15-r0:
+#     - CVE-2022-46285
+#     - CVE-2022-44617
+#     - CVE-2022-4883
+
+build() {
+	ac_cv_search_gettext=no \
+	./configure \
+		--build=$CBUILD \
+		--host=$CHOST \
+		--prefix=/usr \
+		--sysconfdir=/etc \
+		--disable-open-zfile
+	make
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+	install -Dm644 COPYING "$pkgdir"/usr/share/licenses/$pkgname/COPYING
+}
+
+sha512sums="
+389f1f3a228d9953587f707b6be455dceebc28e7ff181f01fc9089ea2b6fe67d09f0aaef7d18eaf292bab1c7a7baf10f25928006a272c5d8f3b021d0a82f4225  libXpm-3.5.20.tar.xz
+"

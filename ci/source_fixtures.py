@@ -1,4 +1,6 @@
 """Inspect source materials without extracting their contents onto disk."""
+import bz2
+import gzip
 import hashlib
 import re
 import tarfile
@@ -15,9 +17,13 @@ PUBLIC_FIXTURES = frozenset({
      "12c38c9b2b8159bc1780eb17acff0adf6d6b2dff3d560f557b9ad9f60b3cc63f",
      "apt-2.6.2/test/integration/apt.pem",
      "5f45e692606f0c11a69fd7d9f98c3bf9a30b00c3c56e23c2bcc3cef80f939a4d"),
+    ("deb", "apt", "2.6.2", "https://snapshot.debian.org/file/c4dece42dfb495eadcff757517c2367f33cbc362",
+     "12c38c9b2b8159bc1780eb17acff0adf6d6b2dff3d560f557b9ad9f60b3cc63f",
+     "apt-2.6.2/test/integration/apt.pem",
+     "5f45e692606f0c11a69fd7d9f98c3bf9a30b00c3c56e23c2bcc3cef80f939a4d"),
 })
 SECRET = re.compile(
-    rb"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|PuTTY-User-Key-File-|"
+    rb"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|PuTTY-User-" rb"Key-File-|"
     rb"(?:gh[pousr]_|github_pat_)[a-zA-Z0-9_]{30,}|AKIA[A-Z0-9]{16}|"
     rb"\b(?:sk_live_|xox[baprs]-)[a-zA-Z0-9_-]{16,}"
 )
@@ -46,6 +52,17 @@ def inspect_stream(stream, name, identity, depth):
                 if not entry.is_dir():
                     with archive.open(entry) as content:
                         inspect_member(content, entry.filename, identity, depth)
+    elif depth and name.lower().endswith((".gz", ".bz2")) and not name.lower().endswith(ARCHIVE):
+        # A compressed file can contain plain data, a tar or another archive.
+        # Decode the entire stream (including CRC checks) and inspect it again.
+        stream.seek(0)
+        reader = gzip.open if name.lower().endswith(".gz") else bz2.open
+        with reader(stream, "rb") as decoded:
+            with SpooledTemporaryFile(max_size=4 << 20) as nested:
+                while chunk := decoded.read(1 << 20):
+                    nested.write(chunk)
+                nested.seek(0)
+                inspect_stream(nested, name.rsplit(".", 1)[0], identity, depth + 1)
     elif header.startswith(MAGIC) or header[257:262] == b"ustar" or name.lower().endswith(ARCHIVE):
         stream.seek(0)
         with tarfile.open(fileobj=stream, mode="r|*") as archive:

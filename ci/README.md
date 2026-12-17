@@ -154,9 +154,8 @@ capture and copy the light and dark screenshots for both products.
 
 ## Release preparation and recovery
 
-The publication policy is closed pending upstream asset redistribution
-clearance, the security policy reassessment required before the public beta
-and explicit maintainer approval. Tag runs can build, test, scan and prepare
+Publication is closed pending explicit maintainer authorization. See
+[release acceptance and rollback](ACCEPTANCE.md) for deployment prerequisites. Tag runs can build, test, scan and prepare
 artifacts. Under the [internal beta policy](#internal-beta-security-reporting-policy)
 vulnerability findings do not stop a tag run or an authorized publication,
 but scanner and evidence failures do. The publication job requires a reviewed change
@@ -174,7 +173,7 @@ Trivy scans the OCI archives, then generates CycloneDX SBOMs from them. The
 publisher copies those archives with digest preservation. The tagged images
 carry an `io.zyberbase.kw3.corresponding-source` label pointing to the release
 page. Download the exact kw3 archive and follow `SOURCE-ACCESS.md` there
-for third-party source. The workflow verifies the versioned license approvals,
+for third-party source. The workflow verifies the version-specific licensing evidence,
 source manifest and source archive parts before publishing.
 [Licensing and corresponding source](LICENSING.md)
 

@@ -28,9 +28,10 @@ License 2.0 (`../upstream-notices/LICENSE`). The upstream README is in
 `../upstream-notices/README.md`.
 
 kw3 changes the upstream files listed in the kw3 source repository under
-`diagram-editor/patches/`. Those patches cover cursor timing and independent
-branding. Before the build, kw3 also removes or neutralises excluded content as
-recorded in `diagram-editor/licensing/asset-policy.json`.
+`diagram-editor/patches/`. Those patches cover cursor timing, independent
+branding and the optional features unavailable in the public beta. Before the
+build, kw3 also removes or neutralises excluded content as recorded in
+`diagram-editor/licensing/asset-policy.json`.
 
 <!-- notice:drawio-libraries -->
 **draw.io shape and stencil libraries.** The libraries and their derivatives are
@@ -59,26 +60,6 @@ trademark of The Linux Foundation.
 **Bootstrap mockup shapes** depict components of Bootstrap, which is MIT
 licensed by The Bootstrap Authors (https://github.com/twbs/bootstrap). The
 Bootstrap name and logo belong to their respective owners.
-
-<!-- notice:cisco -->
-**Cisco, Cisco 2019, Cisco SAFE and Cisco rack symbols** depict Cisco network
-topology icons and products. Cisco and related marks are trademarks of Cisco
-Systems, Inc. Cisco publishes these icons for use without alteration; no
-endorsement by Cisco is implied.
-
-<!-- notice:microsoft -->
-**Active Directory and Intune symbols** depict Microsoft product icons, including
-Windows logos. Microsoft, Windows, Active Directory and Intune are trademarks of
-the Microsoft group of companies; no endorsement is implied.
-
-<!-- notice:apple -->
-**iOS 7 interface stencils** include outlines of iPhone and iPad devices.
-iPhone and iPad are trademarks of Apple Inc.; no endorsement is implied.
-
-<!-- notice:openstack -->
-**OpenStack resource symbols** depict OpenStack Heat resource types. Some
-correspond to icons of the Apache-2.0 licensed openstack/heat-dashboard project.
-OpenStack is a trademark of the OpenInfra Foundation; no endorsement is implied.
 
 ## Bundled software
 
@@ -123,12 +104,6 @@ licensed under MPL-2.0 and Apache-2.0; kw3 distributes it under Apache-2.0
 **Mermaid**, Copyright (c) 2014 - 2026 Knut Sveidqvist, as bundled by draw.io.
 MIT license (`third-party/mermaid.txt`).
 
-<!-- notice:elk -->
-**Eclipse Layout Kernel (elkjs)**, Copyright Kiel University and contributors, as
-bundled by draw.io in `js/elk/drawio-elk.min.js`. Eclipse Public License 2.0
-(`third-party/EPL-2.0.txt`). The exact corresponding source and build materials
-for this bundle are pending verification.
-
 <!-- notice:bridge -->
 **Bridge.NET** 15.6.0 runtime, Copyright (c) 2008-2016 Object.NET, Inc. Apache
 License 2.0 (`third-party/bridge.txt`).
@@ -148,14 +123,11 @@ License 2.0 (`third-party/bridge.txt`).
 **Architects Daughter** font, Copyright (c) 2010 Kimberly Geswein. SIL Open Font
 License 1.1 (`third-party/architects-daughter.txt`).
 
-<!-- notice:libavoid -->
-**libavoid** (Adaptagrams), Copyright Monash University and contributors, as
-compiled by draw.io into `js/libavoid-js/libavoid.min.js`. GNU Lesser General
-Public License 2.1 (`../js/libavoid-js/LICENSE`). The original libavoid project
-is at https://github.com/mjwybrow/adaptagrams. The exact patched source, binding
-and build materials for draw.io's bundle are pending verification.
+## Not included in this distribution
 
-<!-- notice:plantuml -->
-**PlantUML** bundle (`js/plantuml/drawio-plantuml.min.js`), as bundled by draw.io.
-The bundle carries no license notice, and its license has not been determined. See
-https://plantuml.com/ for the licenses PlantUML is published under.
+The public beta omits the upstream Cisco, Cisco 2019, Cisco SAFE, Cisco rack,
+OpenStack and Active Directory symbol libraries, the Apple iOS 7 and Microsoft
+Intune symbols, other vendor libraries and logos, the PlantUML converter, the
+libavoid orthogonal router and the Eclipse Layout Kernel bundle. Existing
+diagrams that use them keep their stored content; see the kw3 licensing
+documentation for the effects.
